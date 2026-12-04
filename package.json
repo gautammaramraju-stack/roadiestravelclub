@@ -1,0 +1,10 @@
+{
+  "name": "roadiestravelclub",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Roadies Travel Club website (Node.js static build + Vercel serverless enquiry API)",
+  "scripts": { "build": "node build.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@vercel/blob": "^2.9.0" }
+}

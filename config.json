@@ -1,0 +1,30 @@
+{
+  "_comment": "ALL business details live here. Edit, commit and push: Vercel rebuilds the site automatically. Leave a value empty (\"\") to hide it everywhere on the site.",
+  "siteUrl": "https://roadiestravelclub.com",
+  "brand": "Roadies Travel Club",
+  "whatsappNumber": "919704066685",
+  "whatsappDisplay": "+91 97040 66685",
+  "phoneNumber": "+919704066685",
+  "phoneDisplay": "+91 97040 66685",
+  "phoneNumber2": "+919704766685",
+  "phoneDisplay2": "+91 97047 66685",
+  "email": "",
+  "address": "",
+  "social": {
+    "instagram": "",
+    "facebook": "",
+    "youtube": ""
+  },
+  "tour": {
+    "name": "Kerala Christmas & New Year Special",
+    "startDate": "2026-12-25",
+    "endDate": "2027-01-01",
+    "datesDisplay": "25 December 2026 – 1 January 2027",
+    "departureCities": ["Vizag", "Vijayawada", "Hyderabad"],
+    "route": ["Vizag / Vijayawada / Hyderabad", "Bengaluru", "Mysuru", "Munnar", "More Kerala destinations"]
+  },
+  "whatsappMessage": "Hello Roadies Travel Club! I am interested in your Kerala Christmas & New Year Special Tour (25 December 2026 – 1 January 2027). Please share the tour details.",
+  "enquiryDestination": "Stored privately in Vercel Blob storage; view them at /admin with the ADMIN_KEY",
+  "googleAnalyticsId": "",
+  "googleSiteVerification": ""
+}

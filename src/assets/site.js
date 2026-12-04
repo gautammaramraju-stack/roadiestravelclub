@@ -1,0 +1,117 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // header: solid after scrolling
+  const header = $('.site-header');
+  const onScroll = () => header && header.classList.toggle('solid', window.scrollY > 40);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  // mobile menu
+  const burger = $('.burger');
+  if (burger) {
+    burger.addEventListener('click', () => {
+      const open = document.body.classList.toggle('nav-open');
+      burger.setAttribute('aria-expanded', open);
+    });
+    $$('.menu a').forEach(a => a.addEventListener('click', () => { document.body.classList.remove('nav-open'); burger.setAttribute('aria-expanded', 'false'); }));
+  }
+
+  // hero video: portrait on phones, landscape on desktop; respect data-saver / reduced motion
+  const hv = $('.hero-video');
+  if (hv) {
+    const mobile = window.matchMedia('(max-width: 768px), (orientation: portrait)').matches;
+    const saveData = navigator.connection && navigator.connection.saveData;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mobile && hv.dataset.posterMobile) hv.poster = hv.dataset.posterMobile;
+    if (!saveData && !reduce) {
+      hv.src = mobile ? hv.dataset.mobile : hv.dataset.desktop;
+      hv.play().catch(() => {});
+    }
+  }
+
+  // reveal on scroll
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    $$('.reveal').forEach(el => io.observe(el));
+  } else $$('.reveal').forEach(el => el.classList.add('in'));
+
+  // video lightbox (videos load only when asked)
+  const lb = $('#lightbox'), lv = $('#lb-video'), lt = $('#lb-title');
+  let lastFocus = null;
+  const closeLb = () => { lv.pause(); lv.removeAttribute('src'); lv.load(); lb.classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+  $$('.vcard').forEach(c => c.addEventListener('click', () => {
+    lastFocus = c; lt.textContent = c.dataset.title || '';
+    lv.src = c.dataset.video; lb.classList.add('open'); document.body.style.overflow = 'hidden';
+    lv.play().catch(() => {}); $('.x', lb).focus();
+  }));
+  if (lb) {
+    $('.x', lb).addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) closeLb(); });
+  }
+
+  // gallery filters
+  $$('.filters button').forEach(b => b.addEventListener('click', () => {
+    $$('.filters button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const f = b.dataset.f;
+    $$('.vcard').forEach(c => { c.style.display = f === 'all' || (c.dataset.tags || '').split('|').includes(f) ? '' : 'none'; });
+  }));
+
+  // enquiry forms
+  const RTC = window.RTC || {};
+  const digits = v => (v || '').replace(/\D/g, '');
+  const validMobile = v => { const d = digits(v); return /^[6-9]\d{9}$/.test(d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d); };
+  const rules = {
+    name: v => v.trim().length >= 2 || 'Please enter your full name.',
+    mobile: v => validMobile(v) || 'Enter a valid 10-digit Indian mobile number.',
+    whatsapp: v => !v.trim() || validMobile(v) || 'Enter a valid 10-digit number, or leave blank.',
+    email: v => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Enter a valid email address, or leave blank.',
+    city: v => !!v || 'Please choose your departure city.',
+    travellers: v => (Number.isInteger(+v) && +v >= 1 && +v <= 50) || 'Enter between 1 and 50 travellers.',
+    tour: v => !!v || 'Please choose a tour.',
+  };
+  $$('.enquiry-form').forEach(form => {
+    const t = form.querySelector('[name=t]'); t.value = Date.now();
+    const status = form.querySelector('.form-status');
+    const btn = form.querySelector('[type=submit]');
+    const check = () => {
+      let ok = true, first = null;
+      Object.entries(rules).forEach(([k, fn]) => {
+        const el = form.elements[k]; if (!el) return;
+        const r = fn(el.value); const f = el.closest('.field'); const m = f.querySelector('.msg');
+        if (r !== true) { ok = false; f.classList.add('err'); m.textContent = r; el.setAttribute('aria-invalid', 'true'); first = first || el; }
+        else { f.classList.remove('err'); m.textContent = ''; el.removeAttribute('aria-invalid'); }
+      });
+      if (first) first.focus();
+      return ok;
+    };
+    form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f && f.classList.contains('err')) { const r = rules[e.target.name] && rules[e.target.name](e.target.value); if (r === true) { f.classList.remove('err'); f.querySelector('.msg').textContent = ''; } } });
+    let busy = false;
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); status.className = 'form-status'; status.textContent = '';
+      if (busy || !check()) return;
+      busy = true; btn.disabled = true; const label = btn.textContent; btn.textContent = 'Sending…';
+      try {
+        const data = Object.fromEntries(new FormData(form).entries());
+        const r = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          status.className = 'form-status ok';
+          status.textContent = j.duplicate ? 'We already have your enquiry. Our team will contact you soon.' : 'Thank you! Your enquiry has been received. Our team will contact you soon.';
+          form.reset(); t.value = Date.now();
+        } else { status.className = 'form-status bad'; status.textContent = j.error || 'Sorry, something went wrong. Please try again or chat with us on WhatsApp.'; }
+      } catch { status.className = 'form-status bad'; status.textContent = 'Network error. Please try again or chat with us on WhatsApp.'; }
+      busy = false; btn.disabled = false; btn.textContent = label;
+    });
+    const waBtn = form.querySelector('.wa-send');
+    if (waBtn && RTC.wa) waBtn.addEventListener('click', () => {
+      if (!check()) return;
+      const v = k => (form.elements[k] && form.elements[k].value.trim()) || '';
+      const msg = `Hello Roadies Travel Club! I am interested in your ${v('tour') || RTC.tour}.\n\nName: ${v('name')}\nMobile: ${v('mobile')}` +
+        (v('whatsapp') ? `\nWhatsApp: ${v('whatsapp')}` : '') + (v('email') ? `\nEmail: ${v('email')}` : '') +
+        `\nDeparture city: ${v('city')}\nTravellers: ${v('travellers')}` + (v('message') ? `\nMessage: ${v('message')}` : '') + '\n\nPlease share the tour details.';
+      window.open(`https://wa.me/${RTC.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+  });
+})();
