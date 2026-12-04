@@ -249,7 +249,7 @@ ${timeline()}
 <a class="btn btn-dark reveal" href="/gallery">View all videos</a></div>${videoCards()}</div></section>
 
 <section class="sec charcoal"><div class="container split rev">
-<div class="media reveal"><img src="${img('food-fishcurry')}" alt="Kerala fish curry cooking" loading="lazy"></div>
+<div class="media reveal"><img src="${img('food-prawns')}" alt="Golden fried prawns" loading="lazy"></div>
 <div class="on-dark reveal"><span class="eyebrow">Food &amp; local experiences</span><h2 style="margin:.5rem 0 1rem">Come for the journey. <span class="hl">Stay for the flavours.</span></h2>
 <p class="lead">Fresh seafood off the boats, fiery fish curries, sadya on banana leaf and sweet payasam. Kerala is a feast at every stop.</p>
 <div class="chips">${DISHES.slice(0, 6).map(d => `<span class="chip">${esc(d[0])}</span>`).join('')}</div>
