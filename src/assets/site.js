@@ -62,6 +62,7 @@
   // never again after the visitor registers; not on traveller pages.
   const rp = $('#reg-pop');
   if (rp) {
+    document.body.appendChild(rp);   // escape any parent stacking context
     let seen = false, done = false;
     try { seen = sessionStorage.getItem('rtc_reg_seen') === '1'; done = localStorage.getItem('rtc_reg') === 'done'; } catch {}
     const skip = /^\/(login|my-trip|privacy-policy|terms)/.test(location.pathname) || document.title.startsWith('Page not found');
