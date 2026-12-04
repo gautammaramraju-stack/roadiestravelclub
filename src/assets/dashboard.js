@@ -16,7 +16,7 @@
 
   function show(v) {
     $$('.view,#v-unlock').forEach(s => s.hidden = s.id !== 'v-' + v);
-    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'detail' && b.dataset.v === 'customers')));
+    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v || ((v === 'detail' || v === 'import') && b.dataset.v === 'customers')));
     scrollTo(0, 0);
   }
 
@@ -146,6 +146,125 @@
     a.download = name; a.click();
   };
   $('#pcsv').onclick = () => csv(allPays, ['date', 'name', 'mobile', 'kind', 'mode', 'amount', 'ref', 'note', 'addedAt'], 'roadies-payments.csv');
+
+  // ---------- bulk import (Excel) ----------
+  const CUST_COLS = [['mobile', 'Mobile Number *'], ['name', 'Name *'], ['city', 'Departure City'], ['travellers', 'Travellers'], ['packageAmount', 'Package Amount (₹)'], ['status', 'Trip Status'], ['payment', 'Payment Note (shown to customer)'], ['teamMessage', 'Message to Customer']];
+  const PAY_COLS = [['mobile', 'Mobile Number *'], ['amount', 'Amount (₹) *'], ['kind', 'Type'], ['mode', 'Paid By *'], ['date', 'Date (DD-MM-YYYY)'], ['ref', 'UTR / Reference'], ['note', 'Internal Note']];
+  const ALIASES = {
+    mobile: ['mobile', 'mobileno', 'mobilenumber', 'phone', 'phonenumber', 'contact', 'contactnumber', 'whatsapp', 'number', 'cell'],
+    name: ['name', 'customername', 'fullname', 'travellername', 'customer'], city: ['city', 'departurecity', 'from', 'pickupcity', 'boardingcity'],
+    travellers: ['travellers', 'travelers', 'pax', 'persons', 'people', 'noofpersons', 'noofpeople', 'nooftravellers', 'members', 'seats'],
+    packageAmount: ['packageamount', 'package', 'packageprice', 'totalamount', 'total', 'price', 'tourcost', 'cost', 'packagecost'],
+    status: ['status', 'tripstatus', 'bookingstatus'], payment: ['paymentnote', 'paymentnoteshowntocustomer', 'paymentstatus', 'paymentremarks'],
+    teamMessage: ['message', 'messagetocustomer', 'teammessage', 'remarks', 'notes'],
+    amount: ['amount', 'amountpaid', 'paid', 'paidamount', 'paymentamount', 'amt'], kind: ['type', 'paymenttype', 'kind', 'paymentfor'],
+    mode: ['paidby', 'mode', 'paymentmode', 'paymentmethod', 'method', 'via'], date: ['date', 'paymentdate', 'paidon', 'dateofpayment', 'ddmmyyyy'],
+    ref: ['utr', 'utrreference', 'reference', 'ref', 'refno', 'referenceno', 'transactionid', 'txnid', 'utrno', 'utrnumber'], note: ['note', 'internalnote', 'notes', 'remark', 'remarks']
+  };
+  const nk = s => String(s ?? '').toLowerCase().replace(/\(.*?\)|\*/g, '').replace(/[^a-z0-9]/g, '');
+  const toISO = v => {
+    if (v instanceof Date && !isNaN(v)) return new Date(v.getTime() - v.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const s = String(v ?? '').trim(); if (!s) return '';
+    let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/); if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/); if (m) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; }
+    const d = new Date(s); return isNaN(d) ? '' : new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  };
+  const cleanMobile = v => { let d = String(v ?? '').replace(/\.0+$/, '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; };
+  function mapSheet(rows, want) {
+    if (!rows.length) return { rows: [], missing: [] };
+    // find header row (first row containing a mobile-like header)
+    let hi = rows.findIndex(r => r.some(c => ALIASES.mobile.includes(nk(c))));
+    if (hi < 0) return { rows: [], missing: ['Mobile Number'] };
+    const head = rows[hi].map(nk), idx = {};
+    want.forEach(([k]) => { const i = head.findIndex(h => ALIASES[k].includes(h)); if (i >= 0) idx[k] = i; });
+    const out = [];
+    rows.slice(hi + 1).forEach((r, i) => {
+      if (!r.some(c => String(c ?? '').trim())) return;
+      const o = { row: hi + i + 2 }; want.forEach(([k]) => { o[k] = idx[k] != null ? r[idx[k]] : ''; });
+      o.mobile = cleanMobile(o.mobile); if ('date' in o) o.date = toISO(o.date);
+      Object.keys(o).forEach(k => { if (o[k] instanceof Date) o[k] = toISO(o[k]); else if (k !== 'row' && o[k] != null) o[k] = String(o[k]).trim(); });
+      out.push(o);
+    });
+    return { rows: out, missing: want.filter(([k, l]) => l.includes('*') && idx[k] == null).map(([, l]) => l.replace(' *', '')) };
+  }
+  const okMob = m => /^[6-9]\d{9}$/.test(m);
+  const amt = v => Number(String(v ?? '').replace(/[,₹\s]|rs\.?|inr/gi, ''));
+  let pending = null, lastResults = [];
+  function readFile(f) {
+    if (!window.XLSX) return toast('Excel reader did not load. Refresh the page.');
+    if (f.size > 5e6) return toast('File is too large (max 5 MB).');
+    const fr = new FileReader();
+    fr.onload = () => {
+      let wb; try { wb = XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: true }); } catch { return toast('Could not read this file. Save it as .xlsx and try again.'); }
+      const sheets = wb.SheetNames.map(n => ({ n, rows: XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' }) }));
+      const isPay = sh => /pay/i.test(sh.n) || (sh.rows.slice(0, 5).some(r => r.some(c => ALIASES.mode.includes(nk(c)))) && !/cust|book|travel/i.test(sh.n));
+      const cs = sheets.filter(sh => !isPay(sh) && !/instruction|help|readme/i.test(sh.n)), psh = sheets.filter(isPay);
+      const C = cs.length ? mapSheet(cs[0].rows, CUST_COLS) : { rows: [], missing: [] }, P = psh.length ? mapSheet(psh[0].rows, PAY_COLS) : { rows: [], missing: [] };
+      C.rows.forEach(r => { r._err = !okMob(r.mobile) ? 'Invalid mobile' : ''; });
+      P.rows.forEach(r => { r._err = !okMob(r.mobile) ? 'Invalid mobile' : !(amt(r.amount) > 0) ? 'Invalid amount' : !String(r.mode).trim() ? '“Paid by” is blank' : ''; });
+      pending = { name: f.name, C, P }; renderPreview();
+    };
+    fr.readAsArrayBuffer(f);
+  }
+  function renderPreview() {
+    const { name, C, P } = pending, tbl = (rows, cols) => rows.length ? `<div class="table"><table><tr><th>Row</th>${cols.map(([, l]) => `<th>${E(l.replace(' *', ''))}</th>`).join('')}</tr>` +
+      rows.slice(0, 200).map(r => `<tr class="${r._err ? 'bad' : ''}"><td class="mut">${r.row}${r._err ? `<div class="why">${E(r._err)}</div>` : ''}</td>${cols.map(([k]) => `<td>${E(k === 'date' && r[k] ? D(r[k]) : r[k])}</td>`).join('')}</tr>`).join('') +
+      (rows.length > 200 ? `<tr><td colspan="${cols.length + 1}" class="mut">…and ${rows.length - 200} more rows</td></tr>` : '') + '</table></div>' : '<p class="mut">No rows.</p>';
+    const bad = [...C.rows, ...P.rows].filter(r => r._err).length, good = C.rows.length + P.rows.length - bad;
+    const miss = [...C.missing.map(m => 'Customers: ' + m), ...P.missing.map(m => 'Payments: ' + m)];
+    $('#prev').innerHTML = `<div class="pv-h"><h3>${E(name)}</h3><span class="tag">${C.rows.length} customers</span><span class="tag">${P.rows.length} payments</span>${bad ? `<span class="tag r">${bad} with problems (will be skipped)</span>` : '<span class="tag g">All rows look good</span>'}</div>` +
+      (miss.length ? `<p class="err">Missing column(s): ${E(miss.join(', '))}. Use the template headings.</p>` : '') +
+      (C.rows.length ? `<h3 style="margin:.8rem 0 .4rem">Customers</h3>${tbl(C.rows, CUST_COLS)}` : '') + (P.rows.length ? `<h3 style="margin:1rem 0 .4rem">Payments</h3>${tbl(P.rows, PAY_COLS)}` : '') +
+      `<div class="bar" style="margin-top:1rem"><button class="btn" id="doimp" type="button"${good && !miss.length ? '' : ' disabled'}>Import ${good} row${good === 1 ? '' : 's'}</button><button class="btn ghost-d" id="cancelimp" type="button">Cancel</button><span class="mut">New customers get a login PIN automatically. Payments already recorded are skipped, so uploading the same file twice is safe.</span></div>`;
+    $('#cancelimp').onclick = () => { pending = null; $('#prev').innerHTML = ''; $('#file').value = ''; };
+    $('#doimp').onclick = doImport;
+  }
+  async function doImport() {
+    const btn = $('#doimp'); btn.disabled = true; btn.textContent = 'Importing…';
+    const strip = rs => rs.filter(r => !r._err).map(({ _err, ...r }) => r);
+    const r = await api('/api/admin-import', { method: 'POST', body: JSON.stringify({ customers: strip(pending.C.rows), payments: strip(pending.P.rows) }) });
+    if (!r.ok) { btn.disabled = false; btn.textContent = 'Try again'; return toast(r.j.error || 'Import failed'); }
+    const skippedLocal = [...pending.C.rows.map(x => ['Customers', x]), ...pending.P.rows.map(x => ['Payments', x])].filter(([, x]) => x._err)
+      .map(([sheet, x]) => ({ sheet, row: x.row, mobile: x.mobile, name: x.name || '', ok: false, msg: x._err }));
+    lastResults = [...r.j.results, ...skippedLocal];
+    const s = r.j.summary;
+    $('#rsum').innerHTML = [['New customers', s.created, 'y'], ['Updated', s.updated], ['Payments added', s.payments], ['Duplicates skipped', s.skipped], ['Errors', s.errors + skippedLocal.length]]
+      .map(([l, v, c]) => `<div class="stat ${c || ''}"><small>${l}</small><b>${v}</b></div>`).join('');
+    $('#rtbl').innerHTML = `<tr><th>Sheet</th><th>Row</th><th>Mobile</th><th>Name</th><th>Result</th><th>Login PIN</th><th></th></tr>` + lastResults.map(x =>
+      `<tr class="${x.ok ? '' : 'bad'}"><td>${E(x.sheet)}</td><td>${E(x.row)}</td><td>${E(x.mobile)}</td><td>${E(x.name)}</td><td>${x.ok ? '' : '✕ '}${E(x.msg)}</td><td>${x.pin ? `<b class="pin" style="font-size:1rem">${x.pin}</b>` : ''}</td>
+      <td>${x.pin ? `<a class="rc" target="_blank" rel="noopener" href="https://wa.me/91${E(x.mobile)}?text=${encodeURIComponent(`Hi ${(x.name || '').split(' ')[0]}, your Roadies Travel Club trip login is ready. Go to ${SITE}/login with your mobile ${x.mobile} and trip PIN ${x.pin} to see your trip status, payments, itinerary and packing list.`)}">Send PIN on WhatsApp</a>` : ''}</td></tr>`).join('');
+    $('#resbox').hidden = false; $('#resbox').scrollIntoView({ behavior: 'smooth' });
+    pending = null; $('#prev').innerHTML = ''; $('#file').value = '';
+    reload(); toast('Import finished');
+  }
+  $('#bulk').onclick = () => { show('import'); $('#resbox').hidden = true; };
+  $('#back2').onclick = () => { show('customers'); renderCustomers(); };
+  $('#file').addEventListener('change', e => e.target.files[0] && readFile(e.target.files[0]));
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => e.dataTransfer.files[0] && readFile(e.dataTransfer.files[0]));
+  $('#tpl').onclick = () => {
+    if (!window.XLSX) return toast('Excel tool did not load. Refresh the page.');
+    const wb = XLSX.utils.book_new();
+    const c = XLSX.utils.aoa_to_sheet([CUST_COLS.map(([, l]) => l), ['9876543210', 'Ravi Kumar', 'Hyderabad', 2, 45000, 'Booking confirmed', 'Balance due by 20 Dec', 'Pickup at Ameerpet metro, 5:30 AM on 25 Dec']]);
+    const p = XLSX.utils.aoa_to_sheet([PAY_COLS.map(([, l]) => l), ['9876543210', 20000, 'Advance', 'PhonePe', '04-12-2026', 'T2612041234', 'Paid by brother']]);
+    c['!cols'] = [14, 20, 14, 11, 18, 20, 32, 44].map(w => ({ wch: w })); p['!cols'] = [14, 13, 16, 14, 18, 18, 24].map(w => ({ wch: w }));
+    const h = XLSX.utils.aoa_to_sheet([['How to fill this file'], [''],
+      ['Customers sheet: one row per booking. Mobile Number and Name are required. Existing customers (same mobile) are updated; blank cells keep their current value.'],
+      ['Payments sheet: one row per payment received. Mobile Number must match a customer. Amount in rupees, no commas needed.'],
+      ['Trip Status: ' + statuses.join(' / ')], ['Type: Advance / Part payment / Balance payment / Full payment / Refund'],
+      ['Paid By: Cash / PhonePe / Google Pay / Paytm / Other UPI / Bank transfer / Cheque'], ['Date: DD-MM-YYYY, e.g. 04-12-2026. Blank = upload date.'],
+      ['Replace the example rows with your real data before uploading. Uploading the same payments again will not duplicate them.']]);
+    h['!cols'] = [{ wch: 110 }];
+    XLSX.utils.book_append_sheet(wb, c, 'Customers'); XLSX.utils.book_append_sheet(wb, p, 'Payments'); XLSX.utils.book_append_sheet(wb, h, 'Instructions');
+    XLSX.writeFile(wb, 'Roadies-bulk-upload-template.xlsx');
+  };
+  $('#rdl').onclick = () => {
+    const ws = XLSX.utils.json_to_sheet(lastResults.map(x => ({ Sheet: x.sheet, Row: x.row, Mobile: x.mobile, Name: x.name, Result: (x.ok ? '' : 'ERROR: ') + x.msg, 'Login PIN': x.pin || '' })));
+    ws['!cols'] = [12, 6, 14, 22, 50, 12].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Results'); XLSX.writeFile(wb, 'Roadies-import-results.xlsx');
+  };
 
   // ---------- enquiries ----------
   const ef = ['receivedAt', 'name', 'mobile', 'whatsapp', 'email', 'city', 'travellers', 'tour', 'message'];

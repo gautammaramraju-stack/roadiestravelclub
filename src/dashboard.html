@@ -19,7 +19,7 @@
 <!-- customers -->
 <section id="v-customers" class="view" hidden>
 <div class="stats" id="stats"></div>
-<div class="bar"><input id="q" type="search" placeholder="Search name or mobile"><select id="fst"><option value="">All statuses</option></select><select id="fbal"><option value="">All balances</option><option value="due">Balance due</option><option value="clear">Fully paid</option><option value="noprice">No package amount</option></select><button class="btn" id="add">+ New customer</button></div>
+<div class="bar"><input id="q" type="search" placeholder="Search name or mobile"><select id="fst"><option value="">All statuses</option></select><select id="fbal"><option value="">All balances</option><option value="due">Balance due</option><option value="clear">Fully paid</option><option value="noprice">No package amount</option></select><button class="btn ghost-d" id="bulk">⇪ Bulk upload (Excel)</button><button class="btn" id="add">+ New customer</button></div>
 <div class="table"><table id="ctbl"></table></div>
 </section>
 
@@ -60,6 +60,24 @@
 </div>
 </div></div></section>
 
+<!-- bulk import -->
+<section id="v-import" class="view" hidden>
+<button class="back" id="back2">← All customers</button>
+<div class="card imp">
+<h2>Bulk upload from Excel</h2>
+<ol class="steps-i">
+<li><b>Download the template</b> — it has two sheets: <i>Customers</i> and <i>Payments</i>. <button class="btn ghost-d sm" id="tpl" type="button">Download template (.xlsx)</button></li>
+<li><b>Fill it in Excel or Google Sheets.</b> One row per customer; one row per payment. Use the same mobile number to link a payment to a customer. You can fill only one sheet.</li>
+<li><b>Upload the file</b>, check the preview, then click Import.</li>
+</ol>
+<label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.csv"><span><b>Choose an Excel file</b> or drop it here<br><small class="mut">.xlsx, .xls or .csv · up to 1,000 rows</small></span></label>
+<div id="prev"></div>
+</div>
+<div class="card imp" id="resbox" hidden><h2>Import results</h2><div class="stats" id="rsum"></div>
+<div class="bar"><button class="btn ghost-d" id="rdl" type="button">Download results with PINs (.xlsx)</button></div>
+<div class="table"><table id="rtbl"></table></div></div>
+</section>
+
 <!-- all payments -->
 <section id="v-payments" class="view" hidden>
 <div class="stats" id="pstats"></div>
@@ -72,5 +90,6 @@
 <div class="table"><table id="etbl"></table></div></section>
 </main>
 <div id="toast" class="toast" hidden></div>
+<script src="/assets/xlsx.mini.min.js?v=0185"></script>
 <script src="/assets/dashboard.js?v=__V__"></script>
 </body></html>
