@@ -20,11 +20,23 @@
     "startDate": "2026-12-25",
     "endDate": "2027-01-01",
     "datesDisplay": "25 December 2026 – 1 January 2027",
-    "departureCities": ["Vizag", "Vijayawada", "Hyderabad"],
-    "route": ["Vizag / Vijayawada / Hyderabad", "Bengaluru", "Mysuru", "Munnar", "More Kerala destinations"]
+    "departureCities": [
+      "Vizag",
+      "Vijayawada",
+      "Hyderabad"
+    ],
+    "route": [
+      "Vizag / Vijayawada / Hyderabad",
+      "Bengaluru",
+      "Mysuru",
+      "Munnar",
+      "More Kerala destinations"
+    ]
   },
-  "whatsappMessage": "Hello Roadies Travel Club! I am interested in your Kerala Christmas & New Year Special Tour (25 December 2026 – 1 January 2027). Please share the tour details.",
+  "whatsappMessage": "Hello Roadies Travel Club! I am interested in the Kerala Strangers Trip – Car Convoy (25 December 2026 – 1 January 2027). Please share the trip details.",
   "enquiryDestination": "Stored privately in Vercel Blob storage; view them at /admin with the ADMIN_KEY",
   "googleAnalyticsId": "",
-  "googleSiteVerification": ""
+  "googleSiteVerification": "",
+  "phoneNumber3": "+919063566685",
+  "phoneDisplay3": "+91 90635 66685"
 }

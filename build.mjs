@@ -89,7 +89,7 @@ function head({ title, desc, pathName, image = '/media/img/og-image.jpg', schema
   const ga = C.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(C.googleAnalyticsId)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(C.googleAnalyticsId)}');</script>` : '';
   const gsv = C.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(C.googleSiteVerification)}">` : '';
   const org = { '@context': 'https://schema.org', '@type': 'TravelAgency', name: C.brand, url: URL0 + '/', logo: URL0 + '/media/img/logo.png', image: URL0 + '/media/img/og-image.jpg',
-    telephone: [C.phoneDisplay, C.phoneDisplay2].filter(Boolean), ...(C.email ? { email: C.email } : {}),
+    telephone: [C.phoneDisplay, C.phoneDisplay2, C.phoneDisplay3].filter(Boolean), ...(C.email ? { email: C.email } : {}),
     sameAs: Object.values(C.social).filter(Boolean), areaServed: ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Kerala'] };
   return `<!doctype html><html lang="en-IN" class="no-js"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -121,6 +121,7 @@ function phones(cls = '') {
   const out = [];
   if (C.phoneNumber) out.push(`<a href="${tel(C.phoneNumber)}" class="${cls}">${I.phone}<span>${esc(C.phoneDisplay)}</span></a>`);
   if (C.phoneNumber2) out.push(`<a href="${tel(C.phoneNumber2)}" class="${cls}">${I.phone}<span>${esc(C.phoneDisplay2)}</span></a>`);
+  if (C.phoneNumber3) out.push(`<a href="${tel(C.phoneNumber3)}" class="${cls}">${I.phone}<span>${esc(C.phoneDisplay3)}</span></a>`);
   return out.join('');
 }
 function footer() {
@@ -394,7 +395,7 @@ P['/contact-us'] = page({ title: `Contact Us | ${C.brand}`, pathName: '/contact-
 ${pageHero('Contact <span class="hl">us</span>', 'WhatsApp is the fastest way to reach us.', 'munnar-sunset', 'Contact Us')}
 <section class="sec"><div class="container"><div class="why">
 ${C.whatsappNumber ? `<a class="item reveal" href="${wa()}" target="_blank" rel="noopener"><div class="ic" style="background:#25D366">${I.wa.replace('<svg', '<svg fill="#fff"')}</div><h3>WhatsApp</h3><p>${esc(C.whatsappDisplay)}<br>Tap to chat about the Kerala Special.</p></a>` : ''}
-${C.phoneNumber ? `<a class="item reveal" href="${tel(C.phoneNumber)}"><div class="ic">${I.phone}</div><h3>Call us</h3><p>${esc(C.phoneDisplay)}${C.phoneNumber2 ? `<br>${esc(C.phoneDisplay2)}` : ''}</p></a>` : ''}
+${C.phoneNumber ? `<a class="item reveal" href="${tel(C.phoneNumber)}"><div class="ic">${I.phone}</div><h3>Call us</h3><p>${esc(C.phoneDisplay)}${C.phoneNumber2 ? `<br>${esc(C.phoneDisplay2)}` : ''}${C.phoneNumber3 ? `<br>${esc(C.phoneDisplay3)}` : ''}</p></a>` : ''}
 ${C.email ? `<a class="item reveal" href="mailto:${esc(C.email)}"><div class="ic">${I.mail}</div><h3>Email</h3><p>${esc(C.email)}</p></a>` : ''}
 ${Object.values(C.social).some(Boolean) ? `<div class="item reveal"><div class="ic">${I.ig}</div><h3>Follow us</h3><p>${[['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube']].filter(([k]) => C.social[k]).map(([k, n]) => `<a href="${esc(C.social[k])}" target="_blank" rel="noopener" style="text-decoration:underline">${n}</a>`).join(' · ')}</p></div>` : ''}
 </div></div></section>
@@ -437,7 +438,7 @@ P['/my-trip'] = page({ title: `My Trip | ${C.brand}`, desc: 'Your Roadies Travel
 
 const legal = (title, h1, body, pathName) => page({ title: `${title} | ${C.brand}`, pathName, desc: `${title} for ${C.brand} (roadiestravelclub.com).` }, pathName,
   `${pageHero(h1, '', 'green-hills', title)}<section class="sec"><div class="container prose">${body}</div></section>`);
-const contactLine = [C.whatsappNumber ? `WhatsApp ${esc(C.whatsappDisplay)}` : '', C.phoneNumber ? `phone ${esc(C.phoneDisplay)}${C.phoneNumber2 ? ' / ' + esc(C.phoneDisplay2) : ''}` : '', C.email ? `email ${esc(C.email)}` : ''].filter(Boolean).join(', ');
+const contactLine = [C.whatsappNumber ? `WhatsApp ${esc(C.whatsappDisplay)}` : '', C.phoneNumber ? `phone ${esc(C.phoneDisplay)}${C.phoneNumber2 ? ' / ' + esc(C.phoneDisplay2) : ''}${C.phoneNumber3 ? ' / ' + esc(C.phoneDisplay3) : ''}` : '', C.email ? `email ${esc(C.email)}` : ''].filter(Boolean).join(', ');
 P['/privacy-policy'] = legal('Privacy Policy', 'Privacy <span class="hl">Policy</span>', `
 <p><i>Last updated: 4 December 2026</i></p>
 <p>This policy explains how ${esc(C.brand)} ("we", "us") collects and uses personal information through roadiestravelclub.com.</p>
