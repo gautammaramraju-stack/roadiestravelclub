@@ -1,6 +1,6 @@
 // Shared helpers for the API (files starting with "_" are not routes on Vercel).
 import crypto from 'node:crypto';
-import { put, get, list, head } from '@vercel/blob';
+import { put, get, list, head, del } from '@vercel/blob';
 
 export const normMobile = v => {
   let d = String(v || '').replace(/\D/g, '');
@@ -99,3 +99,4 @@ export const publicView = r => {
   return { ...rest, ...money(r), payments: (payments || []).map(({ id, amount, kind, mode, date, ref }) => ({ id, amount, kind, mode, date, ref })).sort((a, b) => (a.date < b.date ? -1 : 1)) };
 };
 export { head };
+export const deleteBooking = mobile => del(bkey(mobile));

@@ -1,5 +1,5 @@
 // Admin: GET list bookings, POST create/update a booking (optionally issuing a new PIN). Header x-admin-key required.
-import { isAdmin, normMobile, updateBooking, listBookings, adminView, hashPin, newPin } from './_lib.js';
+import { isAdmin, normMobile, updateBooking, deleteBooking, listBookings, adminView, hashPin, newPin } from './_lib.js';
 
 import guide from '../trip-guide.json' with { type: 'json' };
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
@@ -12,10 +12,11 @@ export default async function handler(req, res) {
       const all = (await listBookings()).map(adminView).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
       return res.status(200).json({ statuses: guide.statuses, bookings: all });
     }
-    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+    if (!['POST', 'DELETE'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed' });
     let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } b = b || {};
     const mobile = normMobile(b.mobile);
     if (!mobile) return res.status(400).json({ error: 'Enter a valid 10-digit mobile number.' });
+    if (req.method === 'DELETE') { await deleteBooking(mobile); return res.status(200).json({ ok: true, deleted: mobile }); }
     let pin = null;
     const rec = await updateBooking(mobile, old => {
     const status = guide.statuses.includes(b.status) ? b.status : (old?.status || guide.statuses[1]);

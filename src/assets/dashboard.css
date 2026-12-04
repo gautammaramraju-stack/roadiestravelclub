@@ -82,3 +82,4 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pv-h h3{font-size:.95rem;margin-right:auto}
 tr.bad td{background:#fdf1f0}
 td .why{color:var(--bad);font-size:.78rem;font-weight:600}
+.bk-act{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:.9rem}#bkf .bk-act .btn{margin-top:0}

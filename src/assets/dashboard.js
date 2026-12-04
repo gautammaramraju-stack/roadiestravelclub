@@ -69,6 +69,7 @@
       ['mobile', 'name', 'city', 'travellers', 'status', 'payment', 'teamMessage'].forEach(k => F.elements[k].value = cur[k] ?? '');
       F.elements.packageAmount.value = cur.packageAmount || ''; F.elements.disabled.checked = !!cur.disabled;
     } else F.elements.status.value = 'Booking confirmed';
+    $('#delcust').hidden = !cur;
     renderPayCard(); show('detail');
   }
   function renderPayCard() {
@@ -99,7 +100,7 @@
     const r = await api('/api/admin-bookings', { method: 'POST', body: JSON.stringify(d) });
     if (!r.ok) { st.className = 'msg bad'; st.textContent = r.j.error || 'Could not save.'; return; }
     const b = r.j.booking, pin = r.j.pin; cur = b; await reload(); cur = bks.find(x => x.mobile === b.mobile) || b;
-    F.elements.mobile.readOnly = true; F.elements.newPin.checked = false; $('#bk-h').textContent = b.name;
+    F.elements.mobile.readOnly = true; F.elements.newPin.checked = false; $('#delcust').hidden = false; $('#bk-h').textContent = b.name;
     st.className = 'msg ok';
     const msg = `Hi ${(b.name || '').split(' ')[0]}, your Roadies Travel Club trip login is ready. Go to ${SITE}/login with your mobile ${b.mobile}${pin ? ` and trip PIN ${pin}` : ''} to see your trip status, payments, itinerary and packing list.`;
     st.innerHTML = 'Saved.' + (pin ? `<br>Login PIN: <b class="pin">${pin}</b> <span class="mut">(shown only once)</span><br><a class="wa" target="_blank" rel="noopener" href="https://wa.me/91${b.mobile}?text=${encodeURIComponent(msg)}">Send login to customer on WhatsApp</a>` : '');
@@ -121,6 +122,14 @@
     if (!r.ok) return toast(r.j.error || 'Could not delete');
     cur = r.j.booking; renderPayCard(); reload(); toast('Payment deleted');
   });
+
+  $('#delcust').onclick = async () => {
+    if (!cur) return;
+    if (!confirm(`Delete ${cur.name} (${cur.mobile}) and all ${(cur.payments || []).length} payment(s)? This cannot be undone. Tip: to keep records, tick "Disable this login" instead.`)) return;
+    const r = await api('/api/admin-bookings', { method: 'DELETE', body: JSON.stringify({ mobile: cur.mobile }) });
+    if (!r.ok) return toast(r.j.error || 'Could not delete');
+    toast(`${cur.name} deleted`); cur = null; await reload(); show('customers');
+  };
 
   // ---------- all payments ----------
   let allPays = [];
