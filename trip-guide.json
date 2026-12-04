@@ -1,0 +1,54 @@
+{
+  "_comment": "Trip guide shown to logged-in travellers on /my-trip. Edit and push to update. 'itinerary' stays empty until the final day-by-day plan is added; each day: {\"day\": \"Day 1\", \"date\": \"25 Dec 2026\", \"title\": \"...\", \"route\": \"...\", \"stay\": \"...\", \"items\": [\"...\"]}",
+  "statuses": [
+    "Enquiry received",
+    "Booking confirmed",
+    "Payment pending",
+    "Payment received",
+    "Trip starting soon",
+    "On the trip",
+    "Trip completed",
+    "Cancelled"
+  ],
+  "itineraryNote": "The final day-by-day itinerary will appear here shortly. Your trip team will also share it on WhatsApp.",
+  "itinerary": [],
+  "mandatory": [
+    ["Original government photo ID", "Aadhaar, driving licence, passport or voter ID, plus one photocopy. Hotels and check-posts ask for it."],
+    ["Your booking details and trip PIN", "Keep this page or the confirmation message handy."],
+    ["Mobile phone, charger and power bank", "Long road days, so carry a fully charged power bank."],
+    ["Warm clothing", "Munnar nights in late December can get cold. Pack a jacket or sweatshirt and something warm for early mornings."],
+    ["Rain protection", "A light raincoat or compact umbrella. Kerala weather can change quickly."],
+    ["Comfortable footwear", "Walking shoes with a good grip for viewpoints and waterfalls, plus flip-flops."],
+    ["Personal medicines", "Any regular medicines and a small first-aid kit, plus motion-sickness tablets if ghat roads bother you."],
+    ["Cash and UPI", "Some cash for small shops and places where networks are weak."]
+  ],
+  "recommended": [
+    "Sunglasses, cap and sunscreen",
+    "Toiletries and a quick-dry towel",
+    "Reusable water bottle",
+    "Small day backpack",
+    "An outfit for the Mysuru party night",
+    "Earphones and a neck pillow for the drive"
+  ],
+  "dos": [
+    "Be on time at every pickup and departure point. The convoy leaves together.",
+    "Follow your trip lead's instructions on the road and at every stop.",
+    "Always wear your seat belt.",
+    "Keep your phone reachable and share your live location with the group when asked.",
+    "Tell the team before you leave the group, even for a short while.",
+    "Respect local people, customs and places of worship.",
+    "Carry your ID and some cash at all times.",
+    "Wear a life jacket on houseboats and boat rides when provided.",
+    "Look out for your fellow travellers. That's what the Strangers Trip is about."
+  ],
+  "donts": [
+    "Don't drink and drive, and never offer alcohol to the driver.",
+    "Don't litter. Many Kerala hill areas restrict plastic, so carry your waste back.",
+    "Don't wander off alone, especially at night or near waterfalls and cliffs.",
+    "Don't feed or disturb wildlife.",
+    "No illegal substances. Anyone carrying them will be removed from the trip.",
+    "Don't photograph people without their permission, and respect everyone's privacy and personal space.",
+    "Don't leave valuables unattended in vehicles or rooms.",
+    "Don't climb barriers or enter restricted areas at viewpoints and waterfalls."
+  ]
+}

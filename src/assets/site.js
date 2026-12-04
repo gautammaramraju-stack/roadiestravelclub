@@ -114,4 +114,44 @@
       window.open(`https://wa.me/${RTC.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
   });
+
+  // ---- traveller login ----
+  const lf = $('#login-form');
+  if (lf) {
+    fetch('/api/me', { credentials: 'same-origin' }).then(r => { if (r.ok) location.replace('/my-trip'); }).catch(() => {});
+    lf.addEventListener('submit', async e => {
+      e.preventDefault();
+      const st = lf.querySelector('.form-status'), btn = lf.querySelector('button');
+      st.className = 'form-status'; st.textContent = '';
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try {
+        const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+          body: JSON.stringify({ mobile: lf.mobile.value, pin: lf.pin.value }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) { location.replace('/my-trip'); return; }
+        st.className = 'form-status bad'; st.textContent = j.error || 'Login failed. Please try again.';
+      } catch { st.className = 'form-status bad'; st.textContent = 'Network error. Please try again.'; }
+      btn.disabled = false; btn.textContent = 'Log in';
+    });
+  }
+  // ---- my trip ----
+  if ($('#status-card')) {
+    const FLOW = ['Booking confirmed', 'Payment received', 'Trip starting soon', 'On the trip', 'Trip completed'];
+    fetch('/api/me', { credentials: 'same-origin' }).then(async r => {
+      if (r.status === 401) { location.replace('/login'); return; }
+      const { booking: b } = await r.json();
+      $('#t-hello').textContent = 'Hi ' + (b.name || 'traveller').split(' ')[0] + '!';
+      $('#t-tour').textContent = b.tour || '';
+      $('#t-status').textContent = b.status;
+      $('#t-city').textContent = b.city || '—';
+      $('#t-trav').textContent = b.travellers || 1;
+      if (b.payment) $('#t-pay').textContent = b.payment; else $('#t-pay-w').hidden = true;
+      if (b.teamMessage) { const m = $('#t-msg'); m.hidden = false; m.innerHTML = '<small>Message from your trip team</small>'; m.appendChild(document.createTextNode(b.teamMessage)); }
+      let cur = FLOW.indexOf(b.status); if (b.status === 'Payment pending') cur = 0;
+      $('#t-steps').innerHTML = b.status === 'Cancelled' ? '<li class="cancel">This booking is cancelled. Contact us for help.</li>' :
+        FLOW.map((s, i) => `<li class="${i < cur ? 'done' : i === cur ? 'now' : ''}"><span></span>${s}</li>`).join('');
+      $('#status-card').hidden = false;
+    }).catch(() => {});
+    $('#logout').addEventListener('click', async () => { await fetch('/api/login', { method: 'DELETE', credentials: 'same-origin' }); location.replace('/login'); });
+  }
 })();

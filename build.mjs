@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const C = JSON.parse(fs.readFileSync('config.json', 'utf8'));
+const G = JSON.parse(fs.readFileSync('trip-guide.json', 'utf8'));
 const OUT = 'public';
 const URL0 = C.siteUrl.replace(/\/$/, '');
 const T = C.tour;
@@ -112,6 +113,7 @@ function header(active, solid = false) {
 <a class="brand" href="/" aria-label="${esc(C.brand)} home"><img src="/media/img/logo.webp" alt="${esc(C.brand)} logo" width="52" height="52"><span><b>Roadies</b><small>Travel Club</small></span></a>
 <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <ul class="menu" id="menu">${NAV.map(([h, l]) => `<li><a href="${h}"${h === active ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}
+<li><a href="/login" class="login-link"${active === '/login' || active === '/my-trip' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My Trip</a></li>
 <li><a class="btn btn-primary" href="${active === '/kerala-christmas-new-year-special' ? '' : '/'}#enquire">Enquire Now</a></li></ul>
 </div></header>`;
 }
@@ -380,6 +382,38 @@ ${Object.values(C.social).some(Boolean) ? `<div class="item reveal"><div class="
 </div></div></section>
 ${enquiryBlock('contact-form')}`);
 
+
+P['/login'] = page({ title: `Traveller Login | ${C.brand}`, desc: 'Booked travellers: log in to see your trip status, itinerary, packing list and trip guidelines.', pathName: '/login' }, '/login', `
+<section class="auth-wrap"><div class="auth-card reveal">
+<a class="brand dark-brand" href="/"><img src="/media/img/logo.webp" alt="" width="42" height="42"><span><b>Roadies</b><small>Travel Club</small></span></a>
+<h1>Traveller login</h1><p class="muted">Booked on a Roadies trip? Log in with your mobile number and the 6-digit trip PIN we sent you on WhatsApp.</p>
+<form id="login-form" novalidate>
+<div class="field"><label for="l-mobile">Mobile number</label><input id="l-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"></div>
+<div class="field"><label for="l-pin">Trip PIN</label><input id="l-pin" name="pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6 digits"></div>
+<button class="btn btn-primary" type="submit" style="width:100%;margin-top:.6rem">Log in</button>
+<div class="form-status" role="status" aria-live="polite"></div></form>
+<p class="muted small">Don't have a PIN yet? Your PIN is shared once your booking is confirmed.${C.whatsappNumber ? ` <a href="${wa('Hello Roadies Travel Club! I have booked the Kerala trip and need my trip login PIN.')}" target="_blank" rel="noopener" style="text-decoration:underline">Ask us on WhatsApp</a>.` : ''}</p>
+</div></section>`, true).replace('<head>', '<head><meta name="robots" content="noindex">');
+
+const itin = G.itinerary.length ? `<div class="itin">${G.itinerary.map(d => `<div class="itin-day"><div class="itin-h"><span class="pill">${esc(d.day || '')}</span>${d.date ? `<small>${esc(d.date)}</small>` : ''}</div>
+<h3>${esc(d.title || '')}</h3>${d.route ? `<p class="route">${esc(d.route)}</p>` : ''}${(d.items || []).length ? `<ul>${d.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${d.stay ? `<p class="stay">Stay: ${esc(d.stay)}</p>` : ''}</div>`).join('')}</div>`
+  : `<div class="itin-empty"><div class="route-line">${T.route.map(r => `<span>${esc(r)}</span>`).join('<i>→</i>')}</div><p>${esc(G.itineraryNote)}</p></div>`;
+P['/my-trip'] = page({ title: `My Trip | ${C.brand}`, desc: 'Your Roadies Travel Club trip: status, itinerary, packing list and guidelines.', pathName: '/my-trip' }, '/my-trip', `
+<section class="trip-top"><div class="container"><div class="trip-hello"><div><span class="eyebrow">My trip</span><h1 id="t-hello">Welcome</h1><p id="t-tour" class="muted-l"></p></div>
+<button class="btn btn-ghost" id="logout" type="button">Log out</button></div>
+<div class="status-card" id="status-card" hidden><div class="st-main"><small>Trip status</small><b id="t-status"></b></div>
+<div class="st-grid"><div><small>Departure city</small><span id="t-city"></span></div><div><small>Travellers</small><span id="t-trav"></span></div><div><small>Dates</small><span>${esc(T.datesDisplay)}</span></div><div id="t-pay-w"><small>Payment</small><span id="t-pay"></span></div></div>
+<ol class="steps" id="t-steps"></ol><div class="team-msg" id="t-msg" hidden></div></div></div></section>
+<nav class="trip-tabs container" aria-label="Trip sections"><a href="#itinerary">Itinerary</a><a href="#bring">What to bring</a><a href="#dos">Dos &amp; Don'ts</a><a href="#help">Help</a></nav>
+<section class="sec" id="itinerary"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Day by day</span><h2>Your itinerary</h2></div></div>${itin}</div></section>
+<section class="sec grey" id="bring"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Packing</span><h2>Mandatory things to bring</h2></div></div>
+<div class="bring">${G.mandatory.map(([h, p]) => `<div class="bring-item"><span class="tick">✓</span><div><b>${esc(h)}</b><p>${esc(p)}</p></div></div>`).join('')}</div>
+<h3 style="margin:1.6rem 0 .6rem">Good to carry</h3><div class="chips">${G.recommended.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div></div></section>
+<section class="sec" id="dos"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Travel smart</span><h2>Dos &amp; Don'ts</h2></div></div>
+<div class="dd"><div class="dd-col do"><h3>Do</h3><ul>${G.dos.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="dd-col dont"><h3>Don't</h3><ul>${G.donts.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div></div></section>
+<section class="sec dark" id="help"><div class="container split"><div class="on-dark"><span class="eyebrow">Need help?</span><h2 style="margin:.4rem 0 .8rem">We're a message away</h2>
+<p class="lead">Questions about your booking, pickup or the plan? Talk to the trip team.</p><div class="contact-lines">${C.whatsappNumber ? `<a href="${wa('Hello Roadies Travel Club! I have a question about my Kerala trip booking.')}" target="_blank" rel="noopener" class="btn btn-wa" style="width:max-content">Chat on WhatsApp</a>` : ''}${phones()}</div></div></div></section>`).replace('<head>', '<head><meta name="robots" content="noindex">');
+
 const legal = (title, h1, body, pathName) => page({ title: `${title} | ${C.brand}`, pathName, desc: `${title} for ${C.brand} (roadiestravelclub.com).` }, pathName,
   `${pageHero(h1, '', 'green-hills', title)}<section class="sec"><div class="container prose">${body}</div></section>`);
 const contactLine = [C.whatsappNumber ? `WhatsApp ${esc(C.whatsappDisplay)}` : '', C.phoneNumber ? `phone ${esc(C.phoneDisplay)}${C.phoneNumber2 ? ' / ' + esc(C.phoneDisplay2) : ''}` : '', C.email ? `email ${esc(C.email)}` : ''].filter(Boolean).join(', ');
@@ -404,19 +438,43 @@ P['/terms-and-conditions'] = legal('Terms & Conditions', 'Terms &amp; <span clas
 <h2>Liability</h2><p>Travel involves factors outside our control, such as weather, traffic, road conditions and third-party services. We are not liable for delays or changes caused by such factors, to the extent permitted by law.</p>
 <h2>Contact</h2><p>Questions about these terms? Contact us${contactLine ? ` (${contactLine})` : ''}.</p>`, '/terms-and-conditions');
 
-P['/admin'] = head({ title: `Enquiries | ${C.brand}`, desc: 'Admin', pathName: '/admin' }).replace('<meta name="description"', '<meta name="robots" content="noindex,nofollow"><meta name="description"') + `
-<main style="padding:40px 4vw;font-family:Inter,sans-serif"><h1 style="font-family:Anton;text-transform:uppercase">Enquiries</h1>
-<form id="adm" style="margin:1rem 0;display:flex;gap:.6rem;flex-wrap:wrap"><input id="key" type="password" placeholder="Admin key" style="padding:.8rem;border:1px solid #ccc;border-radius:10px;min-width:260px">
-<button class="btn btn-dark" type="submit">Load enquiries</button><button class="btn btn-primary" type="button" id="csv" disabled>Download CSV</button></form>
-<p id="st"></p><div style="overflow:auto"><table id="tbl" style="border-collapse:collapse;width:100%;font-size:.9rem"></table></div></main>
+P['/admin'] = head({ title: `Admin | ${C.brand}`, desc: 'Admin', pathName: '/admin' }).replace('<meta name="description"', '<meta name="robots" content="noindex,nofollow"><meta name="description"') + `
+<main class="admin"><div class="adm-top"><h1>Roadies admin</h1>
+<form id="adm" class="adm-key"><input id="key" type="password" placeholder="Admin key" autocomplete="current-password"><button class="btn btn-dark" type="submit">Unlock</button></form></div>
+<div class="adm-tabs" role="tablist"><button type="button" data-tab="enq" aria-selected="true">Enquiries</button><button type="button" data-tab="bk" aria-selected="false">Bookings &amp; traveller logins</button></div>
+<p id="st" class="adm-st">Enter the admin key to continue.</p>
+<section id="tab-enq"><div class="adm-bar"><button class="btn btn-primary" type="button" id="csv" disabled>Download CSV</button></div><div class="adm-table"><table id="tbl"></table></div></section>
+<section id="tab-bk" hidden>
+<form id="bkf" class="bk-form"><h2>Add / update a traveller</h2>
+<div class="form-grid">
+<div class="field"><label>Mobile number *</label><input name="mobile" required placeholder="10-digit mobile"></div>
+<div class="field"><label>Name *</label><input name="name" required></div>
+<div class="field"><label>Departure city</label><select name="city"><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Other</option></select></div>
+<div class="field"><label>Travellers</label><input name="travellers" type="number" min="1" max="50" value="1"></div>
+<div class="field"><label>Trip status *</label><select name="status" id="statuses"></select></div>
+<div class="field"><label>Payment note (shown to traveller)</label><input name="payment" placeholder="e.g. Advance received, balance due 20 Dec"></div>
+<div class="field full"><label>Message to traveller (shown on their My Trip page)</label><textarea name="teamMessage" placeholder="e.g. Pickup at Ameerpet metro, 5:30 AM on 25 Dec"></textarea></div>
+<label class="chk"><input type="checkbox" name="newPin"> Generate a new PIN (also done automatically for new travellers)</label>
+<label class="chk"><input type="checkbox" name="disabled"> Disable this login</label>
+</div><button class="btn btn-dark" type="submit" style="margin-top:.8rem">Save traveller</button><div id="bkst" class="form-status"></div></form>
+<div class="adm-table"><table id="btbl"></table></div></section></main>
 <script>
-let rows=[];const f=['receivedAt','name','mobile','whatsapp','email','city','travellers','tour','message'];
-document.getElementById('adm').onsubmit=async e=>{e.preventDefault();const st=document.getElementById('st');st.textContent='Loading…';
-const r=await fetch('/api/enquiries',{headers:{'x-admin-key':document.getElementById('key').value}});const j=await r.json().catch(()=>({}));
-if(!r.ok){st.textContent=j.error||'Not allowed';return}rows=j.enquiries||[];st.textContent=rows.length+' enquiries';
-document.getElementById('tbl').innerHTML='<tr>'+f.map(k=>'<th style="text-align:left;border-bottom:2px solid #101D2D;padding:.5rem">'+k+'</th>').join('')+'</tr>'+rows.map(x=>'<tr>'+f.map(k=>'<td style="border-bottom:1px solid #eee;padding:.5rem;vertical-align:top">'+String(x[k]??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</td>').join('')+'</tr>').join('');
-document.getElementById('csv').disabled=!rows.length};
-document.getElementById('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[f.join(',')].concat(rows.map(x=>f.map(k=>q(x[k])).join(','))).join('\\n');
+const $=s=>document.querySelector(s);const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let K='',rows=[],bks=[];const f=['receivedAt','name','mobile','whatsapp','email','city','travellers','tour','message'];
+const api=(u,o={})=>fetch(u,{...o,headers:{'x-admin-key':K,'Content-Type':'application/json',...(o.headers||{})}}).then(async r=>({ok:r.ok,j:await r.json().catch(()=>({}))}));
+async function loadEnq(){const {ok,j}=await api('/api/enquiries');if(!ok){$('#st').textContent=j.error||'Not allowed';return false}rows=j.enquiries||[];
+$('#tbl').innerHTML='<tr>'+f.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+rows.map(x=>'<tr>'+f.map(k=>'<td>'+E(x[k])+'</td>').join('')+'</tr>').join('');$('#csv').disabled=!rows.length;return true}
+async function loadBk(){const {ok,j}=await api('/api/admin-bookings');if(!ok)return;bks=j.bookings||[];$('#statuses').innerHTML=(j.statuses||[]).map(s=>'<option'+(s==='Booking confirmed'?' selected':'')+'>'+E(s)+'</option>').join('');
+$('#btbl').innerHTML='<tr><th>Name</th><th>Mobile</th><th>City</th><th>Trav.</th><th>Status</th><th>Payment</th><th>Updated</th><th></th></tr>'+bks.map((b,i)=>'<tr'+(b.disabled?' style="opacity:.5"':'')+'><td>'+E(b.name)+'</td><td>'+E(b.mobile)+'</td><td>'+E(b.city)+'</td><td>'+E(b.travellers)+'</td><td><b>'+E(b.status)+'</b></td><td>'+E(b.payment)+'</td><td>'+E((b.updatedAt||'').slice(0,16).replace('T',' '))+'</td><td><button type="button" class="lnk" data-i="'+i+'">Edit</button></td></tr>').join('');}
+$('#adm').onsubmit=async e=>{e.preventDefault();K=$('#key').value;$('#st').textContent='Loading…';if(await loadEnq()){$('#st').textContent=rows.length+' enquiries';loadBk()}};
+document.querySelectorAll('.adm-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.adm-tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#tab-enq').hidden=b.dataset.tab!=='enq';$('#tab-bk').hidden=b.dataset.tab!=='bk'});
+$('#btbl').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const b=bks[i],F=$('#bkf');['mobile','name','city','travellers','status','payment','teamMessage'].forEach(k=>F.elements[k].value=b[k]??'');F.elements.disabled.checked=!!b.disabled;F.elements.newPin.checked=false;F.scrollIntoView({behavior:'smooth'})};
+$('#bkf').onsubmit=async e=>{e.preventDefault();const F=e.target,d=Object.fromEntries(new FormData(F).entries());d.newPin=F.elements.newPin.checked;d.disabled=F.elements.disabled.checked;
+const {ok,j}=await api('/api/admin-bookings',{method:'POST',body:JSON.stringify(d)});const st=$('#bkst');
+if(!ok){st.className='form-status bad';st.textContent=j.error||'Failed';return}
+st.className='form-status ok';const m=j.booking.mobile,msg='Hi '+j.booking.name+', your Roadies Travel Club trip login is ready. Go to ${URL0}/login with your mobile '+m+(j.pin?' and trip PIN '+j.pin:'')+' to see your trip status, itinerary and packing list.';
+st.innerHTML='Saved. Status: <b>'+E(j.booking.status)+'</b>'+(j.pin?'<br>New PIN: <b style="font-size:1.3rem;letter-spacing:.2em">'+j.pin+'</b> (shown only once)<br><a class="btn btn-wa" style="margin-top:.6rem" target="_blank" rel="noopener" href="https://wa.me/91'+m+'?text='+encodeURIComponent(msg)+'">Send login to traveller on WhatsApp</a>':'');loadBk()};
+$('#csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[f.join(',')].concat(rows.map(x=>f.map(k=>q(x[k])).join(','))).join('\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='roadies-enquiries.csv';a.click()};
 </script></body></html>`;
 
@@ -433,7 +491,7 @@ const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
 cp('media', path.join(OUT, 'media'));
 const today = new Date().toISOString().slice(0, 10);
-const pub = Object.keys(P).filter(p => p !== '/admin');
+const pub = Object.keys(P).filter(p => !['/admin', '/my-trip', '/login'].includes(p));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pub.map(p => `<url><loc>${URL0}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><priority>${p === '/' ? '1.0' : p.includes('kerala') ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${URL0}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /my-trip\nDisallow: /login\nDisallow: /api/\nSitemap: ${URL0}/sitemap.xml\n`);
 console.log('built', Object.keys(P).length + 1, 'pages into', OUT);
