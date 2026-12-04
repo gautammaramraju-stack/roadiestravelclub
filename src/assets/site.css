@@ -419,3 +419,6 @@ section{position:relative}
   .reg-x{background:rgba(255,255,255,.85)}
   .reg-form{padding:1.1rem 1.1rem 1rem}
 }
+/* never let hidden overlays block clicks */
+[hidden]{display:none!important}
+.reg-pop:not(.open){pointer-events:none}
