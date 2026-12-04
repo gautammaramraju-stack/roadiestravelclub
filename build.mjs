@@ -206,6 +206,8 @@ P['/'] = page({ title: `${C.brand} | Kerala Christmas & New Year Special 2026`, 
   desc: `Join ${C.brand}'s Kerala Christmas & New Year Special: a group road trip from Vizag, Vijayawada and Hyderabad to Munnar and Kerala, ${T.datesDisplay}.` }, '/', `
 <section class="hero"><video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${img('hero-poster-desktop')}" aria-hidden="true"
  data-desktop="/media/video/hero-desktop.mp4" data-mobile="/media/video/hero-mobile.mp4" data-poster-mobile="${img('hero-poster-mobile')}"></video>
+<audio id="hero-audio" src="/media/audio/hero-music.m4a" loop preload="none"></audio>
+<button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Play music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Tap for sound</span></button>
 <div class="hero-inner"><span class="eyebrow">Roadies Travel Club</span>
 <h1>This Christmas, take the road <span class="hl">less ordinary.</span></h1>
 <p class="sub">An unforgettable journey from city roads to the beautiful landscapes of Kerala.</p>

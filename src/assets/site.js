@@ -30,6 +30,34 @@
     }
   }
 
+  // hero music: browsers block sound until the visitor interacts, so it starts on the first tap/click/key
+  // anywhere (unless they switched it off before) and can be toggled with the sound button.
+  const ha = $('#hero-audio'), sb = $('#sound-btn');
+  let musicOn = false, userMuted = false;
+  try { userMuted = localStorage.getItem('rtc_music') === 'off'; } catch {}
+  const setMusic = on => {
+    if (!ha) return;
+    musicOn = on;
+    if (on) { ha.volume = 0.6; ha.play().catch(() => { musicOn = false; paint(); }); } else ha.pause();
+    paint();
+  };
+  const paint = () => { if (!sb) return; sb.classList.toggle('on', musicOn); sb.setAttribute('aria-pressed', musicOn); sb.setAttribute('aria-label', musicOn ? 'Mute music' : 'Play music'); $('.lbl', sb).textContent = musicOn ? 'Sound on' : 'Tap for sound'; };
+  if (ha && sb) {
+    sb.addEventListener('click', e => { e.stopPropagation(); setMusic(!musicOn); try { localStorage.setItem('rtc_music', musicOn ? 'on' : 'off'); } catch {} });
+    const first = e => {
+      ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, first, true));
+      if (userMuted || (e.target && e.target.closest && e.target.closest('#sound-btn, .vcard, video, #lightbox'))) return;
+      setMusic(true);
+    };
+    ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, first, true));
+    ha.play().then(() => { musicOn = true; paint(); }).catch(() => {});   // works only where the browser allows autoplay with sound
+    // pause when the hero is far off screen or the tab is hidden; resume when back
+    const hero = $('.hero');
+    let heroVisible = true;
+    if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; if (musicOn) heroVisible ? ha.play().catch(() => {}) : ha.pause(); }, { threshold: 0.05 }).observe(hero);
+    document.addEventListener('visibilitychange', () => { if (!musicOn) return; document.hidden || !heroVisible ? ha.pause() : ha.play().catch(() => {}); });
+  }
+
   // reveal on scroll
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
@@ -39,9 +67,10 @@
   // video lightbox (videos load only when asked)
   const lb = $('#lightbox'), lv = $('#lb-video'), lt = $('#lb-title');
   let lastFocus = null;
-  const closeLb = () => { lv.pause(); lv.removeAttribute('src'); lv.load(); lb.classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+  const closeLb = () => { lv.pause(); lv.removeAttribute('src'); lv.load(); lb.classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); if (ha && ha.dataset.resume) { delete ha.dataset.resume; ha.play().catch(() => {}); } };
   $$('.vcard').forEach(c => c.addEventListener('click', () => {
     lastFocus = c; lt.textContent = c.dataset.title || '';
+    if (ha && !ha.paused) { ha.pause(); ha.dataset.resume = '1'; }
     lv.src = c.dataset.video; lb.classList.add('open'); document.body.style.overflow = 'hidden';
     lv.play().catch(() => {}); $('.x', lb).focus();
   }));
