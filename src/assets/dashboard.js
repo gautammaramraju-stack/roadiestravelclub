@@ -140,7 +140,7 @@
   $('#pmode').addEventListener('input', renderPayments);
   $('#atbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-m]'); if (tr) openCustomer(tr.dataset.m); });
   const csv = (rows, cols, name) => {
-    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const q = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + [cols.join(',')].concat(rows.map(x => cols.map(k => q(x[k])).join(','))).join('\n')], { type: 'text/csv' }));
     a.download = name; a.click();

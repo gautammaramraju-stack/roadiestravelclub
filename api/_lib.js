@@ -24,8 +24,8 @@ export const newPin = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0'
 // signed session cookie: base64url(mobile.exp).hmac
 const SECRET = () => process.env.SESSION_SECRET || '';
 const sign = s => crypto.createHmac('sha256', SECRET()).update(s).digest('base64url');
-export function makeSession(mobile, days = 30) {
-  const body = Buffer.from(`${mobile}.${Date.now() + days * 864e5}`).toString('base64url');
+export function makeSession(mobile, pinSalt = '', days = 30) {
+  const body = Buffer.from(`${mobile}.${Date.now() + days * 864e5}.${String(pinSalt).slice(0, 8)}`).toString('base64url');
   return `${body}.${sign(body)}`;
 }
 export function readSession(req) {
@@ -34,20 +34,36 @@ export function readSession(req) {
   if (!m) return null;
   const [body, sig] = m[1].split('.');
   if (!body || !sig || !sameStr(sig, sign(body))) return null;
-  const [mobile, exp] = Buffer.from(body, 'base64url').toString().split('.');
-  return Number(exp) > Date.now() ? mobile : null;
+  const [mobile, exp, pv = ''] = Buffer.from(body, 'base64url').toString().split('.');
+  return Number(exp) > Date.now() ? { mobile, pv } : null;
 }
 export const cookie = (val, maxAge) => `rtc_s=${val}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
 // bookings are stored privately, one JSON file per traveller mobile number
 const bkey = m => `bookings/${m}.json`;
+// getBooking throws on storage errors (so a failed read is never mistaken for "new customer").
+// The record carries a hidden _etag so saveBooking only overwrites the version that was read.
 export async function getBooking(mobile) {
-  const g = await get(bkey(mobile), { access: 'private', useCache: false }).catch(() => null);
+  const g = await get(bkey(mobile), { access: 'private', useCache: false });
   if (!g || g.statusCode !== 200) return null;
-  return JSON.parse(await new Response(g.stream).text());
+  const rec = JSON.parse(await new Response(g.stream).text());
+  Object.defineProperty(rec, '_etag', { value: g.blob && g.blob.etag, enumerable: false, writable: true });
+  return rec;
 }
-export async function saveBooking(rec) {
-  await put(bkey(rec.mobile), JSON.stringify(rec), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
+export async function saveBooking(rec, etag) {
+  const opts = { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 };
+  if (etag) opts.ifMatch = etag;
+  await put(bkey(rec.mobile), JSON.stringify(rec), opts);
+}
+// read-modify-write with retry if someone else saved in between
+export async function updateBooking(mobile, fn, tries = 4) {
+  for (let i = 0; ; i++) {
+    const old = await getBooking(mobile);
+    const rec = await fn(old);
+    if (!rec || rec.error) return rec;
+    try { await saveBooking(rec, old && old._etag); return rec; }
+    catch (e) { if (i >= tries - 1 || !/Precondition/i.test((e && (e.name + e.message)) || '')) throw e; }
+  }
 }
 export async function listBookings() {
   const out = []; let cursor;
@@ -56,9 +72,13 @@ export async function listBookings() {
     out.push(...r.blobs); cursor = r.hasMore ? r.cursor : undefined;
   } while (cursor);
   const recs = [];
-  for (const b of out) {
-    const g = await get(b.pathname, { access: 'private', useCache: false }).catch(() => null);
-    if (g && g.statusCode === 200) recs.push(JSON.parse(await new Response(g.stream).text()));
+  for (let i = 0; i < out.length; i += 20) {
+    await Promise.all(out.slice(i, i + 20).map(async b => {
+      try {
+        const g = await get(b.pathname, { access: 'private', useCache: false });
+        if (g && g.statusCode === 200) recs.push(JSON.parse(await new Response(g.stream).text()));
+      } catch (e) { console.error('skip booking', b.pathname, e && e.message); }
+    }));
   }
   return recs;
 }

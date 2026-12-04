@@ -24,6 +24,6 @@ export default async function handler(req, res) {
     note('m' + mobile); note('i' + ip);
     return res.status(401).json({ error: 'Mobile number or PIN is not correct. Check the PIN we sent you on WhatsApp.' });
   }
-  res.setHeader('Set-Cookie', cookie(makeSession(mobile), 30 * 86400));
+  res.setHeader('Set-Cookie', cookie(makeSession(mobile, rec.pinSalt), 30 * 86400));
   return res.status(200).json({ ok: true });
 }
