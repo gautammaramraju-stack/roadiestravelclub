@@ -65,6 +65,28 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "dashboard.roadiestravelclub.com"
+        }
+      ],
+      "destination": "/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/:path((?!dashboard|api/|assets/|media/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "dashboard.roadiestravelclub.com"
+        }
+      ],
+      "destination": "https://roadiestravelclub.com/:path",
+      "permanent": false
+    },
+    {
       "source": "/admin",
       "destination": "https://dashboard.roadiestravelclub.com/",
       "permanent": false
@@ -81,17 +103,6 @@
       "permanent": false
     },
     {
-      "source": "/dashboard",
-      "has": [
-        {
-          "type": "host",
-          "value": "dashboard.roadiestravelclub.com"
-        }
-      ],
-      "destination": "/",
-      "permanent": false
-    },
-    {
       "source": "/kerala",
       "destination": "/kerala-christmas-new-year-special",
       "permanent": true
@@ -100,18 +111,6 @@
       "source": "/index",
       "destination": "/",
       "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "dashboard.roadiestravelclub.com"
-        }
-      ],
-      "destination": "/dashboard"
     }
   ]
 }
