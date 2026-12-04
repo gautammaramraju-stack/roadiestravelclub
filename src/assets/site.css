@@ -365,3 +365,17 @@ section{position:relative}
 .trip-hello .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
 .trip-hello .btn-ghost:hover{background:#fff;color:var(--navy)}
 .itin-note{color:var(--muted);font-size:.86rem;margin:-.4rem 0 .9rem}
+/* my-trip payments */
+.pay-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+@media (max-width:600px){.pay-sum{grid-template-columns:1fr}}
+.pay-sum div{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:.9rem 1rem}
+.pay-sum small{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.pay-sum b{font-size:1.35rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.pay-sum .due b{color:#b42318}.pay-sum .clear b{color:#137a3a}
+.pay-list{background:#fff;border:1px solid #eceef1;border-radius:14px;overflow:auto}
+.pay-list p{padding:1rem}
+.pay-list table{width:100%;border-collapse:collapse;font-size:.9rem}
+.pay-list th{text-align:left;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:.6rem .8rem;border-bottom:1px solid #eceef1;white-space:nowrap}
+.pay-list td{padding:.65rem .8rem;border-bottom:1px solid #f3f4f6}
+.pay-list .n{text-align:right;white-space:nowrap}
+.pay-note{font-size:.84rem;color:var(--muted);margin-top:.8rem}

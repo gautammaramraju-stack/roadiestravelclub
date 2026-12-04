@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | Roadies Travel Club</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/media/img/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/dashboard.css?v=__V__">
+</head><body>
+<header class="top"><a class="brand" href="__SITE__/" target="_blank" rel="noopener"><img src="/media/img/logo.webp" alt="" width="40" height="40"><span><b>Roadies</b><small>Dashboard</small></span></a>
+<nav class="tabs" id="tabs" hidden><button data-v="customers" class="on">Customers</button><button data-v="payments">Payments</button><button data-v="enquiries">Enquiries</button></nav>
+<button class="ghost" id="lock" hidden>Lock</button></header>
+
+<main>
+<!-- unlock -->
+<section id="v-unlock" class="unlock"><form id="unlock" class="card narrow"><h1>Team dashboard</h1><p class="mut">Enter the admin key to manage bookings and payments.</p>
+<input id="key" type="password" autocomplete="current-password" placeholder="Admin key" required>
+<label class="chk"><input type="checkbox" id="remember"> Remember on this device</label>
+<button class="btn" type="submit">Unlock</button><p id="ust" class="err"></p></form></section>
+
+<!-- customers -->
+<section id="v-customers" class="view" hidden>
+<div class="stats" id="stats"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search name or mobile"><select id="fst"><option value="">All statuses</option></select><select id="fbal"><option value="">All balances</option><option value="due">Balance due</option><option value="clear">Fully paid</option><option value="noprice">No package amount</option></select><button class="btn" id="add">+ New customer</button></div>
+<div class="table"><table id="ctbl"></table></div>
+</section>
+
+<!-- customer detail -->
+<section id="v-detail" class="view" hidden>
+<button class="back" id="back">← All customers</button>
+<div class="detail">
+<div class="col">
+<form id="bkf" class="card"><h2 id="bk-h">New customer</h2>
+<div class="grid">
+<label>Mobile number *<input name="mobile" required inputmode="numeric" placeholder="10-digit mobile"></label>
+<label>Name *<input name="name" required></label>
+<label>Departure city<select name="city"><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Other</option></select></label>
+<label>Travellers<input name="travellers" type="number" min="1" max="50" value="1"></label>
+<label>Package amount (₹, total for this booking)<input name="packageAmount" inputmode="numeric" placeholder="e.g. 45000"></label>
+<label>Trip status *<select name="status" id="statuses"></select></label>
+<label class="full">Payment note shown to customer (optional)<input name="payment" placeholder="e.g. Balance due by 20 Dec"></label>
+<label class="full">Message to customer (shown on their My Trip page)<textarea name="teamMessage" rows="3" placeholder="e.g. Pickup at Ameerpet metro, 5:30 AM on 25 Dec"></textarea></label>
+<label class="chk"><input type="checkbox" name="newPin"> Generate a new login PIN</label>
+<label class="chk"><input type="checkbox" name="disabled"> Disable this login</label>
+</div>
+<button class="btn" type="submit">Save customer</button><div id="bkst" class="msg"></div></form>
+</div>
+<div class="col">
+<div class="card" id="paycard" hidden>
+<h2>Payments</h2>
+<div class="sum" id="sum"></div>
+<form id="payf" class="grid">
+<label>Amount (₹) *<input name="amount" inputmode="numeric" required placeholder="20000"></label>
+<label>Type<select name="kind"><option>Advance</option><option>Part payment</option><option>Balance payment</option><option>Full payment</option><option>Refund</option></select></label>
+<label>Paid by *<select name="mode" required><option value="">Choose…</option><option>Cash</option><option>PhonePe</option><option>Google Pay</option><option>Paytm</option><option>Other UPI</option><option>Bank transfer</option><option>Cheque</option></select></label>
+<label>Date<input name="date" type="date"></label>
+<label>UTR / reference no.<input name="ref" placeholder="Shown to customer"></label>
+<label>Internal note<input name="note" placeholder="Only the team sees this"></label>
+<button class="btn full" type="submit">Record payment</button><div id="payst" class="msg full"></div>
+</form>
+<div class="table"><table id="ptbl"></table></div>
+</div>
+</div></div></section>
+
+<!-- all payments -->
+<section id="v-payments" class="view" hidden>
+<div class="stats" id="pstats"></div>
+<div class="bar"><select id="pmode"><option value="">All modes</option></select><button class="btn ghost-d" id="pcsv">Download CSV</button></div>
+<div class="table"><table id="atbl"></table></div></section>
+
+<!-- enquiries -->
+<section id="v-enquiries" class="view" hidden>
+<div class="bar"><span id="ecount" class="mut"></span><button class="btn ghost-d" id="ecsv">Download CSV</button></div>
+<div class="table"><table id="etbl"></table></div></section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script src="/assets/dashboard.js?v=__V__"></script>
+</body></html>

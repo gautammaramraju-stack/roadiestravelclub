@@ -62,5 +62,20 @@ export async function listBookings() {
   }
   return recs;
 }
-export const publicView = r => { const { pinHash, pinSalt, ...rest } = r; return rest; };
+// money: whole rupees. Refunds reduce the amount paid.
+export const PAY_MODES = ['Cash', 'PhonePe', 'Google Pay', 'Paytm', 'Other UPI', 'Bank transfer', 'Cheque'];
+export const PAY_KINDS = ['Advance', 'Part payment', 'Balance payment', 'Full payment', 'Refund'];
+export function money(r) {
+  const pays = r.payments || [];
+  const paid = pays.reduce((t, p) => t + (p.kind === 'Refund' ? -p.amount : p.amount), 0);
+  const total = Number(r.packageAmount) || 0;
+  return { packageAmount: total, paid, balance: total ? total - paid : null };
+}
+// admin view: everything except the PIN hash
+export const adminView = r => { const { pinHash, pinSalt, ...rest } = r; return { ...rest, ...money(r), hasPin: !!pinHash }; };
+// traveller view: also hides internal payment notes and status history
+export const publicView = r => {
+  const { pinHash, pinSalt, history, payments, ...rest } = r;
+  return { ...rest, ...money(r), payments: (payments || []).map(({ id, amount, kind, mode, date, ref }) => ({ id, amount, kind, mode, date, ref })).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+};
 export { head };

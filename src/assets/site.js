@@ -150,6 +150,17 @@
       let cur = FLOW.indexOf(b.status); if (b.status === 'Payment pending') cur = 0;
       $('#t-steps').innerHTML = b.status === 'Cancelled' ? '<li class="cancel">This booking is cancelled. Contact us for help.</li>' :
         FLOW.map((s, i) => `<li class="${i < cur ? 'done' : i === cur ? 'now' : ''}"><span></span>${s}</li>`).join('');
+      const R = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+      const D = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const E = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      if (b.packageAmount) { $('#t-pay').textContent = b.balance > 0 ? R(b.paid) + ' paid · ' + R(b.balance) + ' due' : 'Fully paid'; $('#t-pay-w').hidden = false; }
+      const bal = b.balance;
+      $('#pay-sum').innerHTML = `<div><small>Package amount</small><b>${b.packageAmount ? R(b.packageAmount) : 'To be confirmed'}</b></div><div><small>Paid so far</small><b>${R(b.paid)}</b></div>` +
+        `<div class="${bal > 0 ? 'due' : bal != null ? 'clear' : ''}"><small>Balance</small><b>${bal == null ? '—' : bal > 0 ? R(bal) : 'Fully paid ✓'}</b></div>`;
+      const ps = b.payments || [];
+      $('#pay-list').innerHTML = ps.length ? '<table><tr><th>Date</th><th>Payment</th><th>Paid by</th><th>Reference</th><th class="n">Amount</th></tr>' +
+        ps.map(p => `<tr><td>${D(p.date)}</td><td>${E(p.kind)}</td><td>${E(p.mode)}</td><td>${E(p.ref) || '—'}</td><td class="n"><b>${p.kind === 'Refund' ? '−' : ''}${R(p.amount)}</b></td></tr>`).join('') + '</table>'
+        : '<p class="muted">No payments recorded yet.</p>';
       $('#status-card').hidden = false;
     }).catch(() => {});
     $('#logout').addEventListener('click', async () => { await fetch('/api/login', { method: 'DELETE', credentials: 'same-origin' }); location.replace('/login'); });
