@@ -395,7 +395,7 @@ P['/login'] = page({ title: `Traveller Login | ${C.brand}`, desc: 'Booked travel
 <p class="muted small">Don't have a PIN yet? Your PIN is shared once your booking is confirmed.${C.whatsappNumber ? ` <a href="${wa('Hello Roadies Travel Club! I have booked the Kerala trip and need my trip login PIN.')}" target="_blank" rel="noopener" style="text-decoration:underline">Ask us on WhatsApp</a>.` : ''}</p>
 </div></section>`, true).replace('<head>', '<head><meta name="robots" content="noindex">');
 
-const itin = G.itinerary.length ? `<div class="itin">${G.itinerary.map(d => `<div class="itin-day"><div class="itin-h"><span class="pill">${esc(d.day || '')}</span>${d.date ? `<small>${esc(d.date)}</small>` : ''}</div>
+const itin = G.itinerary.length ? `<p class="itin-note">${esc(G.itineraryNote)}</p><div class="itin">${G.itinerary.map(d => `<div class="itin-day"><div class="itin-h"><span class="pill">${esc(d.day || '')}</span>${d.date ? `<small>${esc(d.date)}</small>` : ''}</div>
 <h3>${esc(d.title || '')}</h3>${d.route ? `<p class="route">${esc(d.route)}</p>` : ''}${(d.items || []).length ? `<ul>${d.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}${d.stay ? `<p class="stay">Stay: ${esc(d.stay)}</p>` : ''}</div>`).join('')}</div>`
   : `<div class="itin-empty"><div class="route-line">${T.route.map(r => `<span>${esc(r)}</span>`).join('<i>→</i>')}</div><p>${esc(G.itineraryNote)}</p></div>`;
 P['/my-trip'] = page({ title: `My Trip | ${C.brand}`, desc: 'Your Roadies Travel Club trip: status, itinerary, packing list and guidelines.', pathName: '/my-trip' }, '/my-trip', `

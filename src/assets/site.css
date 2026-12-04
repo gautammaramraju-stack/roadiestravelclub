@@ -362,3 +362,6 @@ section{position:relative}
 .bk-form h2{font-size:1.3rem;margin-bottom:.7rem}
 .chk{display:flex;gap:.5rem;align-items:center;font-weight:600;grid-column:1/-1}
 .lnk{background:none;border:0;color:#1d4ed8;text-decoration:underline;cursor:pointer;font-weight:700}
+.trip-hello .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.trip-hello .btn-ghost:hover{background:#fff;color:var(--navy)}
+.itin-note{color:var(--muted);font-size:.86rem;margin:-.4rem 0 .9rem}
