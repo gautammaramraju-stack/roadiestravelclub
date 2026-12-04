@@ -137,6 +137,22 @@ ${C.email ? `<li><a href="mailto:${esc(C.email)}">${I.mail}<span>${esc(C.email)}
 </div><div class="legal"><span>© ${new Date().getFullYear()} ${esc(C.brand)}. All rights reserved.</span><span><a href="/privacy-policy">Privacy</a> · <a href="/terms-and-conditions">Terms</a></span></div></div></footer>
 ${C.whatsappNumber ? `<a class="wa-float" href="${wa()}" target="_blank" rel="noopener" aria-label="Chat with ${esc(C.brand)} on WhatsApp">${I.wa}<span class="tip">Chat on WhatsApp</span></a>` : ''}
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video player"><div class="lb-title" id="lb-title"></div><button class="x" type="button" aria-label="Close video">×</button><video id="lb-video" controls playsinline preload="none"></video></div>
+<div class="reg-pop" id="reg-pop" role="dialog" aria-modal="true" aria-labelledby="reg-h" hidden><div class="reg-box">
+<button class="reg-x" type="button" aria-label="Close">×</button>
+<div class="reg-art" style="background-image:url('${img('munnar')}')"><span class="eyebrow">Group road trip</span><b>${esc(T.name)}</b><span class="reg-d">${esc(T.datesDisplay)}</span><span class="reg-c">From ${cities.map(esc).join(' · ')}</span></div>
+<form class="enquiry-form reg-form" novalidate><span class="eyebrow dark">Registrations open</span><h2 id="reg-h">Register for the <span class="hl-d">Kerala trip</span></h2>
+<p class="reg-sub">Leave your details and our trip team will call you with the full plan and price.</p>
+<div class="field"><label for="rp-name">Full name <span class="req">*</span></label><input id="rp-name" name="name" autocomplete="name" required maxlength="80"><div class="msg"></div></div>
+<div class="field"><label for="rp-mobile">Mobile number <span class="req">*</span></label><input id="rp-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"><div class="msg"></div></div>
+<div class="reg-row"><div class="field"><label for="rp-city">From <span class="req">*</span></label><select id="rp-city" name="city" required><option value="">Select city</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Other</option></select><div class="msg"></div></div>
+<div class="field"><label for="rp-trav">Travellers <span class="req">*</span></label><input id="rp-trav" name="travellers" type="number" inputmode="numeric" min="1" max="50" required value="1"><div class="msg"></div></div></div>
+<div class="field" hidden><select name="tour"><option selected>${esc(`${T.name} (${T.datesDisplay})`)}</option></select><div class="msg"></div></div>
+<input type="hidden" name="message" value="Registered via website popup">
+<div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="t" value="">
+<button class="btn btn-primary reg-go" type="submit">Register now</button>
+<div class="form-status" role="status" aria-live="polite"></div>
+<button class="reg-later" type="button">Maybe later</button></form></div></div>
 <script>window.RTC=${JSON.stringify({ wa: C.whatsappNumber, tour: T.name, dates: T.datesDisplay })}</script>
 <script src="/assets/site.js?v=${BUILD}" defer></script></body></html>`;
 }

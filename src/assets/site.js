@@ -58,6 +58,30 @@
     document.addEventListener('visibilitychange', () => { if (!musicOn) return; document.hidden || !heroVisible ? ha.pause() : ha.play().catch(() => {}); });
   }
 
+  // Kerala trip registration popup: shows shortly after the site opens, once per visit,
+  // never again after the visitor registers; not on traveller pages.
+  const rp = $('#reg-pop');
+  if (rp) {
+    let seen = false, done = false;
+    try { seen = sessionStorage.getItem('rtc_reg_seen') === '1'; done = localStorage.getItem('rtc_reg') === 'done'; } catch {}
+    const skip = /^\/(login|my-trip|privacy-policy|terms)/.test(location.pathname) || document.title.startsWith('Page not found');
+    let prev = null;
+    const close = () => { rp.classList.remove('open'); setTimeout(() => { rp.hidden = true; }, 250); document.body.style.overflow = ''; prev && prev.focus && prev.focus(); };
+    window.rtcCloseReg = close;
+    const open = () => {
+      if (document.querySelector('#lightbox.open')) return;
+      prev = document.activeElement; rp.hidden = false; requestAnimationFrame(() => rp.classList.add('open'));
+      document.body.style.overflow = 'hidden';
+      try { sessionStorage.setItem('rtc_reg_seen', '1'); } catch {}
+      setTimeout(() => { const n = $('#rp-name'); if (n && window.matchMedia('(min-width: 769px)').matches) n.focus(); }, 300);
+    };
+    $('.reg-x', rp).addEventListener('click', close);
+    $('.reg-later', rp).addEventListener('click', close);
+    rp.addEventListener('click', e => { if (e.target === rp) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && rp.classList.contains('open')) close(); });
+    if (!seen && !done && !skip) setTimeout(open, 1500);
+  }
+
   // reveal on scroll
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
@@ -129,6 +153,7 @@
           status.className = 'form-status ok';
           status.textContent = j.duplicate ? 'We already have your enquiry. Our team will contact you soon.' : 'Thank you! Your enquiry has been received. Our team will contact you soon.';
           form.reset(); t.value = Date.now();
+          if (form.classList.contains('reg-form')) { try { localStorage.setItem('rtc_reg', 'done'); } catch {} setTimeout(() => window.rtcCloseReg && window.rtcCloseReg(), 2600); }
         } else { status.className = 'form-status bad'; status.textContent = j.error || 'Sorry, something went wrong. Please try again or chat with us on WhatsApp.'; }
       } catch { status.className = 'form-status bad'; status.textContent = 'Network error. Please try again or chat with us on WhatsApp.'; }
       busy = false; btn.disabled = false; btn.textContent = label;
