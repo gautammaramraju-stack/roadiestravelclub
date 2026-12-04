@@ -10,17 +10,126 @@
     "Trip completed",
     "Cancelled"
   ],
-  "itineraryNote": "The final day-by-day itinerary will appear here shortly. Your trip team will also share it on WhatsApp.",
-  "itinerary": [],
+  "itineraryNote": "Sample 7-day Kerala plan. Timings and stays may shift with weather, traffic and group pace; your trip team confirms the final day-wise plan on WhatsApp.",
+  "itinerary": [
+    {
+      "day": "Day 1",
+      "title": "Arrive in Kochi",
+      "route": "Arrival → Fort Kochi",
+      "stay": "Kochi",
+      "items": [
+        "Check in and freshen up",
+        "Fort Kochi walk: Chinese fishing nets, Princess Street and the old Dutch and Portuguese quarter",
+        "Sunset at Fort Kochi beach",
+        "Welcome dinner with Kerala seafood"
+      ]
+    },
+    {
+      "day": "Day 2",
+      "title": "Kochi to Munnar",
+      "route": "Kochi → Munnar (about 130 km, 4–5 hrs)",
+      "stay": "Munnar",
+      "items": [
+        "Scenic hill drive with stops at Cheeyappara and Valara waterfalls",
+        "Spice plantation stop on the way",
+        "First views of the tea gardens",
+        "Evening at leisure; campfire at the stay (where available)"
+      ]
+    },
+    {
+      "day": "Day 3",
+      "title": "Munnar sightseeing",
+      "route": "Local",
+      "stay": "Munnar",
+      "items": [
+        "Eravikulam National Park (Nilgiri tahr), subject to park timings",
+        "Tea Museum and a walk through the tea estates",
+        "Mattupetty Dam, Echo Point and Kundala Lake",
+        "Top Station viewpoint for sunset"
+      ]
+    },
+    {
+      "day": "Day 4",
+      "title": "Munnar to Thekkady",
+      "route": "Munnar → Thekkady (about 90 km, 3 hrs)",
+      "stay": "Thekkady",
+      "items": [
+        "Drive through cardamom and pepper country",
+        "Periyar Lake boating (subject to availability)",
+        "Optional: plantation walk, Kathakali or Kalaripayattu show",
+        "Evening spice-market stroll in Kumily"
+      ]
+    },
+    {
+      "day": "Day 5",
+      "title": "Thekkady to Alappuzha — houseboat",
+      "route": "Thekkady → Alappuzha (about 140 km, 4 hrs)",
+      "stay": "Houseboat on the backwaters",
+      "items": [
+        "Board the houseboat around noon",
+        "Cruise the Alappuzha backwaters and Vembanad Lake",
+        "Traditional Kerala lunch and dinner on board",
+        "Village life, paddy fields and sunset on the water"
+      ]
+    },
+    {
+      "day": "Day 6",
+      "title": "Alappuzha to Varkala",
+      "route": "Alappuzha → Varkala (about 130 km, 3–4 hrs)",
+      "stay": "Varkala",
+      "items": [
+        "Check out of the houseboat after breakfast",
+        "Varkala North Cliff: cafes, shopping and sea views",
+        "Beach time at Papanasam beach",
+        "Sunset from the cliff and a group dinner"
+      ]
+    },
+    {
+      "day": "Day 7",
+      "title": "Kovalam and departure",
+      "route": "Varkala → Kovalam → Thiruvananthapuram",
+      "stay": "Departure / onward journey",
+      "items": [
+        "Morning at Kovalam lighthouse beach",
+        "Kerala sadya lunch",
+        "Shopping for spices, banana chips and souvenirs",
+        "Drop for the return journey"
+      ]
+    }
+  ],
   "mandatory": [
-    ["Original government photo ID", "Aadhaar, driving licence, passport or voter ID, plus one photocopy. Hotels and check-posts ask for it."],
-    ["Your booking details and trip PIN", "Keep this page or the confirmation message handy."],
-    ["Mobile phone, charger and power bank", "Long road days, so carry a fully charged power bank."],
-    ["Warm clothing", "Munnar nights in late December can get cold. Pack a jacket or sweatshirt and something warm for early mornings."],
-    ["Rain protection", "A light raincoat or compact umbrella. Kerala weather can change quickly."],
-    ["Comfortable footwear", "Walking shoes with a good grip for viewpoints and waterfalls, plus flip-flops."],
-    ["Personal medicines", "Any regular medicines and a small first-aid kit, plus motion-sickness tablets if ghat roads bother you."],
-    ["Cash and UPI", "Some cash for small shops and places where networks are weak."]
+    [
+      "Original government photo ID",
+      "Aadhaar, driving licence, passport or voter ID, plus one photocopy. Hotels and check-posts ask for it."
+    ],
+    [
+      "Your booking details and trip PIN",
+      "Keep this page or the confirmation message handy."
+    ],
+    [
+      "Mobile phone, charger and power bank",
+      "Long road days, so carry a fully charged power bank."
+    ],
+    [
+      "Warm clothing",
+      "Munnar nights in late December can get cold. Pack a jacket or sweatshirt and something warm for early mornings."
+    ],
+    [
+      "Rain protection",
+      "A light raincoat or compact umbrella. Kerala weather can change quickly."
+    ],
+    [
+      "Comfortable footwear",
+      "Walking shoes with a good grip for viewpoints and waterfalls, plus flip-flops."
+    ],
+    [
+      "Personal medicines",
+      "Any regular medicines and a small first-aid kit, plus motion-sickness tablets if ghat roads bother you."
+    ],
+    [
+      "Cash and UPI",
+      "Some cash for small shops and places where networks are weak."
+    ]
   ],
   "recommended": [
     "Sunglasses, cap and sunscreen",
