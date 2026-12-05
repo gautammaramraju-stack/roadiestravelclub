@@ -45,10 +45,10 @@ const VIDEOS = [
   { id: 'car-convoy', cat: 'Car Convoy', title: 'The Kerala Car Convoy', tags: ['Car Convoy', 'Kerala Road Trip'] },
 ];
 const DEST = [
-  { id: 'munnar', name: 'Munnar', img: 'munnar', short: 'Misty tea hills, winding ghat roads and viewpoints above the clouds.',
+  { id: 'munnar', name: 'Munnar', img: 'k4-sunset', short: 'Misty tea hills, winding ghat roads and viewpoints above the clouds.',
     long: 'High in the Western Ghats, Munnar is rolling tea estates, cool mountain air and some of the most beautiful driving roads in South India. Expect sweeping viewpoints, waterfalls and mornings wrapped in mist.',
     spots: ['Tea plantations', 'Kallippara', 'Uchilakuth viewpoint', 'Aanachadikuthu waterfall', 'Kuthumkal waterfall', 'Where Roads Touch the Clouds'], inTour: true },
-  { id: 'alleppey', name: 'Alleppey (Alappuzha)', img: 'alleppey', short: 'Houseboats, palm-lined canals and slow evenings on the backwaters.',
+  { id: 'alleppey', name: 'Alleppey (Alappuzha)', img: 'k4-houseboat', short: 'Houseboats, palm-lined canals and slow evenings on the backwaters.',
     long: 'Alleppey is Kerala\'s backwater country: traditional kettuvallam houseboats, coconut-lined canals, village life along the water and wide aerial views of lagoons and paddy fields.',
     spots: ['Houseboats', 'Backwater cruises', 'Coconut-lined canals', 'Local Kerala food'] },
   { id: 'kochi', name: 'Kochi', img: 'kochi', short: 'Harbour life, fresh catch and the old-world charm of Fort Kochi.',
@@ -57,12 +57,12 @@ const DEST = [
   { id: 'wayanad', name: 'Wayanad', img: 'wayanad', short: 'Green hills, hairpin ghat roads and forest country.',
     long: 'Wayanad is lush, hilly and wild, with serpentine ghat roads, misty forest views and plenty of open road for those who love the drive as much as the destination.',
     spots: ['Ghat roads', 'Forest views', 'Hill country'] },
-  { id: 'varkala', name: 'Varkala', img: 'varkala', short: 'Red cliffs above a blue Arabian Sea.',
+  { id: 'varkala', name: 'Varkala', img: 'k4-varkala', short: 'Red cliffs above a blue Arabian Sea.',
     long: 'Varkala\'s dramatic red laterite cliffs drop straight to the beach, with sunsets over the Arabian Sea that are worth the trip on their own.',
     spots: ['Cliff-top views', 'Beach sunsets'] },
-  { id: 'mysuru', name: 'Mysuru', img: 'mysuru-palace', short: 'Our stopover city on the way to Kerala, with a singles night out.',
-    long: 'On the Kerala Christmas & New Year Special, Mysuru is the overnight stopover on the road from Bengaluru, with the special Singles Party evening at a pub or lounge.',
-    spots: ['Overnight halt', 'Singles Party', 'Pub / lounge evening'], inTour: true },
+  { id: 'mysuru', name: 'Mysuru', img: 'mysuru-palace', short: 'Night 1 of the trip: palace city, introductions and a welcome party.',
+    long: 'Day 1 of the Kerala Strangers Trip ends in Mysore: check in by evening, then introductions, party, dance and music as the group gets to know each other.',
+    spots: ['Night 1 stay', 'Introductions & party', 'Dance & music'], inTour: true },
 ];
 const DISHES = [
   ['Karimeen Pollichathu', 'Pearl-spot fish, spiced and roasted in banana leaf, a backwater classic.'],
@@ -141,7 +141,7 @@ ${C.whatsappNumber ? `<a class="wa-float" href="${wa()}" target="_blank" rel="no
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video player"><div class="lb-title" id="lb-title"></div><button class="x" type="button" aria-label="Close video">×</button><video id="lb-video" controls playsinline preload="none"></video></div>
 <div class="reg-pop" id="reg-pop" role="dialog" aria-modal="true" aria-labelledby="reg-h" hidden><div class="reg-box">
 <button class="reg-x" type="button" aria-label="Close">×</button>
-<div class="reg-art" style="background-image:url('${img('munnar')}')"><span class="eyebrow">Group road trip</span><b>${esc(T.name)}</b><span class="reg-d">${esc(T.datesDisplay)}</span><span class="reg-c">From ${cities.map(esc).join(' · ')}</span></div>
+<div class="reg-art" style="background-image:url('${img('k4-palms')}')"><span class="eyebrow">Group road trip</span><b>${esc(T.name)}</b><span class="reg-d">${esc(T.datesDisplay)}</span><span class="reg-c">From ${cities.map(esc).join(' · ')}</span></div>
 <form class="enquiry-form reg-form" novalidate><span class="eyebrow dark">Registrations open</span><h2 id="reg-h">Register for the <span class="hl-d">Kerala trip</span></h2>
 <p class="reg-sub">Leave your details and our trip team will call you with the full plan and price.</p>
 <div class="field"><label for="rp-name">Full name <span class="req">*</span></label><input id="rp-name" name="name" autocomplete="name" required maxlength="80"><div class="msg"></div></div>
@@ -199,18 +199,11 @@ function ctaBand(h, p, image = 'convoy') {
 <div class="hero-ctas"><a class="btn btn-primary" href="/#enquire">Enquire Now</a>${C.whatsappNumber ? `<a class="btn btn-wa" href="${wa()}" target="_blank" rel="noopener">Chat on WhatsApp</a>` : ''}</div></div></section>`;
 }
 function timeline(detail = false) {
-  const stops = [
-    ['1', `Depart from ${cities.join(' / ')}`, 'Three cities, one journey. Batches start from Vizag, Vijayawada and Hyderabad and meet on the road south.', ['25 December 2026', 'Car road trip / car convoy'], 'convoy-top'],
-    ['2', 'Bengaluru', 'The route runs through Bengaluru on the way to Mysuru.', [], 'expressway'],
-    ['3', 'Mysuru stopover', 'An overnight halt in Mysuru with the special Singles Party evening at a pub or lounge.', ['Mysuru stopover', 'Special Singles Party', 'Pub or lounge experience', 'Overnight halt'], 'mysuru-palace'],
-    ['4', 'Munnar', 'Tea estates, misty viewpoints and some of the most beautiful mountain roads in Kerala.', ['Tea plantations & scenic roads', 'Viewpoints & waterfalls'], 'munnar-sunset'],
-    ['5', 'More Kerala destinations', 'The journey continues to more of Kerala. The full day-by-day plan is shared on enquiry.', [], 'backwaters'],
-  ];
-  return `<div class="timeline">${stops.map(([n, h, p, li, im]) => `<div class="stop reveal"><div class="dot">${n}</div><div class="stop-card"><div class="txt"><h3>${esc(h)}</h3><p>${esc(p)}</p>
-${li.length ? `<ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div><img src="${img(im)}" alt="${esc(h)}" loading="lazy"></div></div>`).join('')}</div>
-<p class="note">Route: ${esc(T.route.join(' → '))}. Destinations beyond Munnar, stays, inclusions and pricing are confirmed by our team when you enquire.</p>`;
+  return `<div class="timeline">${G.itinerary.map((d, i) => `<div class="stop reveal"><div class="dot">${i + 1}</div><div class="stop-card"><div class="txt"><h3>${esc(d.date ? d.date + ' · ' : '')}${esc(d.title)}</h3><p>${esc(d.route || '')}${d.stay && d.stay !== '—' ? ` · Stay: ${esc(d.stay)}` : ''}</p>
+<ul>${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><img src="${img(d.img || 'munnar')}" alt="${esc(d.title)}" loading="lazy"></div></div>`).join('')}</div>
+<p class="note">Route: ${esc(T.route.join(' → '))}. ${esc(G.itineraryNote || '')}</p>`;
 }
-const tourSchema = { '@context': 'https://schema.org', '@type': 'TouristTrip', name: T.name, description: `Group car road trip from ${cities.join(', ')} to Kerala via Bengaluru, Mysuru and Munnar.`,
+const tourSchema = { '@context': 'https://schema.org', '@type': 'TouristTrip', name: T.name, description: `8-day group car convoy from ${cities.join(', ')} through ${T.route.join(', ')}.`,
   provider: { '@type': 'TravelAgency', name: C.brand, url: URL0 + '/' }, touristType: 'Group travellers',
   itinerary: { '@type': 'ItemList', itemListElement: T.route.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r })) },
   subjectOf: { '@type': 'Event', name: T.name, startDate: T.startDate, endDate: T.endDate, eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -296,8 +289,8 @@ P['/'] = page({ title: `${C.brand} | Kerala Strangers Trip – Car Convoy, 25 De
 ${enquiryBlock()}`);
 
 P['/kerala-christmas-new-year-special'] = page({ title: `Kerala Christmas & New Year Special 2026 | ${C.brand}`, pathName: '/kerala-christmas-new-year-special', schema: [tourSchema],
-  desc: `Kerala Christmas & New Year group road trip from Vizag, Vijayawada and Hyderabad via Bengaluru, Mysuru and Munnar. ${T.datesDisplay}. Enquire now.` }, '/kerala-christmas-new-year-special', `
-${pageHero('Kerala Christmas &amp; <span class="hl">New Year Special</span>', `${esc(T.datesDisplay)} · Departures from ${esc(cities.join(', '))}`, 'munnar', 'Kerala Christmas & New Year Special')}
+  desc: `8-day Kerala Strangers Trip car convoy from Hyderabad, Vijayawada, Vizag and Bangalore through Mysore, Wayanad, Munnar, Alleppey and Varkala. ${T.datesDisplay}. Enquire now.` }, '/kerala-christmas-new-year-special', `
+${pageHero('Kerala Christmas &amp; <span class="hl">New Year Special</span>', `${esc(T.datesDisplay)} · Departures from ${esc(cities.join(', '))}`, 'k4-palms', 'Kerala Christmas & New Year Special')}
 <div class="strip"><div class="container"><b>Three cities. One journey. Countless Kerala experiences.</b><span>${esc(cities.join(' | ').toUpperCase())}</span></div></div>
 <section class="sec dark"><div class="container">
 <div class="tour-top"><div class="reveal"><span class="eyebrow">The journey</span><h2 style="margin:.5rem 0 1rem">From city roads to <span class="hl">Kerala</span></h2>
@@ -312,10 +305,9 @@ ${timeline(true)}</div></section>
 
 <section class="sec"><div class="container split">
 <div class="media reveal"><img src="${img('mysuru-palace')}" alt="Mysuru Palace from above" loading="lazy"></div>
-<div class="reveal"><span class="eyebrow dark">Mysuru experience</span><h2 style="margin:.5rem 0 1rem">The Singles Party night</h2>
-<p class="lead">Our Mysuru stopover is where the group really comes together: an overnight halt with a special Singles Party evening at a pub or lounge.</p>
-<div class="chips"><span class="chip">Mysuru stopover</span><span class="chip">Special Singles Party</span><span class="chip">Pub / lounge experience</span><span class="chip">Overnight halt</span></div>
-<p class="note dark">Venue details are shared with confirmed travellers. Entry to bars and lounges is for adults (age limits as per local rules).</p></div></div></section>
+<div class="reveal"><span class="eyebrow dark">Night 1 · Mysore</span><h2 style="margin:.5rem 0 1rem">Strangers tonight, friends by morning</h2>
+<p class="lead">Day 1 ends in Mysore: check in by 6 PM, then introductions, party, dance and music. By the time the convoy rolls out at 7 AM, the group already feels like a crew.</p>
+<div class="chips"><span class="chip">Reach Mysore by 6 PM</span><span class="chip">Introductions</span><span class="chip">Party, dance &amp; music</span><span class="chip">Overnight in Mysore</span></div></div></div></section>
 
 <section class="sec grey"><div class="container">
 <div class="sec-head"><div class="reveal"><span class="eyebrow dark">Munnar experience</span><h2>Munnar, above the clouds</h2>
@@ -342,8 +334,8 @@ ${timeline(true)}</div></section>
 ${enquiryBlock()}`);
 
 P['/destinations'] = page({ title: `Kerala Destinations: Munnar, Alleppey, Kochi & more | ${C.brand}`, pathName: '/destinations',
-  desc: 'Discover Munnar, Alleppey, Kochi, Wayanad, Varkala and our Mysuru stopover: Kerala destinations for group road trips with Roadies Travel Club.' }, '/destinations', `
-${pageHero('Discover <span class="hl">Kerala</span>', 'Misty hills, backwaters, harbours and cliffs. The places that make the road trip worth it.', 'backwaters', 'Destinations')}
+  desc: 'Discover Munnar, Alleppey, Wayanad, Varkala, Kochi and Mysore: Kerala destinations for group road trips with Roadies Travel Club.' }, '/destinations', `
+${pageHero('Discover <span class="hl">Kerala</span>', 'Tea hills, backwaters, harbours and cliffs. The places that make the road trip worth it.', 'k4-coast', 'Destinations')}
 <section class="sec"><div class="container"><div class="cards">${DEST.map(d => `<a class="dcard reveal" href="#${d.id}"><img src="${img(d.img)}" alt="${esc(d.name)}" loading="lazy"><div class="in">
 ${d.inTour ? '<span class="eyebrow">On the Kerala Special route</span>' : '<span class="eyebrow">Kerala highlight</span>'}<h3>${esc(d.name)}</h3><p>${esc(d.short)}</p><span class="link-btn">View destination</span></div></a>`).join('')}</div>
 <p class="note dark" style="margin-top:1.6rem">Not every destination is part of the current Kerala Christmas &amp; New Year Special. Ask us which stops are included.</p></div></section>
@@ -363,7 +355,7 @@ ${pageHero('Experiences <span class="hl">beyond ordinary</span>', 'Road trips, c
 <section class="sec"><div class="container split"><div class="media reveal"><img src="${img('waterfall')}" alt="Waterfall in the hills" loading="lazy"></div>
 <div class="reveal"><span class="eyebrow dark">Adventure &amp; views</span><h2 style="margin:.5rem 0 1rem">Viewpoints &amp; waterfalls</h2><p class="lead">Early-morning viewpoints, waterfalls and roads that climb above the clouds. Kerala rewards those who go looking.</p></div></div></section>
 <section class="sec grey"><div class="container split rev"><div class="media reveal"><img src="${img('mysuru-palace')}" alt="Mysuru Palace from above" loading="lazy"></div>
-<div class="reveal"><span class="eyebrow dark">Mysuru nightlife</span><h2 style="margin:.5rem 0 1rem">A night to remember</h2><p class="lead">On the Kerala Special, the Mysuru stopover includes a Singles Party evening at a pub or lounge, with an overnight halt before the drive to Munnar.</p></div></div></section>
+<div class="reveal"><span class="eyebrow dark">Night 1 · Mysore</span><h2 style="margin:.5rem 0 1rem">A night to remember</h2><p class="lead">The Kerala Strangers Trip opens in Mysore with introductions, a party, dance and music, before the convoy heads to Wayanad next morning.</p></div></div></section>
 <section class="sec"><div class="container"><div class="sec-head"><div class="reveal"><span class="eyebrow dark">Watch</span><h2>Travel films</h2></div><a class="btn btn-dark" href="/gallery">Gallery</a></div>${videoCards()}</div></section>
 ${ctaBand('Ready for the road less ordinary?', 'Send an enquiry and our team will share the full plan for the Kerala Christmas & New Year Special.')}`);
 
@@ -383,7 +375,7 @@ ${ctaBand('Taste Kerala this New Year', 'Join the Kerala Christmas & New Year Sp
 
 P['/gallery'] = page({ title: `Gallery: Videos & Photos | ${C.brand}`, pathName: '/gallery',
   desc: 'Watch Roadies Travel Club travel films and browse photos from Kerala: Munnar, Alleppey backwaters, road trips and Kerala food.' }, '/gallery', `
-${pageHero('Our travel <span class="hl">experiences</span>', 'Films and photos from the road.', 'alleppey', 'Gallery')}
+${pageHero('Our travel <span class="hl">experiences</span>', 'Films and photos from the road.', 'k4-houseboat', 'Gallery')}
 <section class="sec"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Videos</span><h2>Travel films</h2></div></div>
 <div class="filters" role="group" aria-label="Filter videos"><button type="button" aria-pressed="true" data-f="all">All</button>${[...new Set(VIDEOS.flatMap(v => v.tags))].map(t => `<button type="button" aria-pressed="false" data-f="${esc(t)}">${esc(t)}</button>`).join('')}</div>
 ${videoCards()}</div></section>
@@ -397,7 +389,7 @@ P['/about-us'] = page({ title: `About Us | ${C.brand}`, pathName: '/about-us',
 ${pageHero('About <span class="hl">Roadies Travel Club</span>', 'We believe the best holidays start the moment you hit the road.', 'friends', 'About Us')}
 <section class="sec"><div class="container split"><div class="reveal prose"><span class="eyebrow dark">Who we are</span><h2>Group road trips, done right</h2>
 <p>Roadies Travel Club brings travellers together for road trips that feel like an adventure: car convoys, scenic routes, great food and nights to remember.</p>
-<p>Our current journey is the <b>${esc(T.name)}</b> (${esc(T.datesDisplay)}), with departures from ${esc(cities.join(', '))} and a route through Bengaluru and Mysuru to Munnar and more of Kerala.</p>
+<p>Our current journey is the <b>${esc(T.name)}</b> (${esc(T.datesDisplay)}), with departures from ${esc(cities.join(', '))} and a route through ${esc(T.route.join(', '))}.</p>
 <p>Whether you're travelling solo or with friends, you'll share the road with like-minded people who'd rather explore than sit still.</p>
 <div class="hero-ctas" style="margin-top:1.4rem"><a class="btn btn-dark" href="/kerala-christmas-new-year-special">See the Kerala Special</a></div></div>
 <div class="media reveal"><img src="${img('convoy')}" alt="Car convoy on a lakeside road" loading="lazy"></div></div></section>
@@ -406,7 +398,7 @@ ${ctaBand('Travel with us', 'Questions about the Kerala Special? Talk to us on W
 
 P['/contact-us'] = page({ title: `Contact Us | ${C.brand}`, pathName: '/contact-us',
   desc: `Contact Roadies Travel Club on WhatsApp or phone (${C.phoneDisplay}) about the Kerala Christmas & New Year Special.` }, '/contact-us', `
-${pageHero('Contact <span class="hl">us</span>', 'WhatsApp is the fastest way to reach us.', 'munnar-sunset', 'Contact Us')}
+${pageHero('Contact <span class="hl">us</span>', 'WhatsApp is the fastest way to reach us.', 'k4-varkala', 'Contact Us')}
 <section class="sec"><div class="container"><div class="why">
 ${C.whatsappNumber ? `<a class="item reveal" href="${wa()}" target="_blank" rel="noopener"><div class="ic" style="background:#25D366">${I.wa.replace('<svg', '<svg fill="#fff"')}</div><h3>WhatsApp</h3><p>${esc(C.whatsappDisplay)}<br>Tap to chat about the Kerala Special.</p></a>` : ''}
 ${C.phoneNumber ? `<a class="item reveal" href="${tel(C.phoneNumber)}"><div class="ic">${I.phone}</div><h3>Call us</h3><p>${esc(C.phoneDisplay)}${C.phoneNumber2 ? `<br>${esc(C.phoneDisplay2)}` : ''}${C.phoneNumber3 ? `<br>${esc(C.phoneDisplay3)}` : ''}</p></a>` : ''}
@@ -451,7 +443,7 @@ P['/my-trip'] = page({ title: `My Trip | ${C.brand}`, desc: 'Your Roadies Travel
 <p class="lead">Questions about your booking, pickup or the plan? Talk to the trip team.</p><div class="contact-lines">${C.whatsappNumber ? `<a href="${wa('Hello Roadies Travel Club! I have a question about my Kerala trip booking.')}" target="_blank" rel="noopener" class="btn btn-wa" style="width:max-content">Chat on WhatsApp</a>` : ''}${phones()}</div></div></div></section>`).replace('<head>', '<head><meta name="robots" content="noindex">');
 
 const legal = (title, h1, body, pathName) => page({ title: `${title} | ${C.brand}`, pathName, desc: `${title} for ${C.brand} (roadiestravelclub.com).` }, pathName,
-  `${pageHero(h1, '', 'green-hills', title)}<section class="sec"><div class="container prose">${body}</div></section>`);
+  `${pageHero(h1, '', 'k4-sunset', title)}<section class="sec"><div class="container prose">${body}</div></section>`);
 const contactLine = [C.whatsappNumber ? `WhatsApp ${esc(C.whatsappDisplay)}` : '', C.phoneNumber ? `phone ${esc(C.phoneDisplay)}${C.phoneNumber2 ? ' / ' + esc(C.phoneDisplay2) : ''}${C.phoneNumber3 ? ' / ' + esc(C.phoneDisplay3) : ''}` : '', C.email ? `email ${esc(C.email)}` : ''].filter(Boolean).join(', ');
 P['/privacy-policy'] = legal('Privacy Policy', 'Privacy <span class="hl">Policy</span>', `
 <p><i>Last updated: 4 December 2026</i></p>
