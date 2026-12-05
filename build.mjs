@@ -487,7 +487,7 @@ fs.writeFileSync(path.join(OUT, '404.html'), page({ title: `Page not found | ${C
   `${pageHero('Lost on the road?', 'This page does not exist. Let\'s get you back on track.', 'wayanad', '404')}<section class="sec"><div class="container"><a class="btn btn-dark" href="/">Back to home</a></div></section>`, true));
 const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
-cp('media', path.join(OUT, 'media'));
+if (process.env.MEDIA_LINK) { try { fs.symlinkSync(path.resolve('media'), path.join(OUT, 'media')); } catch {} } else cp('media', path.join(OUT, 'media'));
 const today = new Date().toISOString().slice(0, 10);
 const pub = Object.keys(P).filter(p => !['/dashboard', '/my-trip', '/login'].includes(p));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pub.map(p => `<url><loc>${URL0}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><priority>${p === '/' ? '1.0' : p.includes('kerala') ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`);
