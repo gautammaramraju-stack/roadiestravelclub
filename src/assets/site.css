@@ -588,3 +588,7 @@ body{background:var(--cream);color:var(--ink)}
 .hl{color:#FFD23F}
 
 .wcard{display:block}
+.sx-reels .phones{flex-wrap:nowrap;gap:clamp(12px,2.4vw,32px)}
+.sx-reels .phone{width:min(230px,21vw)}
+@media (max-width:700px){.sx-reels .phone{width:auto}}
+@media (max-width:560px){.hx h1 .sub2{font-size:.68rem;letter-spacing:.1em;padding:.35rem .6rem}.hx h1 .big{font-size:clamp(2.6rem,13vw,3.4rem)}.hx-stats span{font-size:.7rem}.hx-stats div{padding:.7rem .8rem;gap:.55rem}}
