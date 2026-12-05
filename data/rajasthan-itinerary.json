@@ -1,0 +1,90 @@
+{
+  "route": ["Jaipur", "Jodhpur", "Jaisalmer", "Sam Sand Dunes"],
+  "routeWhy": "Jaipur–Jodhpur–Jaisalmer packs Rajasthan's three most iconic cities into one westward line with no backtracking, and it ends in the Thar Desert, where the camel safari, dune camp and live folk music the group wants are at their best. The Pushkar–Udaipur route is greener and lakeside but has no real desert camp, and starting in Udaipur adds a long Jaipur–Udaipur leg (~394 km). The longest drives here are about 5–5.5 hours each, and both have sightseeing at either end.",
+  "startEnd": "Arrive Jaipur, which is well connected to Hyderabad by air and rail. Depart from Jaisalmer, whose airport runs a seasonal schedule (roughly October to March), or drive about 5 hours to Jodhpur, which has year-round connectivity.",
+  "days": [
+    {
+      "day": 1,
+      "date": "24 Feb 2027",
+      "title": "Welcome to the Pink City",
+      "destination": "Jaipur",
+      "places": ["Hawa Mahal", "City Palace", "Jantar Mantar", "Johari & Bapu Bazaar"],
+      "experiences": ["Arrival and hotel check-in", "Old-city heritage walk", "Sunset photos of the Hawa Mahal facade", "Rajasthani thali dinner"],
+      "travel": "Arrive Jaipur · local sightseeing",
+      "overnight": "Jaipur"
+    },
+    {
+      "day": 2,
+      "date": "25 Feb 2027",
+      "title": "Forts, Palaces & a Royal Sunset",
+      "destination": "Jaipur",
+      "places": ["Amer Fort", "Jal Mahal (photo stop)", "Albert Hall Museum", "Nahargarh Fort"],
+      "experiences": ["Morning at Amer Fort's mirror palace and ramparts", "Block-print and gem shopping", "Sunset over the city from Nahargarh"],
+      "travel": "Local sightseeing",
+      "overnight": "Jaipur"
+    },
+    {
+      "day": 3,
+      "date": "26 Feb 2027",
+      "title": "Into the Blue City",
+      "destination": "Jodhpur",
+      "places": ["Mehrangarh Fort", "Clock Tower & Sardar Market"],
+      "experiences": ["Early road trip across Rajasthan", "Afternoon at Mehrangarh with views over the blue houses", "Evening spice-market walk"],
+      "travel": "Jaipur → Jodhpur · ~334 km · ~5.5 hrs by road",
+      "overnight": "Jodhpur"
+    },
+    {
+      "day": 4,
+      "date": "27 Feb 2027",
+      "title": "Marble Memories to Golden Sands",
+      "destination": "Jaisalmer",
+      "places": ["Jaswant Thada", "Gadisar Lake"],
+      "experiences": ["Early visit to the white-marble cenotaph", "Desert highway drive west", "Sunset at Gadisar Lake"],
+      "travel": "Jodhpur → Jaisalmer · ~285 km · ~5 hrs by road",
+      "overnight": "Jaisalmer"
+    },
+    {
+      "day": 5,
+      "date": "28 Feb 2027",
+      "title": "Golden Fort & a Night Under Desert Stars",
+      "destination": "Jaisalmer & Sam Sand Dunes",
+      "places": ["Jaisalmer Fort (Sonar Quila)", "Patwon Ki Haveli", "Sam Sand Dunes"],
+      "experiences": ["Morning inside the living golden fort", "Haveli architecture walk", "Camel safari at sunset", "Jeep dune ride", "Rajasthani folk music and Kalbeliya dance at camp", "Bonfire dinner and stargazing"],
+      "travel": "Jaisalmer → Sam Sand Dunes · ~40 km · ~1 hr by road",
+      "overnight": "Desert camp, Sam"
+    },
+    {
+      "day": 6,
+      "date": "1 Mar 2027",
+      "title": "Desert Sunrise & Farewell",
+      "destination": "Sam Sand Dunes → Jaisalmer",
+      "places": ["Sam Sand Dunes"],
+      "experiences": ["Sunrise over the Thar", "Optional sandboarding or quad biking", "Farewell and departure"],
+      "travel": "Sam → Jaisalmer · ~40 km · ~1 hr; or onward to Jodhpur · ~5 hrs by road for departure",
+      "overnight": "Departure"
+    }
+  ],
+  "notes": [
+    "Late February is a good time to go: days are pleasant, and the heat that peaks at around 46°C from April to June has not set in.",
+    "Desert nights are cold. The November–February range at Sam is roughly 5–35°C, so pack warm layers for the camp night.",
+    "Mehrangarh Fort and Jaswant Thada are open daily from 09:00 to 17:00. Leave Jaipur early on Day 3 to reach Mehrangarh with time to spare.",
+    "Jaisalmer Fort and Patwon Ki Haveli are reported open daily from 09:00 to 17:00.",
+    "The Jaipur sites (Amer, Hawa Mahal, Jantar Mantar, City Palace, Nahargarh) have no weekly closure listed. Holiday-weekend notices have shortened hours before, so check timings close to the date.",
+    "City Palace Jaipur's 'Museum at Night' is temporarily closed, and the Mubarak Mahal textile gallery has been closed since March 2026.",
+    "The Jaisalmer Desert Festival 2027 is expected on 18–20 Feb (Magh Purnima), just before this trip, so it is not included. Desert camps run their own folk music evenings.",
+    "Jaisalmer airport runs a limited seasonal schedule, so keep Jodhpur (year-round) as the fallback departure point."
+  ],
+  "sources": [
+    "https://www.holidify.com/places/jodhpur/how-to-reach/jaipur-to-jodhpur-812.html",
+    "https://holidify.com/places/jaisalmer/how-to-reach/jodhpur-to-jaisalmer-759.html",
+    "https://www.holidify.com/places/jaipur/how-to-reach/jaisalmer-to-jaipur-736.html",
+    "https://www.holidify.com/places/udaipur/how-to-reach/jaipur-to-udaipur-1718.html",
+    "https://holidify.com/places/pushkar/how-to-reach/udaipur-to-pushkar-1461.html",
+    "https://www.mehrangarh.org/visit/",
+    "https://www.rajasthantourtrip.com/blog/jaipur-monuments-timing-entry-fee.html",
+    "https://india-guide.in/destinations/jaisalmer/timings/",
+    "https://incredibleindia.gov.in/en/rajasthan/jaisalmer/sam-sand-dunes",
+    "https://happyfares.in/blog/jaisalmer-desert-festival-2027-flights/",
+    "https://www.airindia.com/en-us/book-flights/hyderabad-to-jaipur-flights"
+  ]
+}
