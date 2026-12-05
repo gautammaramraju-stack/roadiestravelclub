@@ -104,8 +104,8 @@ function head({ title, desc, pathName, image = '/media/img/og-image.jpg', schema
 <meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${URL0 + image}">${gsv}
 <link rel="icon" type="image/png" href="/media/img/favicon.png"><link rel="apple-touch-icon" href="/media/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=${BUILD}"><link rel="stylesheet" href="/assets/tours.css?v=${BUILD}">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=${BUILD}"><link rel="stylesheet" href="/assets/tours.css?v=${BUILD}"><link rel="stylesheet" href="/assets/mobile.css?v=${BUILD}" media="(max-width: 820px)">
 <script>document.documentElement.classList.remove('no-js')</script>
 <script type="application/ld+json">${JSON.stringify([org, ...schema])}</script>${ga}
 </head><body>`;
@@ -244,9 +244,10 @@ P['/'] = page({ title: `${C.brand} | Kerala Strangers Trip – Car Convoy, 25 De
 <audio id="hero-audio" src="/media/audio/hero-music.m4a" loop preload="none"></audio>
 <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Play music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Tap for sound</span></button>
 <div class="hx-in">
-<span class="hx-pill"><i></i>Registrations open · ${esc(T.datesDisplay)}</span>
-<h1><span class="script">The Kerala</span><span class="big">Strangers Trip</span><span class="sub2">Car Convoy · 8 Days · 6 Destinations</span></h1>
-<p class="hx-p">Hit the road from ${esc(cities.slice(0, -1).join(', '))} or ${esc(cities.slice(-1)[0])}. Drive through Mysore, Wayanad and Munnar, sleep on an Alleppey houseboat, and ring in the New Year on Varkala's cliffs.</p>
+<span class="hx-pill"><i></i><span class="d-only">Registrations open · ${esc(T.datesDisplay)}</span><span class="m-only hx-pill-t"><b>Registrations open</b><small>${esc(T.datesDisplay)}</small></span></span>
+<h1><span class="script">The Kerala</span><span class="big">Strangers Trip</span><span class="sub2"><span class="d-only">Car Convoy · 8 Days · 6 Destinations</span><span class="m-only">Car Convoy | 8 Days | 6 Destinations</span></span></h1>
+<p class="hx-p d-only">Hit the road from ${esc(cities.slice(0, -1).join(', '))} or ${esc(cities.slice(-1)[0])}. Drive through Mysore, Wayanad and Munnar, sleep on an Alleppey houseboat, and ring in the New Year on Varkala's cliffs.</p>
+<p class="hx-p hx-p-m m-only">Eight days by convoy through Mysore, Wayanad, Munnar and Alleppey, ending with New Year on the Varkala cliffs.</p>
 <div class="hx-ctas"><a class="btn btn-sun" href="#enquire">Book your seat</a><button class="btn btn-glass" type="button" data-video="/media/video/kerala-road-trip.mp4" data-title="Kerala Christmas & New Year Road Trip" data-tags="Kerala Road Trip">${I.play.replace('<svg', '<svg width="18" height="18" fill="currentColor"')}Watch the trip</button></div>
 </div>
 <div class="hx-stats"><div><b>8</b><span>Days of road trip</span></div><div><b>6</b><span>Kerala & Karnataka stops</span></div><div><b>4</b><span>Starting cities</span></div><div><b>1</b><span>Epic New Year's Eve</span></div></div>
@@ -487,6 +488,8 @@ fs.writeFileSync(path.join(OUT, '404.html'), page({ title: `Page not found | ${C
   `${pageHero('Lost on the road?', 'This page does not exist. Let\'s get you back on track.', 'wayanad', '404')}<section class="sec"><div class="container"><a class="btn btn-dark" href="/">Back to home</a></div></section>`, true));
 const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
+// mobile green theme: every partial in src/assets/mobile/ (sorted) -> one file, loaded only on small screens
+fs.writeFileSync(path.join(OUT, 'assets', 'mobile.css'), fs.readdirSync('src/assets/mobile').filter(f => f.endsWith('.css')).sort().map(f => `/* ${f} */\n` + fs.readFileSync(path.join('src/assets/mobile', f), 'utf8')).join('\n'));
 if (process.env.MEDIA_LINK) { try { fs.symlinkSync(path.resolve('media'), path.join(OUT, 'media')); } catch {} } else cp('media', path.join(OUT, 'media'));
 const today = new Date().toISOString().slice(0, 10);
 const pub = Object.keys(P).filter(p => !['/dashboard', '/my-trip', '/login', '/cart', '/checkout', '/booking-confirmed'].includes(p));

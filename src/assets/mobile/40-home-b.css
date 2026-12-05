@@ -1,0 +1,72 @@
+/* ==== M4: prices, why, gallery strip, shared enquiry section + form (mobile only) ==== */
+
+/* ---- (a) Prices / convoy charges ---- */
+.sx-car{background:var(--g-ivory)}
+.sx-car .fares{grid-template-columns:1fr;gap:18px}
+.sx-car .fare{border-radius:var(--g-r);background:#fff;border:1px solid var(--g-line);box-shadow:var(--g-shadow)}
+.sx-car .fh{background:var(--g-forest);color:var(--g-ivory);font-family:var(--g-serif);text-transform:none;font-weight:600;font-size:1.3rem;letter-spacing:0;padding:1rem 1.25rem;position:relative}
+.sx-car .fare:nth-child(even) .fh{background:var(--g-emerald)}
+.sx-car .fh::after{content:"";position:absolute;left:1.25rem;bottom:.6rem;width:28px;height:2px;border-radius:2px;background:var(--g-gold);opacity:.85}
+.sx-car .fb{grid-template-columns:1fr 1fr}
+.sx-car .fb div{padding:1.15rem 1.25rem 1.25rem;min-width:0}
+.sx-car .fb div+div{border-left:1px solid var(--g-line)}
+.sx-car .fb small{font-size:.74rem;letter-spacing:.14em;color:#5B6F63;font-weight:700;margin-bottom:.2rem}
+.sx-car .fb b{font-family:var(--g-serif);font-weight:700;font-size:clamp(1.35rem,6.4vw,1.6rem);color:var(--g-forest);white-space:nowrap}
+.sx-car .rules{grid-template-columns:1fr;gap:16px;margin-top:22px}
+.sx-car .rules>div{border-radius:var(--g-r);padding:1.2rem 1.25rem;gap:.55rem}
+.sx-car .rules b{font-family:var(--g-serif);font-weight:600;font-size:1.1rem;margin-bottom:.25rem}
+.sx-car .rules .ok{background:var(--g-mint);border:1px solid rgba(23,107,69,.18)}
+.sx-car .rules .ok b{color:var(--g-emerald)}
+.sx-car .rules .no{background:#F4F1E8;border:1px solid rgba(120,98,60,.18)}
+.sx-car .rules .no b{color:#7A6235}
+.sx-car .rules span{font-size:.9rem;font-weight:600;padding:.45rem .9rem;color:var(--g-forest);box-shadow:none;border:1px solid var(--g-line)}
+.sx-car .rules .no span{color:#6B6253;text-decoration-color:rgba(107,98,83,.45);text-decoration-thickness:1px}
+.sx-car .fine2{margin-top:18px;color:var(--g-text);font-size:.95rem}
+
+/* ---- (b) Why Roadies ---- */
+.sx-why .whys{grid-template-columns:1fr;gap:16px}
+.sx-why .wcard{background:var(--g-mint);border:1px solid rgba(23,107,69,.12);border-radius:var(--g-r);padding:1.5rem 1.4rem 1.55rem}
+.sx-why .wcard:nth-child(even){background:#fff;border-color:var(--g-line)}
+.sx-why .wcard:hover{transform:none}
+.sx-why .wi{background:var(--g-forest);color:var(--g-ivory);width:50px;height:50px;border-radius:14px;margin-bottom:1rem;box-shadow:0 8px 18px rgba(18,61,43,.18)}
+.sx-why .wi svg{width:24px;height:24px}
+.sx-why .wcard h3{font-family:var(--g-serif);font-weight:600;font-size:1.2rem;color:var(--g-forest);margin-bottom:.4rem}
+.sx-why .wcard p{color:var(--g-text);font-size:.98rem;line-height:1.6}
+
+/* ---- (c) Gallery strip ---- */
+.gstrip{background:var(--g-ivory);padding:0 0 var(--m-gap)}
+.gtrack{gap:12px;animation-duration:110s}
+.gtrack img{width:58vw;max-width:300px;height:72vw;max-height:372px;margin-top:0!important;border-radius:16px;box-shadow:0 10px 22px rgba(18,61,43,.12)}
+
+/* ---- (d) Shared enquiry section + form ---- */
+.sec.dark:has(.enquiry),#enquire{background:linear-gradient(170deg,#123D2B 0%,#0F3324 55%,#176B45 140%);color:var(--g-ivory)}
+.enquiry{grid-template-columns:1fr;gap:28px}
+.enquiry .on-dark h2{color:var(--g-ivory)}
+.enquiry .on-dark .lead{color:rgba(250,248,240,.86)}
+.enquiry .chips{display:flex;flex-wrap:wrap;gap:8px}
+.enquiry .chip{background:rgba(232,241,233,.1);border:1px solid rgba(168,191,168,.45);color:var(--g-ivory);font-size:.85rem;font-weight:600;padding:.5rem .9rem;border-radius:999px;line-height:1.3;max-width:100%}
+.enquiry .contact-lines{gap:10px;margin-top:1.6rem}
+.enquiry .contact-lines a{min-height:48px;color:var(--g-ivory);font-size:1rem}
+.enquiry .contact-lines a:not(.btn){padding:.4rem .2rem;border-bottom:1px solid rgba(168,191,168,.22)}
+.enquiry .contact-lines a:not(.btn) svg{color:var(--g-gold)}
+.enquiry .contact-lines .btn-wa{width:100%!important;justify-content:center!important;margin-bottom:.4rem;background:#25D366;color:#06301a;font-size:.85rem}
+
+.form-card{background:#fff;color:var(--g-forest);border-radius:20px;padding:1.5rem 1.25rem 1.4rem;box-shadow:0 18px 44px rgba(0,0,0,.28);border:1px solid rgba(18,61,43,.06)}
+.form-grid{grid-template-columns:1fr;gap:14px}
+.field label{font-size:.9rem;font-weight:600;color:var(--g-forest);margin-bottom:.4rem;letter-spacing:0;text-transform:none}
+.field label .req{color:#A0522D}
+.field input,.field select,.field textarea{font-size:16px;min-height:48px;padding:.7rem .9rem;border:1.5px solid #CBD8CD;border-radius:12px;background:#FCFDFB;color:var(--g-forest)}
+.field textarea{min-height:110px}
+.field input::placeholder,.field textarea::placeholder{color:#7C8C82}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g-emerald);box-shadow:0 0 0 4px rgba(23,107,69,.16);background:#fff}
+.field.err input,.field.err select,.field.err textarea{border-color:#B4472F}
+.field .msg{color:#9E3A22;font-size:.85rem;font-weight:500}
+.form-actions{flex-direction:column;align-items:stretch;gap:12px;margin-top:1.4rem}
+.form-actions .btn{flex:none;width:100%;min-height:50px;font-size:.85rem}
+.form-actions .btn-primary{background:var(--g-forest);border-color:var(--g-forest);color:#fff}
+.form-actions .btn-wa{background:#25D366;color:#06301a}
+.form-status{font-size:.95rem}
+.form-status.ok{background:var(--g-mint);color:var(--g-forest);border:1px solid rgba(23,107,69,.2)}
+.form-status.bad{background:#FBF0EA;color:#8A3219;border:1px solid rgba(138,50,25,.2)}
+.form-card p[style*="font-size:.8rem"]{font-size:.85rem!important;color:#5B6F63!important}
+@media (max-width:360px){.sx-car .fb div{padding:1rem .95rem 1.1rem}.sx-car .fb b{font-size:1.28rem}}

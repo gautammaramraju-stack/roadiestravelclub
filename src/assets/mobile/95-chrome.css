@@ -1,0 +1,61 @@
+/* ==== M10 — site chrome on mobile: footer, WhatsApp float, registration popup, video lightbox, breadcrumbs ==== */
+
+/* ---- footer ---- */
+.site-footer{background:var(--g-forest);color:rgba(250,248,240,.86);padding:56px 0 calc(84px + env(safe-area-inset-bottom));font-size:.95rem;line-height:1.6}
+.site-footer .fgrid{grid-template-columns:1fr;gap:34px}
+.site-footer .fgrid>div+div{padding-top:30px;border-top:1px solid rgba(168,191,168,.18)}
+.site-footer .brand{color:var(--g-ivory)}
+.site-footer .brand small{color:var(--g-gold)}
+.site-footer p{color:rgba(250,248,240,.78);font-size:.95rem}
+.site-footer h4{font-family:inherit;color:var(--g-gold);font-size:.72rem;letter-spacing:.22em;margin-bottom:.6rem}
+.site-footer ul{gap:0}
+.site-footer ul a{display:flex;align-items:center;gap:.7rem;min-height:44px;color:var(--g-ivory);font-weight:500}
+.site-footer a:hover,.site-footer a:focus-visible{color:var(--g-gold)}
+.site-footer .contact-lines{margin-top:0;gap:0}
+.site-footer .contact-lines a{font-weight:600;min-height:48px}
+.site-footer .contact-lines svg{width:20px;height:20px;color:var(--g-sage)}
+.site-footer .social a{width:44px;height:44px;border-color:rgba(168,191,168,.35);color:var(--g-ivory)}
+.site-footer .legal{border-top:1px solid rgba(168,191,168,.2);margin-top:34px;padding-top:18px;flex-direction:column;gap:.35rem;font-size:.8rem;color:var(--g-sage)}
+.site-footer .legal a{color:var(--g-sage);display:inline-flex;align-items:center;min-height:44px;padding:0 .2rem;text-decoration:underline;text-underline-offset:3px}
+
+/* ---- WhatsApp float (sizing lives in 00-base) ---- */
+.wa-float{right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:#25D366}
+.wa-float .tip{display:none}
+.wa-float:hover{transform:none}
+/* keep page-end buttons on cart/checkout clear of the float */
+body:has(#bk-cart,#bk-checkout) main{padding-bottom:72px}
+
+/* ---- registration popup: bottom sheet ---- */
+.reg-pop{place-items:end center;padding:0;background:rgba(18,61,43,.55)}
+.reg-box{width:100%;max-height:calc(100svh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:var(--g-ivory);border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(18,61,43,.28);transform:translateY(24px)}
+.reg-art{min-height:132px;border-radius:24px 24px 0 0;padding:1.3rem 1.25rem 1.1rem;background-color:var(--g-forest)}
+.reg-art::before{background:linear-gradient(180deg,rgba(18,61,43,.15) 0%,rgba(18,61,43,.93) 78%)}
+.reg-art .eyebrow{color:var(--g-gold)}
+.reg-art b{font-family:var(--g-serif);text-transform:none;font-weight:600;font-size:1.35rem;line-height:1.2}
+.reg-d{color:var(--g-gold);font-size:.85rem}
+.reg-c{color:rgba(250,248,240,.85);font-size:.82rem}
+.reg-x{top:12px;right:12px;width:44px;height:44px;background:rgba(250,248,240,.92);color:var(--g-forest);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.reg-x:hover{background:var(--g-ivory);color:var(--g-forest)}
+.reg-form{padding:1.3rem 1.25rem calc(1.2rem + env(safe-area-inset-bottom))}
+.reg-form h2{font-size:1.55rem;color:var(--g-forest)}
+.reg-form .hl-d{color:var(--g-emerald)}
+.reg-sub{font-size:.95rem;color:var(--g-text)}
+.reg-form .field{margin-bottom:.75rem}
+.reg-form input,.reg-form select{font-size:16px;min-height:48px;border-radius:12px;background:#fff;border-color:var(--g-line)}
+.reg-form input:focus,.reg-form select:focus{border-color:var(--g-emerald);box-shadow:0 0 0 3px rgba(23,107,69,.15)}
+.reg-row{gap:10px}
+.reg-go{background:var(--g-forest);border-color:var(--g-forest);color:#fff;min-height:50px}
+.reg-later{min-height:44px;padding:0 1rem;font-size:.9rem;color:var(--g-text)}
+@media (max-width:359px){.reg-row{grid-template-columns:1fr}}
+@media (min-width:600px){.reg-pop{place-items:center;padding:16px}.reg-box{width:min(560px,100%);border-radius:24px}}
+
+/* ---- video lightbox ---- */
+.lightbox{background:#000;padding:calc(72px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.lightbox video{max-width:100%;max-height:calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:14px}
+.lightbox .x{top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:44px;height:44px;font-size:1.5rem;background:rgba(250,248,240,.95);color:var(--g-forest)}
+.lightbox .lb-title{top:calc(22px + env(safe-area-inset-top));left:16px;right:68px;font-family:var(--g-serif);text-transform:none;font-size:1.1rem;line-height:1.25;color:var(--g-ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- breadcrumbs ---- */
+.crumbs{font-size:.82rem;color:rgba(250,248,240,.8);letter-spacing:.02em}
+.crumbs a{color:var(--g-gold);display:inline-block;padding:.5rem 0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(214,173,77,.5)}

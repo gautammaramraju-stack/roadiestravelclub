@@ -1,0 +1,38 @@
+/* ==== MOBILE GREEN THEME — foundation (loaded only at max-width:820px via media attr) ==== */
+:root{
+  --g-forest:#123D2B; --g-emerald:#176B45; --g-sage:#A8BFA8; --g-mint:#E8F1E9; --g-ivory:#FAF8F0; --g-gold:#D6AD4D; --g-white:#fff;
+  --g-ink:#123D2B; --g-text:#3E5247; --g-line:rgba(18,61,43,.12);
+  --g-serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --g-shadow:0 10px 28px rgba(18,61,43,.10); --g-r:18px;
+  --m-gap:clamp(56px,14vw,72px);
+}
+body{background:var(--g-ivory);color:var(--g-text);font-size:16px;line-height:1.65}
+.container{width:min(var(--max),88vw)}
+/* headings: elegant serif, sentence case, no giant sizes */
+h1,h2,.sx-h h2{font-family:var(--g-serif);text-transform:none;font-weight:600;letter-spacing:-.005em;line-height:1.15;color:inherit}
+h2,.sx-h h2{font-size:clamp(1.65rem,7vw,2.05rem);color:var(--g-forest)}
+h3{line-height:1.25}
+.sx-h p,.lead{font-size:1rem;color:var(--g-text);line-height:1.65}
+.kick{font-family:var(--g-serif);font-style:italic;font-size:1.05rem;color:var(--g-emerald)}
+.kick.light{color:var(--g-gold)}
+.eyebrow,.eyebrow.dark{color:var(--g-gold);letter-spacing:.18em}
+.mark{background:none;color:var(--g-emerald);padding:0;box-shadow:inset 0 -.18em 0 rgba(214,173,77,.45)}
+.mark2,.hl{color:var(--g-gold)}
+/* sections: one rhythm */
+.sx,.sec{padding:var(--m-gap) 0}
+.sx-h{margin-bottom:26px}
+/* buttons: forest primary, outline secondary, gold only for key highlights */
+.btn{min-height:48px;padding:.8rem 1.4rem;font-size:.8rem;letter-spacing:.08em;border-radius:14px}
+.btn-primary,.btn-sun{background:var(--g-forest);color:#fff;box-shadow:0 8px 20px rgba(18,61,43,.22);border-color:var(--g-forest)}
+.btn-primary:hover,.btn-sun:hover{background:var(--g-emerald);transform:none}
+.btn-ghost,.btn-glass{background:rgba(250,248,240,.12);color:#fff;border:1.5px solid rgba(250,248,240,.85)}
+.btn-dark{background:var(--g-forest);color:#fff}
+.btn-wa{background:#25D366;color:#06301a}
+.site-header .menu .btn{color:#fff}
+/* WhatsApp float: smaller, inset, never over a focused form */
+.wa-float{width:48px;height:48px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));box-shadow:0 8px 20px rgba(18,61,43,.28)}
+.wa-float svg{width:26px;height:26px}
+.wa-float::before{display:none}
+body:has(input:focus,select:focus,textarea:focus) .wa-float,body.nav-open .wa-float{opacity:0;pointer-events:none}
+/* calm motion */
+.reveal{transition-duration:.4s}

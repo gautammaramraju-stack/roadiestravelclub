@@ -1,0 +1,64 @@
+/* ==== M3 — home: marquee, day-by-day route, reels, experiences (mobile only) ==== */
+
+/* marquee: calm forest band */
+.mq{background:var(--g-forest);color:var(--g-ivory);padding:.8rem 0;border-top:1px solid rgba(214,173,77,.25);border-bottom:1px solid rgba(214,173,77,.25)}
+.mq-t{font-family:var(--g-serif);font-size:1rem;font-style:italic;text-transform:none;letter-spacing:.02em;gap:1.25rem;animation-duration:60s;align-items:center}
+.mq-t span{color:var(--g-ivory)}
+.mq-t i{color:var(--g-gold);font-size:.7rem;opacity:.85}
+
+/* day-by-day carousel */
+.sx-route{background:linear-gradient(180deg,var(--g-ivory) 0%,var(--g-mint) 100%)}
+.days{gap:14px;padding:8px 6vw 24px;scroll-padding-inline:6vw}
+.daycard{--c:var(--g-emerald);flex:0 0 min(82vw,340px);scroll-snap-align:start;border-radius:var(--g-r);background:#fff;box-shadow:var(--g-shadow);border:1px solid var(--g-line);display:flex;flex-direction:column}
+.daycard:nth-child(even){--c:var(--g-forest)}
+.daycard:hover{transform:none}
+.dimg{height:180px;flex:none}
+.dimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,61,43,.25) 0%,transparent 45%)}
+.dno,.ddate{z-index:1}
+.dno{background:var(--g-forest);color:var(--g-ivory);font-size:.78rem;padding:.4rem .8rem;box-shadow:0 4px 12px rgba(18,61,43,.25)}
+.ddate{background:var(--g-ivory);color:var(--g-forest);font-size:.78rem;padding:.4rem .75rem}
+.dtx{padding:1.15rem 1.2rem 1.35rem;border-top:3px solid var(--g-gold);flex:1}
+.dtx h3{font-family:var(--g-serif);font-weight:600;font-size:1.2rem;color:var(--g-forest);margin-bottom:.65rem}
+.dtx ul{gap:.45rem}
+.dtx li{font-size:.95rem;line-height:1.5;color:var(--g-text);padding-left:1.15rem}
+.dtx li::before{background:var(--g-emerald);width:6px;height:6px;top:.6em}
+.dstay{margin-top:.9rem;font-size:.8rem;color:var(--g-forest);background:var(--g-mint);border:1px solid rgba(23,107,69,.18);padding:.35rem .75rem}
+.days-nav{gap:.8rem;margin-top:4px}
+.days-nav button{width:48px;height:48px;background:var(--g-forest);color:var(--g-ivory);box-shadow:0 8px 18px rgba(18,61,43,.22);font-size:1.5rem}
+.days-nav button:hover,.days-nav button:focus-visible{background:var(--g-emerald)}
+.days-nav button:focus-visible{outline:2px solid var(--g-gold);outline-offset:3px}
+
+/* reels */
+.sx-reels{background:linear-gradient(165deg,var(--g-forest) 0%,#0C2A1E 100%);color:var(--g-ivory)}
+.sx-reels .sx-h h2{color:var(--g-ivory)}
+.sx-reels .sx-h p{color:rgba(250,248,240,.82)}
+.sx-reels .phones{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:16px;padding:10px 6vw 26px;margin:0 calc((88vw - 100vw)/2);scroll-snap-type:x mandatory;scroll-padding-inline:6vw;scrollbar-width:none}
+.sx-reels .phones::-webkit-scrollbar{display:none}
+.sx-reels .phone{flex:0 0 60vw;width:60vw;max-width:260px;scroll-snap-align:center;transform:none;border-radius:32px;padding:8px;background:#08140F;box-shadow:0 18px 40px rgba(0,0,0,.35);border:1px solid rgba(214,173,77,.22)}
+.sx-reels .phone:hover,.sx-reels .phone:focus-visible{transform:none}
+.sx-reels .phone:focus-visible{outline:2px solid var(--g-gold)}
+.scr{border-radius:25px}
+.pplay{width:56px;height:56px;background:rgba(250,248,240,.94);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.pplay svg{fill:var(--g-forest)}
+.pcap{background:linear-gradient(transparent,rgba(12,42,30,.85));font-size:.95rem;font-weight:700;padding:2.4rem 1rem 1rem}
+.pcap small{color:var(--g-gold)}
+
+/* experiences bento */
+.sx-exp{background:var(--g-ivory)}
+.bento{grid-template-columns:1fr;grid-auto-rows:220px;gap:16px}
+.bx,.bx.big,.bx.wide{grid-column:auto;grid-row:auto;border-radius:var(--g-r);box-shadow:var(--g-shadow)}
+.bx:hover{transform:none}
+.bx::after{background:linear-gradient(180deg,rgba(18,61,43,0) 35%,rgba(18,61,43,.88) 100%)}
+.bic{left:16px;top:16px;width:44px;height:44px;border-radius:12px;background:rgba(250,248,240,.95);color:var(--g-forest);box-shadow:0 0 0 2px var(--g-gold)}
+.bic svg{width:22px;height:22px}
+.btx{left:18px;right:18px;bottom:18px}
+.btx small{font-size:.74rem;color:var(--g-gold);letter-spacing:.14em}
+.btx b,.bx.big .btx b{font-family:var(--g-serif);font-weight:600;text-transform:none;font-size:1.4rem;line-height:1.2;margin-top:.2rem}
+@media (min-width:560px){
+  .bento{grid-template-columns:1fr 1fr;grid-auto-rows:240px}
+  .bx.big,.bx.wide{grid-column:1/-1}
+  .bx.big{grid-row:span 1;}
+  .daycard{flex-basis:min(60vw,340px)}
+  .sx-reels .phone{flex-basis:38vw;width:38vw}
+}
+@media (prefers-reduced-motion:reduce){.mq-t{animation:none}}

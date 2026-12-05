@@ -619,3 +619,9 @@ body{background:var(--cream);color:var(--ink)}
 .pay-online .po-msg{flex-basis:100%;margin:0;font-size:.88rem;min-height:1em}
 .pay-online .po-msg.ok{color:#1e8e3e;font-weight:700}.pay-online .po-msg.err{color:#c0392b;font-weight:600}
 @media(max-width:600px){.pay-online .btn{width:100%}}
+
+@media (min-width:821px){.m-only{display:none!important}}
+/* sound button: visible but calm (owner feedback) */
+.sound-btn:not(.on){animation:none}
+.sound-btn{background:rgba(16,29,45,.32);border-color:rgba(255,255,255,.22);color:rgba(255,255,255,.88);font-size:.74rem;padding:.4rem .75rem .4rem .6rem;opacity:.85;box-shadow:none}
+.sound-btn:hover{opacity:1}

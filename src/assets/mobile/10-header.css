@@ -1,0 +1,67 @@
+/* ==== M1 · Mobile header + navigation drawer (green theme) ==== */
+/* Bar: transparent over heroes; translucent forest green once scrolled.
+   The blur lives on ::before so the header itself never becomes a containing block for the fixed drawer. */
+.site-header,.site-header.solid,.site-header.always{padding:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(18,61,43,0);transition:background .3s ease,box-shadow .3s ease;pointer-events:none}
+.site-header.solid::before,.site-header.always::before{background:rgba(18,61,43,.92);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);box-shadow:0 1px 0 rgba(168,191,168,.18),0 8px 24px rgba(10,30,20,.18)}
+.site-header .nav{position:relative;z-index:2;min-height:60px;width:auto;margin:0;padding:0 max(18px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));gap:12px}
+
+/* Brand */
+.site-header .brand,.site-header.solid .brand,.site-header.always .brand{color:var(--g-ivory);gap:10px;min-width:0;position:relative;z-index:3}
+.site-header .brand img{width:36px;height:36px;flex:none;filter:drop-shadow(0 0 4px rgba(250,248,240,.55))}
+.site-header .brand b{font-family:var(--g-serif);font-weight:600;font-size:1.12rem;letter-spacing:.01em;text-transform:none;color:var(--g-ivory);line-height:1.05}
+.site-header .brand small,.site-header.solid .brand small,.site-header.always .brand small{color:var(--g-gold);font-size:.6rem;letter-spacing:.26em;margin-top:3px;font-weight:600}
+
+/* Burger: 44px, ivory lines, animated X */
+.site-header .burger{position:relative;z-index:3;width:44px;height:44px;min-width:44px;padding:0;margin-right:-6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:transparent;-webkit-tap-highlight-color:transparent}
+.site-header .burger:focus-visible{outline:2px solid var(--g-gold);outline-offset:2px}
+.site-header .burger span,.site-header.solid .burger span,.site-header.always .burger span{display:block;width:22px;height:2px;margin:0;border-radius:2px;background:var(--g-ivory);transition:transform .3s ease,opacity .2s ease,width .3s ease}
+.site-header .burger span:nth-child(2){width:16px;margin-left:6px}
+body.nav-open .site-header .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+body.nav-open .site-header .burger span:nth-child(2){opacity:0;width:22px}
+body.nav-open .site-header .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Backdrop dim (header is fixed + no filter, so a fixed pseudo covers the viewport) */
+.site-header::after{content:"";position:fixed;inset:0;z-index:1;background:rgba(8,24,16,.55);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;pointer-events:none}
+body.nav-open .site-header::after{opacity:1;visibility:visible}
+body.nav-open{overflow:hidden}
+
+/* Drawer */
+.site-header .menu{position:fixed;top:0;right:0;bottom:0;left:auto;z-index:2;width:min(86vw,380px);height:100vh;height:100dvh;
+  display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0;list-style:none;
+  padding:76px 24px calc(22px + env(safe-area-inset-bottom));background:var(--g-forest);
+  box-shadow:-24px 0 60px rgba(6,20,13,.35);border-left:1px solid rgba(214,173,77,.18);
+  transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.7,.2,1);overflow-y:auto;overscroll-behavior:contain;visibility:hidden}
+body.nav-open .site-header .menu{transform:none;visibility:visible}
+.site-header .menu li{width:100%;border-bottom:1px solid rgba(168,191,168,.16)}
+.site-header .menu a{display:flex;align-items:center;min-height:52px;padding:0 0 0 16px;position:relative;
+  font-family:var(--g-serif);font-weight:500;font-size:1.12rem;letter-spacing:.005em;text-transform:none;color:rgba(250,248,240,.9)!important;white-space:normal}
+.site-header .menu a:active{background:rgba(232,241,233,.06)}
+.site-header .menu a:hover::after,.site-header .menu a::after{display:none}
+.site-header .menu a[aria-current=page]{color:var(--g-gold)!important;font-weight:600}
+.site-header .menu a[aria-current=page]::after{display:block;content:"";position:absolute;left:0;top:14px;bottom:14px;right:auto;width:3px;height:auto;border-radius:3px;background:var(--g-gold)}
+/* calm the desktop "live" dot on Upcoming Tours */
+.site-header .menu a[href="/upcoming-tours"],.site-header.solid .menu a[href="/upcoming-tours"],.site-header.always .menu a[href="/upcoming-tours"]{font-weight:500;color:rgba(250,248,240,.9)!important}
+.site-header .menu a[href="/upcoming-tours"]::before{width:7px;height:7px;background:var(--g-gold);animation:none;margin:0 0 0 .6rem;order:2}
+.site-header .menu a[href="/upcoming-tours"][aria-current=page]{color:var(--g-gold)!important}
+
+/* My Trip: secondary, sans, with icon */
+.site-header .menu li:has(.login-link){border-bottom:0;margin-top:10px}
+.site-header .menu .login-link{gap:10px;font-family:inherit;font-size:.95rem;font-weight:600;letter-spacing:.02em;color:var(--g-sage)!important;min-height:48px}
+.site-header .menu .login-link svg{width:18px;height:18px}
+.site-header .menu .login-link[aria-current=page]{color:var(--g-gold)!important}
+
+/* Book Now: gold button anchored at the bottom */
+.site-header .menu li:last-child{border-bottom:0;margin-top:auto;padding-top:16px}
+.site-header .menu .btn{display:flex;justify-content:center;width:100%;min-height:52px;margin:0;padding:0 1.2rem;border-radius:14px;
+  background:var(--g-gold);border:1.5px solid var(--g-gold);color:var(--g-forest)!important;font-family:inherit;font-size:.85rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.site-header .menu .btn[aria-current=page]::after,.site-header .menu .btn::after{display:none}
+.site-header .menu .btn:active{background:#c99d3e}
+
+/* contact line under the button */
+.site-header .menu::after{content:"Call / WhatsApp · +91 97040 66685";display:block;margin-top:14px;text-align:center;font-size:clamp(.72rem,3.4vw,.8rem);letter-spacing:.02em;white-space:nowrap;color:rgba(168,191,168,.85)}
+
+/* very short screens: let the list scroll instead of squeezing */
+@media (max-height:620px){.site-header .menu{padding-top:68px}.site-header .menu a{min-height:46px}.site-header .menu li:last-child{margin-top:12px}}
+/* tablet: a touch more room */
+@media (min-width:600px){.site-header .nav{min-height:66px;padding:0 28px}.site-header .brand img{width:40px;height:40px}.site-header .menu{padding:88px 32px calc(26px + env(safe-area-inset-bottom))}}

@@ -18,7 +18,7 @@ export function bookingPages({ P, page, pageHero, esc, img, wa, C, BUILD }) {
   };
   const json = JSON.stringify(boot).replace(/</g, '\\u003c');
   const wrap = (html, noindex) => {
-    html = html.replace('</head>', `<link rel="stylesheet" href="/assets/booking.css?v=${BUILD}">${noindex ? '<meta name="robots" content="noindex">' : ''}</head>`);
+    html = html.replace('<link rel="stylesheet" href="/assets/mobile.css', `<link rel="stylesheet" href="/assets/booking.css?v=${BUILD}">${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="stylesheet" href="/assets/mobile.css`);
     return html.replace('</body>', `<script>try{sessionStorage.setItem('rtc_reg_seen','1')}catch(e){}window.RTC_BOOK=${json};window.RTC_BOOK.classifyVehicle=${classifyVehicle.toString()};</script><script src="/assets/booking.js?v=${BUILD}" defer></script></body>`);
   };
   const ruleBox = t => `<div class="bk-rules"><div class="ok"><b>Allowed vehicles</b>${(t.allowedVehicles || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>
