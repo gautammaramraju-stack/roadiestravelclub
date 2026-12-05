@@ -21,16 +21,52 @@
     "endDate": "2027-01-01",
     "datesDisplay": "25 December 2026 – 1 January 2027",
     "departureCities": [
-      "Vizag",
+      "Hyderabad",
       "Vijayawada",
-      "Hyderabad"
+      "Vizag",
+      "Bangalore"
     ],
     "route": [
-      "Vizag / Vijayawada / Hyderabad",
-      "Bengaluru",
-      "Mysuru",
+      "Hyderabad",
+      "Mysore",
+      "Wayanad",
       "Munnar",
-      "More Kerala destinations"
+      "Alleppey",
+      "Varkala"
+    ],
+    "tripName": "Kerala Strangers Trip",
+    "charges": [
+      [
+        "Bangalore",
+        25000,
+        20000
+      ],
+      [
+        "Visakhapatnam",
+        35000,
+        30000
+      ],
+      [
+        "Hyderabad",
+        30000,
+        25000
+      ],
+      [
+        "Vijayawada",
+        30000,
+        25000
+      ]
+    ],
+    "allowed": [
+      "Mahindra Thar",
+      "Kia Seltos",
+      "Hyundai Creta",
+      "Equivalent premium SUVs"
+    ],
+    "notAllowed": [
+      "Small cars & hatchbacks",
+      "Auto-rickshaws",
+      "Electric vehicles (EV)"
     ]
   },
   "whatsappMessage": "Hello Roadies Travel Club! I am interested in the Kerala Strangers Trip – Car Convoy (25 December 2026 – 1 January 2027). Please share the trip details.",
@@ -38,5 +74,6 @@
   "googleAnalyticsId": "",
   "googleSiteVerification": "",
   "phoneNumber3": "+919063566685",
-  "phoneDisplay3": "+91 90635 66685"
+  "phoneDisplay3": "+91 90635 66685",
+  "hero4k": "/media/video/hero-desktop-4k.mp4"
 }

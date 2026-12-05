@@ -101,7 +101,7 @@ function head({ title, desc, pathName, image = '/media/img/og-image.jpg', schema
 <meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${URL0 + image}">${gsv}
 <link rel="icon" type="image/png" href="/media/img/favicon.png"><link rel="apple-touch-icon" href="/media/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css?v=${BUILD}">
 <script>document.documentElement.classList.remove('no-js')</script>
 <script type="application/ld+json">${JSON.stringify([org, ...schema])}</script>${ga}
@@ -219,65 +219,78 @@ const tourSchema = { '@context': 'https://schema.org', '@type': 'TouristTrip', n
 const BUILD = Date.now().toString(36);
 const P = {};
 
-P['/'] = page({ title: `${C.brand} | Kerala Christmas & New Year Special 2026`, pathName: '/', schema: [tourSchema],
-  desc: `Join ${C.brand}'s Kerala Christmas & New Year Special: a group road trip from Vizag, Vijayawada and Hyderabad to Munnar and Kerala, ${T.datesDisplay}.` }, '/', `
-<section class="hero"><video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${img('hero-poster-desktop')}" aria-hidden="true"
- data-desktop="/media/video/hero-desktop.mp4" data-mobile="/media/video/hero-mobile.mp4" data-poster-mobile="${img('hero-poster-mobile')}"></video>
+const ICX = {
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l2-1 2.5-4h9l3 4 1.5 1v4z"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></svg>',
+  boat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2 4H5zM6 14V9h12v5M9 9V6h6v3M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/></svg>',
+  hill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-11 4 6 3-4 6 9z"/><circle cx="17" cy="5" r="2"/></svg>',
+  wave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M12 3v5"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  party: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l5-14 9 9z"/><path d="M14 4l1 2M19 5l-2 1M20 10l-2-.5M11 3l.5 2"/></svg>',
+};
+const DAYCOL = ['#FF7A45', '#00A6A6', '#2BB673', '#7B61FF', '#0A84C6', '#FF4F8B', '#F5A300', '#3F8CFF'];
+const EXPS = [
+  ['houseboat-palms', 'Houseboat night on the backwaters', 'Alleppey', ICX.boat, 'big'],
+  ['convoy', 'Car convoy across 3 states', 'On the road', ICX.car, ''],
+  ['green-hills', 'Tea hills & ghat roads', 'Munnar', ICX.hill, ''],
+  ['varkala', 'Cliff-top beach party', 'Varkala', ICX.wave, ''],
+  ['waterfall', 'Inner-child healing & ice bath', 'Munnar', ICX.heart, ''],
+  ['backwaters', 'New Year\'s Eve celebration', 'Varkala', ICX.party, 'wide'],
+];
+const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
+const MOODS = ['munnar-road', 'houseboat-palms', 'varkala', 'convoy', 'green-hills', 'alleppey', 'tea-car', 'wayanad', 'canal', 'mysuru-palace', 'waterfall', 'backwaters'];
+
+P['/'] = page({ title: `${C.brand} | Kerala Strangers Trip – Car Convoy, 25 Dec 2026 – 1 Jan 2027`, pathName: '/', schema: [tourSchema],
+  desc: `Join the ${T.tripName}: an 8-day group car convoy from Hyderabad, Vijayawada, Vizag and Bangalore through Mysore, Wayanad, Munnar, Alleppey and Varkala, ${T.datesDisplay}.` }, '/', `
+<section class="hx">
+<video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${img('hero-poster-desktop')}" aria-hidden="true"
+ data-desktop="/media/video/hero-desktop.mp4" data-desktop4k="${esc(C.hero4k || '')}" data-mobile="/media/video/hero-mobile.mp4" data-poster-mobile="${img('hero-poster-mobile')}"></video>
 <audio id="hero-audio" src="/media/audio/hero-music.m4a" loop preload="none"></audio>
 <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Play music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Tap for sound</span></button>
-<div class="hero-inner"><span class="eyebrow">Roadies Travel Club</span>
-<h1>This Christmas, take the road <span class="hl">less ordinary.</span></h1>
-<p class="sub">An unforgettable journey from city roads to the beautiful landscapes of Kerala.</p>
-<div class="tour-badge"><span class="t">Kerala Christmas &amp; New Year Special</span><span class="d">${esc(T.datesDisplay.toUpperCase())}</span></div>
-<div class="cities" aria-label="Departure cities">${cities.map(c => `<span>${esc(c.toUpperCase())}</span>`).join('')}</div>
-<div class="hero-ctas"><a class="btn btn-primary" href="#enquire">Enquire Now</a><a class="btn btn-ghost" href="#journey">Explore the Journey</a></div></div>
-<span class="scroll-cue" aria-hidden="true">SCROLL</span></section>
-<div class="strip"><div class="container"><b>Three cities. One journey. Countless Kerala experiences.</b><span>${esc(cities.join(' | ').toUpperCase())}</span></div></div>
-
-<section class="sec dark" id="journey"><div class="container">
-<div class="tour-top"><div class="reveal"><span class="eyebrow">Featured tour</span><h2 style="margin:.5rem 0 1rem">Kerala Christmas &amp; <span class="hl">New Year Special</span></h2>
-<p class="lead">A group car road trip that turns the holidays into an adventure: start in your city, ride south through Bengaluru, party in Mysuru, then wake up in the hills of Munnar and keep exploring Kerala into the New Year.</p>
-<div class="facts"><div class="fact"><small>Departs</small><strong>25 December 2026</strong></div><div class="fact"><small>Returns</small><strong>1 January 2027</strong></div>
-<div class="fact"><small>Starting points</small><strong>${esc(cities.join(', '))}</strong></div><div class="fact"><small>Style</small><strong>Group car road trip</strong></div></div>
-<div class="hero-ctas"><a class="btn btn-primary" href="/kerala-christmas-new-year-special">Explore Kerala Tour</a><a class="btn btn-ghost" href="#enquire">Enquire Now</a></div></div>
-<div class="tour-visual reveal"><img src="${img('convoy')}" alt="Car convoy on a scenic lakeside road" loading="lazy"><span class="tag">25 DEC – 1 JAN</span></div></div>
-${timeline()}
-</div></section>
-
-<section class="sec"><div class="container">
-<div class="sec-head"><div class="reveal"><span class="eyebrow dark">Munnar experience</span><h2>Where the roads <span style="color:var(--yellow-d)">touch the clouds</span></h2>
-<p class="lead">Tea estates as far as you can see, cool mountain air, waterfalls and viewpoints that make you stop the car.</p></div>
-<a class="btn btn-dark reveal" href="/destinations#munnar">Discover Munnar</a></div>
-<div class="mosaic">
-<div class="tile t-big reveal"><img src="${img('munnar')}" alt="Misty tea hills of Munnar" loading="lazy"><div class="cap">Tea plantations<small>Rolling green estates</small></div></div>
-<div class="tile t-tall reveal"><img src="${img('munnar-road')}" alt="Hairpin mountain road near Munnar" loading="lazy"><div class="cap">Scenic roads<small>Ghat roads &amp; hairpins</small></div></div>
-<div class="tile reveal"><img src="${img('waterfall')}" alt="Waterfall in Munnar's tea country" loading="lazy"><div class="cap">Waterfalls</div></div>
-<div class="tile reveal"><img src="${img('munnar-sunset')}" alt="Golden sunset over tea hills" loading="lazy"><div class="cap">Viewpoints</div></div>
+<div class="hx-in">
+<span class="hx-pill"><i></i>Registrations open · ${esc(T.datesDisplay)}</span>
+<h1><span class="script">The Kerala</span><span class="big">Strangers Trip</span><span class="sub2">Car Convoy · 8 Days · 6 Destinations</span></h1>
+<p class="hx-p">Hit the road from ${esc(cities.slice(0, -1).join(', '))} or ${esc(cities.slice(-1)[0])}. Drive through Mysore, Wayanad and Munnar, sleep on an Alleppey houseboat, and ring in the New Year on Varkala's cliffs.</p>
+<div class="hx-ctas"><a class="btn btn-sun" href="#enquire">Book your seat</a><button class="btn btn-glass" type="button" data-video="/media/video/kerala-road-trip.mp4" data-title="Kerala Christmas & New Year Road Trip" data-tags="Kerala Road Trip">${I.play.replace('<svg', '<svg width="18" height="18" fill="currentColor"')}Watch the trip</button></div>
 </div>
-<div class="chips reveal" style="margin-top:1.4rem">${DEST[0].spots.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>
-<p class="note dark">Munnar highlights we love. The exact sightseeing plan is shared with confirmed travellers.</p>
+<div class="hx-stats"><div><b>8</b><span>Days of road trip</span></div><div><b>6</b><span>Kerala & Karnataka stops</span></div><div><b>4</b><span>Starting cities</span></div><div><b>1</b><span>Epic New Year's Eve</span></div></div>
+</section>
+
+<div class="mq" aria-hidden="true"><div class="mq-t">${Array(3).fill(T.route.map(r => `<span>${esc(r)}</span><i>✦</i>`).join('')).join('')}</div></div>
+
+<section class="sx sx-route" id="journey"><div class="container">
+<div class="sx-h reveal"><span class="kick">Day by day</span><h2>Your road to <span class="mark">Kerala</span></h2><p>Eight days, one convoy and a different view every morning. Swipe through the journey.</p></div>
+</div>
+<div class="days-wrap"><div class="days" id="days">${G.itinerary.map((d, i) => `<article class="dcard" style="--c:${DAYCOL[i % DAYCOL.length]}"><div class="dimg" style="background-image:url('${img(d.img || 'munnar')}')"><span class="dno">${esc(d.day)}</span><span class="ddate">${esc(d.date || '')}</span></div>
+<div class="dtx"><h3>${esc(d.title)}</h3><ul>${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${d.stay && d.stay !== '—' ? `<span class="dstay">Stay: ${esc(d.stay)}</span>` : ''}</div></article>`).join('')}</div>
+<div class="days-nav"><button type="button" class="dn-prev" aria-label="Previous day">‹</button><button type="button" class="dn-next" aria-label="Next day">›</button></div></div>
+</section>
+
+<section class="sx sx-reels"><div class="container">
+<div class="sx-h center reveal"><span class="kick light">Watch the vibe</span><h2>See it before you <span class="mark2">live it</span></h2><p>Tap any reel to watch with sound.</p></div>
+<div class="phones">${VIDEOS.map((v, i) => `<button class="phone reveal" type="button" data-video="/media/video/${v.id}.mp4" data-title="${esc(v.title)}" data-tags="${esc(v.tags.join('|'))}" aria-label="Play video: ${esc(v.title)}" style="--r:${[-4, 0, 4][i % 3]}deg">
+<span class="scr"><video class="pv" muted loop playsinline preload="none" poster="${img('thumb-' + v.id)}" data-src="/media/video/preview-${v.id}.mp4"></video><span class="pplay">${I.play}</span><span class="pcap"><small>${esc(v.cat)}</small>${esc(v.title)}</span></span></button>`).join('')}</div>
 </div></section>
 
-<section class="sec grey"><div class="container split">
-<div class="media reveal"><img src="${img('alleppey')}" alt="Traditional houseboats on the Alleppey backwaters" loading="lazy"></div>
-<div class="reveal"><span class="eyebrow dark">Alleppey experience</span><h2 style="margin:.5rem 0 1rem">Life on the <span style="color:var(--yellow-d)">backwaters</span></h2>
-<p class="lead">Traditional Kerala houseboats, quiet canals lined with coconut palms, village life along the water and some of the most photographed views in India.</p>
-<div class="chips"><span class="chip">Houseboats</span><span class="chip">Backwater cruises</span><span class="chip">Coconut-lined canals</span><span class="chip">Local food</span><span class="chip">Aerial views</span></div>
-<a class="btn btn-dark" href="/destinations#alleppey">Discover Alleppey</a></div></div></section>
+<section class="sx sx-exp"><div class="container">
+<div class="sx-h reveal"><span class="kick">What you'll live</span><h2>Not a tour. <span class="mark">A story.</span></h2></div>
+<div class="bento">${EXPS.map(([im, t, place, ic, cls]) => `<div class="bx ${cls} reveal" style="background-image:url('${img(im)}')"><span class="bic">${ic}</span><div class="btx"><small>${esc(place)}</small><b>${esc(t)}</b></div></div>`).join('')}</div>
+</div></section>
 
-<section class="sec"><div class="container">
-<div class="sec-head"><div class="reveal"><span class="eyebrow dark">Our travel experiences</span><h2>Watch the journey</h2><p class="lead">Promotional films from our Kerala trips. Tap to play.</p></div>
-<a class="btn btn-dark reveal" href="/gallery">View all videos</a></div>${videoCards()}</div></section>
+<section class="sx sx-car" id="charges"><div class="container">
+<div class="sx-h reveal"><span class="kick">Bring your car</span><h2>Join the <span class="mark">convoy</span></h2><p>Drive your own SUV in the Roadies convoy. Participation charges per vehicle, by starting city and fuel type.</p></div>
+<div class="fares">${(T.charges || []).map(([c, pe, di], i) => `<div class="fare reveal" style="--g:${['linear-gradient(135deg,#FF9A3C,#FF5F6D)', 'linear-gradient(135deg,#00C6A7,#1E88E5)', 'linear-gradient(135deg,#FFC93C,#FF8A00)', 'linear-gradient(135deg,#7B61FF,#B66DFF)'][i % 4]}"><div class="fh">${esc(c)}</div>
+<div class="fb"><div><small>Petrol</small><b>${rupee(pe)}</b></div><div><small>Diesel</small><b>${rupee(di)}</b></div></div></div>`).join('')}</div>
+<div class="rules reveal"><div class="ok"><b>${ICX.car} Allowed</b>${(T.allowed || []).map(x => `<span>${esc(x)}</span>`).join('')}</div>
+<div class="no"><b>Not allowed</b>${(T.notAllowed || []).map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+<p class="fine2">No car? No problem. Ask us about joining as a traveller in the convoy.</p>
+</div></section>
 
-<section class="sec charcoal"><div class="container split rev">
-<div class="media reveal"><img src="${img('food-prawns')}" alt="Golden fried prawns" loading="lazy"></div>
-<div class="on-dark reveal"><span class="eyebrow">Food &amp; local experiences</span><h2 style="margin:.5rem 0 1rem">Come for the journey. <span class="hl">Stay for the flavours.</span></h2>
-<p class="lead">Fresh seafood off the boats, fiery fish curries, sadya on banana leaf and sweet payasam. Kerala is a feast at every stop.</p>
-<div class="chips">${DISHES.slice(0, 6).map(d => `<span class="chip">${esc(d[0])}</span>`).join('')}</div>
-<a class="btn btn-primary" href="/food-and-experiences">Explore Kerala Food</a></div></div></section>
+<section class="sx sx-why"><div class="container">
+<div class="sx-h center reveal"><span class="kick">Why Roadies</span><h2>Strangers on day one. <span class="mark">Friends for life.</span></h2></div>
+<div class="whys">${WHY.map(([ic, h, p], i) => `<div class="why reveal" style="--w:${['#FFF1E6', '#E6FAF7', '#EEF0FF', '#FFF7D6', '#FFE9F1', '#E8F4FF'][i % 6]};--wi:${['#FF7A45', '#00A6A6', '#5B5BF0', '#E3A100', '#E8457B', '#1E88E5'][i % 6]}"><span class="wi">${I[ic]}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+</div></section>
 
-<section class="sec grey"><div class="container"><div class="sec-head"><div class="reveal"><span class="eyebrow dark">Why Roadies</span><h2>Why travel with Roadies Travel Club?</h2></div></div>
-<div class="why">${WHY.map(([ic, h, p]) => `<div class="item reveal"><div class="ic">${I[ic]}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>
+<section class="gstrip" aria-label="Photo gallery"><div class="gtrack">${[...MOODS, ...MOODS].map(m => `<img src="${img(m)}" alt="" loading="lazy" width="320" height="420">`).join('')}</div></section>
 
 ${enquiryBlock()}`);
 

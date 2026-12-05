@@ -10,90 +10,110 @@
     "Trip completed",
     "Cancelled"
   ],
-  "itineraryNote": "Sample 7-day Kerala plan. Timings and stays may shift with weather, traffic and group pace; your trip team confirms the final day-wise plan on WhatsApp.",
+  "itineraryNote": "7 nights / 8 days. Timings may shift a little with weather, traffic and group pace; your trip team confirms details on WhatsApp.",
   "itinerary": [
     {
       "day": "Day 1",
-      "title": "Arrive in Kochi",
-      "route": "Arrival → Fort Kochi",
-      "stay": "Kochi",
+      "date": "25 Dec",
+      "title": "Hyderabad to Mysore",
+      "route": "Hyderabad → Mysore",
+      "stay": "Mysore",
+      "img": "mysuru-palace",
       "items": [
-        "Check in and freshen up",
-        "Fort Kochi walk: Chinese fishing nets, Princess Street and the old Dutch and Portuguese quarter",
-        "Sunset at Fort Kochi beach",
-        "Welcome dinner with Kerala seafood"
+        "Morning departure from Hyderabad",
+        "Reach Mysore by 6:00 PM and check in",
+        "Introductions, party, dance & music"
       ]
     },
     {
       "day": "Day 2",
-      "title": "Kochi to Munnar",
-      "route": "Kochi → Munnar (about 130 km, 4–5 hrs)",
-      "stay": "Munnar",
+      "date": "26 Dec",
+      "title": "Mysore to Wayanad",
+      "route": "Mysore → Wayanad",
+      "stay": "Wayanad",
+      "img": "wayanad",
       "items": [
-        "Scenic hill drive with stops at Cheeyappara and Valara waterfalls",
-        "Spice plantation stop on the way",
-        "First views of the tea gardens",
-        "Evening at leisure; campfire at the stay (where available)"
+        "7:00 AM departure after breakfast",
+        "Sightseeing & couple games",
+        "Reach Wayanad by evening"
       ]
     },
     {
       "day": "Day 3",
-      "title": "Munnar sightseeing",
-      "route": "Local",
+      "date": "27 Dec",
+      "title": "Wayanad to Munnar",
+      "route": "Wayanad → Munnar",
       "stay": "Munnar",
+      "img": "munnar-road",
       "items": [
-        "Eravikulam National Park (Nilgiri tahr), subject to park timings",
-        "Tea Museum and a walk through the tea estates",
-        "Mattupetty Dam, Echo Point and Kundala Lake",
-        "Top Station viewpoint for sunset"
+        "7:00 AM departure after breakfast",
+        "Scenic drive through Kerala's hills",
+        "Reach Munnar by 5–6 PM"
       ]
     },
     {
       "day": "Day 4",
-      "title": "Munnar to Thekkady",
-      "route": "Munnar → Thekkady (about 90 km, 3 hrs)",
-      "stay": "Thekkady",
+      "date": "28 Dec",
+      "title": "Munnar: Inner Child Healing",
+      "route": "Munnar",
+      "stay": "Munnar",
+      "img": "green-hills",
       "items": [
-        "Drive through cardamom and pepper country",
-        "Periyar Lake boating (subject to availability)",
-        "Optional: plantation walk, Kathakali or Kalaripayattu show",
-        "Evening spice-market stroll in Kumily"
+        "Healing session with life-coach guidance",
+        "Ice bath & blockage clearing",
+        "Mindfulness & self-discovery"
       ]
     },
     {
       "day": "Day 5",
-      "title": "Thekkady to Alappuzha — houseboat",
-      "route": "Thekkady → Alappuzha (about 140 km, 4 hrs)",
-      "stay": "Houseboat on the backwaters",
+      "date": "29 Dec",
+      "title": "Munnar to Alleppey",
+      "route": "Munnar → Alleppey",
+      "stay": "Houseboat",
+      "img": "houseboat-palms",
       "items": [
-        "Board the houseboat around noon",
-        "Cruise the Alappuzha backwaters and Vembanad Lake",
-        "Traditional Kerala lunch and dinner on board",
-        "Village life, paddy fields and sunset on the water"
+        "Departure after breakfast",
+        "Cruise the scenic backwaters",
+        "Overnight stay on a houseboat"
       ]
     },
     {
       "day": "Day 6",
-      "title": "Alappuzha to Varkala",
-      "route": "Alappuzha → Varkala (about 130 km, 3–4 hrs)",
+      "date": "30 Dec",
+      "title": "Alleppey to Varkala",
+      "route": "Alleppey → Varkala",
       "stay": "Varkala",
+      "img": "varkala",
       "items": [
-        "Check out of the houseboat after breakfast",
-        "Varkala North Cliff: cafes, shopping and sea views",
-        "Beach time at Papanasam beach",
-        "Sunset from the cliff and a group dinner"
+        "Explore Varkala beach & cliff",
+        "Fun activities & beach games",
+        "Evening party"
       ]
     },
     {
       "day": "Day 7",
-      "title": "Kovalam and departure",
-      "route": "Varkala → Kovalam → Thiruvananthapuram",
-      "stay": "Departure / onward journey",
+      "date": "31 Dec",
+      "title": "Grand New Year Celebration",
+      "route": "Varkala",
+      "stay": "Varkala",
+      "img": "backwaters",
       "items": [
-        "Morning at Kovalam lighthouse beach",
-        "Kerala sadya lunch",
-        "Shopping for spices, banana chips and souvenirs",
-        "Drop for the return journey"
+        "Beachside relaxation",
+        "Music, dance & fun",
+        "Special New Year celebrations"
+      ]
+    },
+    {
+      "day": "Day 8",
+      "date": "1 Jan",
+      "title": "Departure",
+      "route": "Varkala → Home",
+      "stay": "—",
+      "img": "expressway",
+      "items": [
+        "Breakfast and leisure time",
+        "Afternoon departure home by flight or drive",
+        "Tour ends with wonderful memories"
       ]
     }
   ],

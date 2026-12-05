@@ -25,7 +25,8 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (mobile && hv.dataset.posterMobile) hv.poster = hv.dataset.posterMobile;
     if (!saveData && !reduce) {
-      hv.src = mobile ? hv.dataset.mobile : hv.dataset.desktop;
+      const big = !mobile && hv.dataset.desktop4k && (window.innerWidth * (window.devicePixelRatio || 1) >= 2400) && !(navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || ''));
+      hv.src = mobile ? hv.dataset.mobile : (big ? hv.dataset.desktop4k : hv.dataset.desktop);
       hv.play().catch(() => {});
     }
   }
@@ -46,7 +47,7 @@
     sb.addEventListener('click', e => { e.stopPropagation(); setMusic(!musicOn); try { localStorage.setItem('rtc_music', musicOn ? 'on' : 'off'); } catch {} });
     const first = e => {
       ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, first, true));
-      if (userMuted || (e.target && e.target.closest && e.target.closest('#sound-btn, .vcard, video, #lightbox'))) return;
+      if (userMuted || (e.target && e.target.closest && e.target.closest('#sound-btn, .vcard, .phone, .btn[data-video], video, #lightbox'))) return;
       setMusic(true);
     };
     ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, first, true));
@@ -83,6 +84,23 @@
     if (!seen && !done && !skip) setTimeout(open, 1500);
   }
 
+  // day-by-day carousel arrows
+  const days = $('#days');
+  if (days) {
+    const step = () => (days.querySelector('.dcard')?.getBoundingClientRect().width || 280) + 18;
+    $('.dn-prev')?.addEventListener('click', () => days.scrollBy({ left: -step(), behavior: 'smooth' }));
+    $('.dn-next')?.addEventListener('click', () => days.scrollBy({ left: step(), behavior: 'smooth' }));
+  }
+  // reel previews: silent loops that play only while on screen
+  const pvs = $$('video.pv');
+  if (pvs.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData)) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+    }), { threshold: 0.35 });
+    pvs.forEach(v => io.observe(v));
+  }
+
   // reveal on scroll
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
@@ -93,7 +111,7 @@
   const lb = $('#lightbox'), lv = $('#lb-video'), lt = $('#lb-title');
   let lastFocus = null;
   const closeLb = () => { lv.pause(); lv.removeAttribute('src'); lv.load(); lb.classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); if (ha && ha.dataset.resume) { delete ha.dataset.resume; ha.play().catch(() => {}); } };
-  $$('.vcard').forEach(c => c.addEventListener('click', () => {
+  $$('.vcard, .phone, .btn[data-video]').forEach(c => c.addEventListener('click', () => {
     lastFocus = c; lt.textContent = c.dataset.title || '';
     if (ha && !ha.paused) { ha.pause(); ha.dataset.resume = '1'; }
     lv.src = c.dataset.video; lb.classList.add('open'); document.body.style.overflow = 'hidden';
