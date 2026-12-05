@@ -21,7 +21,7 @@
       ],
       "highlights": [
         "Drive your own SUV in a group car convoy",
-        "Mysore stopover with the Singles Party night",
+        "Night 1 in Mysore: introductions, party, dance & music",
         "Wayanad ghat roads and forest views",
         "Munnar tea hills, viewpoints and waterfalls",
         "Houseboat night on the Alleppey backwaters",
@@ -74,7 +74,7 @@
       "name": "Bullet Ride Convoy",
       "dates": "13–14 February 2027",
       "startDate": "2027-02-13",
-      "image": "expressway",
+      "image": "tours/bullet-hero",
       "detailsUrl": "/tours/bullet-ride-convoy"
     },
     {
@@ -84,7 +84,7 @@
       "name": "Rajasthan Royal Explorer",
       "dates": "From 24 February 2027",
       "startDate": "2027-02-24",
-      "image": "convoy-top",
+      "image": "tours/rj-hero",
       "detailsUrl": "/tours/rajasthan-royal-explorer"
     }
   ],
