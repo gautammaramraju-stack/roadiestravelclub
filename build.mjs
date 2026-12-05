@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { addTourPages, TOUR_OPTIONS } from './src/tours.mjs';
+import { bookingPages } from './src/booking.mjs';
 
 const C = JSON.parse(fs.readFileSync('config.json', 'utf8'));
 const G = JSON.parse(fs.readFileSync('trip-guide.json', 'utf8'));
@@ -36,7 +37,7 @@ const I = {
 // ---------- data ----------
 const NAV = [
   ['/', 'Home'], ['/upcoming-tours', 'Upcoming Tours'], ['/kerala-christmas-new-year-special', 'Kerala Special'], ['/destinations', 'Destinations'],
-  ['/travel-experiences', 'Experiences'], ['/food-and-experiences', 'Food'], ['/gallery', 'Gallery'],
+  ['/travel-experiences', 'Experiences'], ['/gallery', 'Gallery'],
   ['/about-us', 'About'], ['/contact-us', 'Contact'],
 ];
 const VIDEOS = [
@@ -116,7 +117,7 @@ function header(active, solid = false) {
 <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <ul class="menu" id="menu">${NAV.map(([h, l]) => `<li><a href="${h}"${h === active ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}
 <li><a href="/login" class="login-link"${active === '/login' || active === '/my-trip' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My Trip</a></li>
-<li><a class="btn btn-primary" href="${active === '/kerala-christmas-new-year-special' ? '' : '/'}#enquire">Enquire Now</a></li></ul>
+<li><a class="btn btn-primary" href="/book-your-tour"${active === '/book-your-tour' ? ' aria-current="page"' : ''}>Book Now</a></li></ul>
 </div></header>`;
 }
 function phones(cls = '') {
@@ -132,7 +133,7 @@ function footer() {
 <div><a class="brand" href="/"><img src="/media/img/logo.webp" alt="" width="52" height="52" loading="lazy"><span><b>Roadies</b><small>Travel Club</small></span></a>
 <p style="margin-top:1rem;max-width:34ch">Group road trips and memorable journeys. This season: the ${esc(T.name)}, ${esc(T.datesDisplay)}.</p>
 ${soc.length ? `<div class="social">${soc.map(([k, ic, n]) => `<a href="${esc(C.social[k])}" target="_blank" rel="noopener" aria-label="${n}">${ic}</a>`).join('')}</div>` : ''}</div>
-<div><h4>Explore</h4><ul>${NAV.slice(1, 7).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>
+<div><h4>Explore</h4><ul>${[...NAV.slice(1, 6), ['/food-and-experiences', 'Food'], ['/book-your-tour', 'Book Your Tour']].map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>
 <div><h4>Company</h4><ul><li><a href="/about-us">About Us</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li></ul></div>
 <div><h4>Talk to us</h4><ul class="contact-lines">${C.whatsappNumber ? `<li><a href="${wa()}" target="_blank" rel="noopener">${I.wa.replace('<svg', '<svg fill="#25D366"')}<span>WhatsApp ${esc(C.whatsappDisplay)}</span></a></li>` : ''}
 ${phones() ? phones().split('</a>').filter(Boolean).map(a => `<li>${a}</a></li>`).join('') : ''}
@@ -469,6 +470,7 @@ P['/terms-and-conditions'] = legal('Terms & Conditions', 'Terms &amp; <span clas
 <h2>Contact</h2><p>Questions about these terms? Contact us${contactLine ? ` (${contactLine})` : ''}.</p>`, '/terms-and-conditions');
 
 addTourPages({ P, page, esc, img, wa, enquiryBlock, I, C });
+bookingPages({ P, page, pageHero, esc, img, wa, C, BUILD });
 
 P['/dashboard'] = fs.readFileSync('src/dashboard.html','utf8').replaceAll('__SITE__', URL0).replaceAll('__V__', Date.now().toString(36));
 
@@ -486,7 +488,7 @@ const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
 if (process.env.MEDIA_LINK) { try { fs.symlinkSync(path.resolve('media'), path.join(OUT, 'media')); } catch {} } else cp('media', path.join(OUT, 'media'));
 const today = new Date().toISOString().slice(0, 10);
-const pub = Object.keys(P).filter(p => !['/dashboard', '/my-trip', '/login'].includes(p));
+const pub = Object.keys(P).filter(p => !['/dashboard', '/my-trip', '/login', '/cart', '/checkout', '/booking-confirmed'].includes(p));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pub.map(p => `<url><loc>${URL0}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><priority>${p === '/' ? '1.0' : p.includes('kerala') ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /my-trip\nDisallow: /login\nDisallow: /api/\nSitemap: ${URL0}/sitemap.xml\n`);
 console.log('built', Object.keys(P).length + 1, 'pages into', OUT);

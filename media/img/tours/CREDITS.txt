@@ -1,0 +1,39 @@
+Roadies Travel Club - tour media credits. All from Pexels (free licence, commercial use OK, attribution optional).
+Format: file | Pexels URL | creator
+bullet-hero.webp | https://www.pexels.com/photo/a-parked-classic-motorcycle-9528459/ | ArrN Capture
+bullet-ride-1.webp | https://www.pexels.com/photo/adventure-motorcycle-ride-through-rugged-terrain-29303171/ | Yogendra Singh
+bullet-ride-2.webp | https://www.pexels.com/photo/back-view-of-a-motorcyclist-standing-in-the-middle-of-the-road-with-his-arms-spread-25025516/ | Ex Route Adventures
+bullet-srisailam.webp | https://www.pexels.com/photo/man-sitting-on-boat-on-lake-19207273/ | YASHWANTH 46 (coracle on Srisailam lake)
+bullet-srisailam-dam.webp | https://www.pexels.com/photo/massive-water-flow-on-a-dam-2796964/ | Sharath G. (Srisailam Dam)
+bullet-forest-road.webp | https://www.pexels.com/photo/concrete-road-between-trees-3126389/ | Sharath G. (Srisailam forest road)
+bullet-krishna.webp | https://www.pexels.com/photo/traditional-fishermen-on-krishna-river-vijayawada-36229535/ | Varrrun _reddy (Krishna river, Vijayawada)
+bullet-nagarjunasagar.webp | https://www.pexels.com/photo/nagarjuna-sagar-dam-overflow-amidst-lush-hills-41382690/ | Baddela Prashanth Yadav
+rj-hero.webp | https://www.pexels.com/photo/amber-fort-in-amer-in-india-19446861/ | Abhinav Sharma
+rj-amer.webp | https://www.pexels.com/photo/amer-fort-in-india-18881278/ | Sid Dalal
+rj-hawa-mahal.webp | https://www.pexels.com/photo/stunning-view-of-hawa-mahal-under-blue-sky-35117480/ | AHAD HASAN
+rj-city-palace.webp | https://www.pexels.com/photo/majestic-city-palace-in-udaipur-india-35077282/ | Muhammed Shasal A V
+rj-mehrangarh.webp | https://www.pexels.com/photo/majestic-mehrangarh-fort-in-rajasthan-india-32807816/ | Mehul Soni
+rj-blue-city.webp | https://www.pexels.com/photo/aerial-view-of-blue-city-jodhpur-houses-35644782/ | Mehul
+rj-jaisalmer-fort.webp | https://www.pexels.com/photo/aerial-view-of-jaisalmer-fort-in-rajasthan-india-35130760/ | Anil Sharma
+rj-patwon.webp | https://www.pexels.com/photo/historic-rajasthani-architecture-in-jaisalmer-39290973/ | Shikha Singh (Patwon Ki Haveli)
+rj-dunes.webp | https://www.pexels.com/photo/landscape-of-sand-dunes-16744861/ | Stijn Dijkstra
+rj-camel.webp | https://www.pexels.com/photo/camels-resting-in-thar-desert-rajasthan-35917901/ | Pradeep Kala
+rj-folk.webp | https://www.pexels.com/photo/a-group-of-women-in-colorful-saris-dancing-in-the-street-27833729/ | Ayush Singh Thakur
+rj-market.webp | https://www.pexels.com/photo/colorful-traditional-footwear-market-in-jaipur-33219035/ | AHAD HASAN
+rj-food-dal-baati.webp | https://www.pexels.com/photo/traditional-indian-meal-with-roti-and-curry-37051462/ | Misbaa eri (SUBSTITUTE: dal with roti; no dal-baati on Pexels)
+rj-food-laal-maas.webp | https://www.pexels.com/photo/cooked-food-in-a-bowl-9609846/ | Prabal Pratap Singh (red mutton curry)
+rj-food-gatte.webp | https://www.pexels.com/photo/close-up-shot-of-a-bowl-of-soup-7161739/ | Pranjall Kumar (SUBSTITUTE: yogurt/besan kadhi-style curry)
+rj-food-ker-sangri.webp | https://www.pexels.com/photo/traditional-indian-thali-with-bread-and-curry-37420999/ | Kunal Lakhotia (SUBSTITUTE: rustic sabzi with rotis)
+rj-food-ghewar.webp | https://www.pexels.com/photo/malpua-18488303/ | Gaurav Kumar (SUBSTITUTE: malpua with rabri)
+rj-food-thali.webp | https://www.pexels.com/photo/traditional-indian-thali-with-rich-variety-39477971/ | Abhishek Shekhawat
+him-hero.webp | https://www.pexels.com/photo/distant-snowcapped-mountain-range-above-the-treetops-20848215/ | Balvir Singh
+him-2.webp | https://www.pexels.com/photo/a-small-house-near-a-mountain-8046592/ | Ibrahim Poonawala (Kasol, Himachal)
+ne-hero.webp | https://www.pexels.com/photo/people-riding-a-boat-on-the-river-near-the-rock-formation-11622977/ | Dizital Boost (Umngot river, Dawki, Meghalaya)
+ne-2.webp | https://www.pexels.com/photo/waterfall-in-a-jungle-18158726/ | Pearl Rodrigues (living root bridge)
+nepal-hero.webp | https://www.pexels.com/photo/majestic-snow-capped-himalayan-mountains-41267440/ | Rohit PS
+nepal-2.webp | https://www.pexels.com/photo/nyatapola-temple-in-bhaktapur-nepal-on-sunny-day-40446113/ | Saugat Shrestha
+tours-hero.webp | https://www.pexels.com/photo/aerial-view-of-mountain-roads-8514722/ | Krishanu Paul (Zuluk, Sikkim)
+
+VIDEOS (media/video/tours/, posters in media/img/tours/<name>-poster.webp)
+bullet-hero.mp4 | https://www.pexels.com/video/scenic-leh-ladakh-motorcycle-adventure-32659144/ | Ex Route Adventures (segment 17-27s, motorcycles only)
+rajasthan-hero.mp4 | https://www.pexels.com/video/jaisalmer-fort-in-golden-twilight-37092098/ | sajhad
