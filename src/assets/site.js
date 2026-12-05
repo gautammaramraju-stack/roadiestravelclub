@@ -257,7 +257,50 @@
         ps.map(p => `<tr><td>${D(p.date)}</td><td>${E(p.kind)}</td><td>${E(p.mode)}</td><td>${E(p.ref) || '—'}</td><td class="n"><b>${p.kind === 'Refund' ? '−' : ''}${R(p.amount)}</b></td></tr>`).join('') + '</table>'
         : '<p class="muted">No payments recorded yet.</p>';
       $('#status-card').hidden = false;
+      payOnline(b, R, E);
     }).catch(() => {});
+    // ---- pay the balance online (Razorpay). Amount is decided by the server; shown only when payments are switched on.
+    function loadRzp() {
+      return window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    }
+    async function payOnline(b, R, E) {
+      const box = $('#pay-online'); if (!box) return;
+      let cfg = null;
+      try { const r = await fetch('/api/pay-balance', { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) cfg = await r.json(); } catch {}
+      if (!cfg || !cfg.enabled) { box.hidden = true; return; }
+      const note = $('#pay-note');
+      if (note) note.textContent = 'Pay your balance securely online with Razorpay (UPI, cards, net banking or wallets), or pay our team by cash, PhonePe / Google Pay or bank transfer. Every payment appears here once it is confirmed.';
+      if (!(cfg.balance > 0)) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = `<div class="po-text"><small>Balance due</small><b>${R(cfg.balance)}</b><span>Secure payment by Razorpay · UPI · Cards · Net banking</span></div><button type="button" class="btn btn-primary" id="po-btn">Pay ${R(cfg.balance)} online</button><p class="po-msg" id="po-msg" role="status"></p>`;
+      const btn = $('#po-btn'), msg = $('#po-msg');
+      const say = (t, cls) => { msg.textContent = t; msg.className = 'po-msg ' + (cls || ''); };
+      btn.addEventListener('click', async () => {
+        btn.disabled = true; say('Starting secure payment…');
+        try {
+          await loadRzp();
+          const r = await fetch('/api/pay-balance', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          const o = await r.json().catch(() => ({}));
+          if (!r.ok) { say(o.error || 'Could not start the payment.', 'err'); btn.disabled = false; return; }
+          const rz = new window.Razorpay({
+            key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency, name: 'Roadies Travel Club',
+            description: ('Balance payment · ' + (o.tour || 'Trip')).slice(0, 255), image: location.origin + '/media/img/logo.webp',
+            prefill: { name: o.name, email: o.email, contact: '+91' + o.mobile }, notes: { kind: 'balance', mobile: o.mobile },
+            theme: { color: '#FF8A00' },
+            modal: { ondismiss: () => { say('Payment cancelled. You can try again any time.'); btn.disabled = false; } },
+            handler: async resp => {
+              say('Confirming your payment…');
+              const v = await fetch('/api/pay-balance-verify', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resp) }).catch(() => null);
+              const j = v ? await v.json().catch(() => ({})) : {};
+              if (v && v.ok) { say('Payment received. Thank you! Updating your account…', 'ok'); setTimeout(() => location.reload(), 1500); }
+              else { say(j.error || 'We could not confirm the payment yet. If money was debited, it will appear here automatically within a few minutes.', 'err'); btn.disabled = false; }
+            },
+          });
+          rz.on('payment.failed', e => { say('Payment failed: ' + ((e && e.error && e.error.description) || 'please try again') + '. No money was taken for this attempt.', 'err'); btn.disabled = false; });
+          rz.open();
+        } catch { say('Could not load the payment window. Check your internet and try again.', 'err'); btn.disabled = false; }
+      });
+    }
     $('#logout').addEventListener('click', async () => { await fetch('/api/login', { method: 'DELETE', credentials: 'same-origin' }); location.replace('/login'); });
   }
 })();

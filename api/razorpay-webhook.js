@@ -1,6 +1,8 @@
 // POST /api/razorpay-webhook — Razorpay server-to-server events (payment.captured, payment.failed, order.paid).
 // The X-Razorpay-Signature header is verified with RAZORPAY_WEBHOOK_SECRET over the RAW request body.
 import { PAID, getOrder, updateOrder, getIndex, checkWebhookSignature, applyPaid, applyFailed } from './_booking.js';
+import { updateBooking, normMobile } from './_lib.js';
+import { applyBalancePaid } from './_h-balance.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -34,6 +36,24 @@ export default async function handler(req, res) {
 
   try {
     const orderId = pay.order_id || ord?.id || '';
+    // balance payments from My Trip (traveller records, not online-booking orders)
+    const balMobile = normMobile(pay.notes?.mobile || ord?.notes?.mobile || '') && (pay.notes?.kind === 'balance' || ord?.notes?.kind === 'balance' || String(ord?.receipt || '').startsWith('BAL-'))
+      ? normMobile(pay.notes?.mobile || ord?.notes?.mobile) : (orderId && await getIndex('rzpbal', orderId));
+    if (balMobile) {
+      if (type === 'payment.failed') return res.status(200).json({ ok: true, balance: true, failed: true });
+      if (pay.status !== 'captured' && pay.status !== 'authorized') return res.status(200).json({ ok: true, ignored: true });
+      const out = await updateBooking(balMobile, r => {
+        if (!r) return null;
+        const k = (r.rzpBalance || []).find(o => o.id === orderId);
+        if (!k) { console.error('webhook: balance order not on record', orderId); return null; }
+        if (pay.amount !== k.amount || (pay.currency && pay.currency !== 'INR')) {
+          r.alerts = [...(r.alerts || []), { at: new Date().toISOString(), msg: `Webhook ${type}: amount ${pay.amount} does not match ${k.amount}`, paymentId: pay.id }].slice(-20);
+          return r;
+        }
+        return applyBalancePaid(r, pay, k, 'webhook');
+      });
+      return res.status(200).json({ ok: true, balance: true, recorded: !!out });
+    }
     const ref = pay.notes?.bookingRef || ord?.receipt || (orderId && await getIndex('rzp', orderId)) || '';
     const o = await getOrder(ref);
     if (!o) { console.error('webhook: booking not found', type, orderId); return res.status(200).json({ ok: true, unknown: true }); }

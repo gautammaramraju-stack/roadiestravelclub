@@ -310,6 +310,65 @@ await test('Status endpoint requires matching last 4 mobile digits', async () =>
   ok(!('customer' in r.body.booking) && !JSON.stringify(r.body).includes('ravi@example.com'), 'no contact details leaked');
 });
 
+// ===== My Trip: pay balance online =====
+{
+  process.env.SESSION_SECRET = 'test-session-secret';
+  const LIB = await import('../api/_lib.js');
+  const { orderHandler: balOrder, verifyHandler: balVerify } = await import('../api/_h-balance.js');
+  const MOB = '9111122222', SALT = 'abcdef0123456789';
+  BLOB.set(`bookings/${MOB}.json`, { etag: '"seed"', body: JSON.stringify({ mobile: MOB, name: 'Balance Tester', email: 'b@example.com', tour: 'Kerala', pinSalt: SALT, pinHash: 'x', packageAmount: 50000, payments: [{ id: 'p1', amount: 45000, kind: 'Advance', mode: 'PhonePe', date: '2026-12-05' }] }) });
+  const ck = { cookie: 'rtc_s=' + LIB.makeSession(MOB, SALT) };
+  const rec = () => JSON.parse(BLOB.get(`bookings/${MOB}.json`).body);
+  let OID;
+  await test('Balance: login required; disabled payments say so', async () => {
+    payOff();
+    eq((await call(balOrder, { method: 'GET' })).statusCode, 401);
+    const g = await call(balOrder, { method: 'GET', headers: ck }); eq([g.statusCode, g.body.enabled, g.body.balance], [200, false, 5000]);
+    eq((await call(balOrder, { headers: ck, body: {} })).statusCode, 503);
+  });
+  await test('Balance: order amount = server balance (₹5,000), ignores client amount', async () => {
+    payOn();
+    const r = await call(balOrder, { headers: ck, body: { amount: 1 } });
+    eq(r.statusCode, 200); eq(r.body.amount, 500000); OID = r.body.orderId;
+    eq(RZ.orders.get(OID).amount, 500000); eq(RZ.orders.get(OID).notes.kind, 'balance');
+    ok(!JSON.stringify(r.body).includes(SECRET), 'secret not exposed');
+    const again = await call(balOrder, { headers: ck, body: {} }); eq(again.body.orderId, OID, 'reuses open order');
+  });
+  await test('Balance: bad signature / unknown order / wrong amount never recorded', async () => {
+    RZ.payments.set('pay_B1', { id: 'pay_B1', order_id: OID, amount: 500000, currency: 'INR', status: 'captured', method: 'upi' });
+    eq((await call(balVerify, { headers: ck, body: { razorpay_order_id: OID, razorpay_payment_id: 'pay_B1', razorpay_signature: 'bad' } })).statusCode, 400);
+    eq((await call(balVerify, { headers: ck, body: { razorpay_order_id: 'order_X', razorpay_payment_id: 'pay_B1', razorpay_signature: hmac('order_X|pay_B1', SECRET) } })).statusCode, 400);
+    RZ.payments.set('pay_B0', { id: 'pay_B0', order_id: OID, amount: 100, currency: 'INR', status: 'captured' });
+    eq((await call(balVerify, { headers: ck, body: { razorpay_order_id: OID, razorpay_payment_id: 'pay_B0', razorpay_signature: hmac(OID + '|pay_B0', SECRET) } })).statusCode, 400);
+    eq((await call(balVerify, { body: { razorpay_order_id: OID, razorpay_payment_id: 'pay_B1', razorpay_signature: hmac(OID + '|pay_B1', SECRET) } })).statusCode, 401, 'needs login');
+    eq(rec().payments.length, 1);
+  });
+  await test('Balance: verified payment recorded once; balance becomes 0', async () => {
+    const body = { razorpay_order_id: OID, razorpay_payment_id: 'pay_B1', razorpay_signature: hmac(OID + '|pay_B1', SECRET) };
+    const r = await call(balVerify, { headers: ck, body }); eq(r.statusCode, 200); eq(r.body.booking.balance, 0);
+    const p = rec().payments.find(x => x.ref === 'pay_B1'); eq([p.amount, p.mode, p.kind, p.verified], [5000, 'Razorpay (online)', 'Balance payment', true]);
+    await call(balVerify, { headers: ck, body }); eq(rec().payments.length, 2, 'no duplicate');
+    const raw = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_B1', order_id: OID, amount: 500000, currency: 'INR', status: 'captured', notes: { kind: 'balance', mobile: MOB } } } } });
+    eq((await call(webhook, { raw, headers: { 'x-razorpay-signature': hmac(raw, WHSEC) } })).statusCode, 200);
+    eq(rec().payments.length, 2, 'webhook does not duplicate');
+    eq((await call(balOrder, { headers: ck, body: {} })).statusCode, 400, 'nothing left to pay');
+  });
+  await test('Balance: webhook alone records payment (browser closed)', async () => {
+    const M2 = '9111133333';
+    BLOB.set(`bookings/${M2}.json`, { etag: '"s2"', body: JSON.stringify({ mobile: M2, name: 'W', pinSalt: SALT, pinHash: 'x', packageAmount: 30000, payments: [] }) });
+    const c2 = { cookie: 'rtc_s=' + LIB.makeSession(M2, SALT) };
+    const o = await call(balOrder, { headers: c2, body: {} }); eq(o.body.amount, 3000000);
+    const raw = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_W9', order_id: o.body.orderId, amount: 3000000, currency: 'INR', status: 'captured', notes: {} } } } });
+    eq((await call(webhook, { raw, headers: { 'x-razorpay-signature': hmac(raw, 'wrong') } })).statusCode, 400);
+    eq(JSON.parse(BLOB.get(`bookings/${M2}.json`).body).payments.length, 0, 'bad signature ignored');
+    eq((await call(webhook, { raw, headers: { 'x-razorpay-signature': hmac(raw, WHSEC) } })).statusCode, 200);
+    const r2 = JSON.parse(BLOB.get(`bookings/${M2}.json`).body); eq([r2.payments.length, r2.payments[0].amount, r2.payments[0].kind], [1, 30000, 'Balance payment']);
+  });
+  await test('Admin cannot record a "Razorpay (online)" payment by hand', async () => {
+    ok(!LIB.PAY_MODES.some(m => /razorpay/i.test(m)), 'Razorpay not a manual payment mode');
+  });
+}
+
 // ===== syntax + build =====
 await test('node --check on all booking/API/client JS', () => {
   const files = [...fs.readdirSync(path.join(ROOT, 'api')).map(f => 'api/' + f), 'src/assets/booking.js', 'src/assets/dashboard-orders.js', 'src/booking.mjs', 'scripts/test-booking.mjs'];

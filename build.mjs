@@ -435,7 +435,8 @@ P['/my-trip'] = page({ title: `My Trip | ${C.brand}`, desc: 'Your Roadies Travel
 <nav class="trip-tabs container" aria-label="Trip sections"><a href="#payments">Payments</a><a href="#itinerary">Itinerary</a><a href="#bring">What to bring</a><a href="#dos">Dos &amp; Don'ts</a><a href="#help">Help</a></nav>
 <section class="sec grey" id="payments"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Your account</span><h2>Payments</h2></div></div>
 <div class="pay-sum" id="pay-sum"></div><div class="pay-list" id="pay-list"><p class="muted">Loading…</p></div>
-<p class="pay-note">We don't take online payments on this website. Pay by cash, PhonePe / Google Pay or bank transfer only to the details our trip team shares with you${C.phoneDisplay ? ` from ${esc(C.phoneDisplay)}` : ''}. Every payment appears here once our team records it.</p></div></section>
+<div class="pay-online" id="pay-online" hidden></div>
+<p class="pay-note" id="pay-note">We don't take online payments on this website. Pay by cash, PhonePe / Google Pay or bank transfer only to the details our trip team shares with you${C.phoneDisplay ? ` from ${esc(C.phoneDisplay)}` : ''}. Every payment appears here once our team records it.</p></div></section>
 <section class="sec" id="itinerary"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Day by day</span><h2>Your itinerary</h2></div></div>${itin}</div></section>
 <section class="sec grey" id="bring"><div class="container"><div class="sec-head"><div><span class="eyebrow dark">Packing</span><h2>Mandatory things to bring</h2></div></div>
 <div class="bring">${G.mandatory.map(([h, p]) => `<div class="bring-item"><span class="tick">✓</span><div><b>${esc(h)}</b><p>${esc(p)}</p></div></div>`).join('')}</div>

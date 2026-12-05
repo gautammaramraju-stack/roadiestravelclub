@@ -125,6 +125,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/pay-balance",
+      "destination": "/api/pay?op=balance"
+    },
+    {
+      "source": "/api/pay-balance-verify",
+      "destination": "/api/pay?op=balance-verify"
+    },
+    {
       "source": "/api/razorpay-verify",
       "destination": "/api/pay?op=verify"
     },

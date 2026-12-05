@@ -607,3 +607,15 @@ body{background:var(--cream);color:var(--ink)}
 .btn-dark:hover{background:linear-gradient(135deg,#0B90D8,#00B8B8)}
 .chip{background:#FFF3D6;color:#7a4b00;border-color:#FFE2A0}
 .sec.dark .chip,.cta-band .chip{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}
+/* My Trip: pay balance online */
+.pay-online{margin-top:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;padding:1.1rem 1.3rem;border-radius:16px;background:linear-gradient(120deg,#fff7e6,#ffe8c2);border:1.5px solid #ffc46b;box-shadow:0 8px 24px rgba(255,138,0,.12)}
+.pay-online[hidden]{display:none!important}
+.pay-online .po-text{flex:1 1 240px;display:grid;gap:.15rem}
+.pay-online .po-text small{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#9a5b00}
+.pay-online .po-text b{font-size:1.6rem;color:#c0392b}
+.pay-online .po-text span{font-size:.82rem;color:var(--muted)}
+.pay-online .btn{min-height:48px;padding-inline:1.6rem}
+.pay-online .btn[disabled]{opacity:.6;pointer-events:none}
+.pay-online .po-msg{flex-basis:100%;margin:0;font-size:.88rem;min-height:1em}
+.pay-online .po-msg.ok{color:#1e8e3e;font-weight:700}.pay-online .po-msg.err{color:#c0392b;font-weight:600}
+@media(max-width:600px){.pay-online .btn{width:100%}}
