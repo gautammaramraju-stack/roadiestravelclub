@@ -66,7 +66,7 @@
     document.body.appendChild(rp);   // escape any parent stacking context
     let seen = false, done = false;
     try { seen = sessionStorage.getItem('rtc_reg_seen') === '1'; done = localStorage.getItem('rtc_reg') === 'done'; } catch {}
-    const skip = /^\/(login|my-trip|privacy-policy|terms)/.test(location.pathname) || document.title.startsWith('Page not found');
+    const skip = /^\/(login|my-trip|privacy-policy|terms|upcoming-tours|tours\/)/.test(location.pathname) || document.title.startsWith('Page not found');
     let prev = null;
     const close = () => { rp.classList.remove('open'); setTimeout(() => { rp.hidden = true; }, 250); document.body.style.overflow = ''; prev && prev.focus && prev.focus(); };
     window.rtcCloseReg = close;
@@ -187,6 +187,28 @@
       window.open(`https://wa.me/${RTC.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
   });
+
+  // tour-aware enquiry: [data-tour] buttons and ?tour=<slug> preselect the tour in the page's enquiry form
+  const tourSelects = () => $$('.enquiry-form:not(.reg-form) select[name=tour]');
+  const pickTour = slug => {
+    let hit = false;
+    tourSelects().forEach(sel => { const o = [...sel.options].find(x => x.dataset.slug === slug || x.value === slug); if (o) { sel.value = o.value; hit = true; const f = sel.closest('.field'); f && f.classList.remove('err'); } });
+    return hit;
+  };
+  try { const q = new URLSearchParams(location.search).get('tour'); if (q) pickTour(q); } catch {}
+  $$('[data-tour]').forEach(b => b.addEventListener('click', e => {
+    const form = $('.enquiry-form:not(.reg-form)');
+    if (!form || !pickTour(b.dataset.tour)) return;   // no form here: follow the link as normal
+    e.preventDefault();
+    const sec = form.closest('section') || form;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    try { history.replaceState(null, '', '?tour=' + encodeURIComponent(b.dataset.tour) + '#' + sec.id); } catch {}
+    const n = form.querySelector('[name=name]'); if (n) setTimeout(() => n.focus({ preventScroll: true }), reduce ? 0 : 650);
+  }));
+  // tour hero videos: no autoplay for reduced-motion / data-saver visitors (the poster stays)
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData))
+    $$('video.tx-bg').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
 
   // ---- traveller login ----
   const lf = $('#login-form');

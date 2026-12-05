@@ -3,7 +3,10 @@ import { put, head } from '@vercel/blob';
 import crypto from 'node:crypto';
 
 const CITIES = ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Other'];
-const TOURS = ['Kerala Christmas & New Year Special (25 December 2026 – 1 January 2027)'];
+// keep in sync with enquiryOptions in data/tours.json (the first entry is the Kerala registration popup's label)
+const TOURS = ['Kerala Christmas & New Year Special (25 December 2026 – 1 January 2027)',
+  'Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)', 'Bullet Ride Convoy – 13–14 February 2027', 'Rajasthan Royal Explorer – 24 February 2027',
+  'Coming Soon – Himachal Pradesh', 'Coming Soon – Seven Sisters', 'Coming Soon – Nepal'];
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const mobileOk = v => {
   let d = String(v || '').replace(/\D/g, '');

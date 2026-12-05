@@ -3,6 +3,7 @@
 // Run: node build.mjs   (Vercel runs this automatically on every push)
 import fs from 'node:fs';
 import path from 'node:path';
+import { addTourPages, TOUR_OPTIONS } from './src/tours.mjs';
 
 const C = JSON.parse(fs.readFileSync('config.json', 'utf8'));
 const G = JSON.parse(fs.readFileSync('trip-guide.json', 'utf8'));
@@ -34,7 +35,7 @@ const I = {
 
 // ---------- data ----------
 const NAV = [
-  ['/', 'Home'], ['/kerala-christmas-new-year-special', 'Kerala Special'], ['/destinations', 'Destinations'],
+  ['/', 'Home'], ['/upcoming-tours', 'Upcoming Tours'], ['/kerala-christmas-new-year-special', 'Kerala Special'], ['/destinations', 'Destinations'],
   ['/travel-experiences', 'Experiences'], ['/food-and-experiences', 'Food'], ['/gallery', 'Gallery'],
   ['/about-us', 'About'], ['/contact-us', 'Contact'],
 ];
@@ -103,7 +104,7 @@ function head({ title, desc, pathName, image = '/media/img/og-image.jpg', schema
 <link rel="icon" type="image/png" href="/media/img/favicon.png"><link rel="apple-touch-icon" href="/media/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=${BUILD}">
+<link rel="stylesheet" href="/assets/site.css?v=${BUILD}"><link rel="stylesheet" href="/assets/tours.css?v=${BUILD}">
 <script>document.documentElement.classList.remove('no-js')</script>
 <script type="application/ld+json">${JSON.stringify([org, ...schema])}</script>${ga}
 </head><body>`;
@@ -131,7 +132,7 @@ function footer() {
 <div><a class="brand" href="/"><img src="/media/img/logo.webp" alt="" width="52" height="52" loading="lazy"><span><b>Roadies</b><small>Travel Club</small></span></a>
 <p style="margin-top:1rem;max-width:34ch">Group road trips and memorable journeys. This season: the ${esc(T.name)}, ${esc(T.datesDisplay)}.</p>
 ${soc.length ? `<div class="social">${soc.map(([k, ic, n]) => `<a href="${esc(C.social[k])}" target="_blank" rel="noopener" aria-label="${n}">${ic}</a>`).join('')}</div>` : ''}</div>
-<div><h4>Explore</h4><ul>${NAV.slice(1, 6).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>
+<div><h4>Explore</h4><ul>${NAV.slice(1, 7).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>
 <div><h4>Company</h4><ul><li><a href="/about-us">About Us</a></li><li><a href="/contact-us">Contact Us</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms-and-conditions">Terms &amp; Conditions</a></li></ul></div>
 <div><h4>Talk to us</h4><ul class="contact-lines">${C.whatsappNumber ? `<li><a href="${wa()}" target="_blank" rel="noopener">${I.wa.replace('<svg', '<svg fill="#25D366"')}<span>WhatsApp ${esc(C.whatsappDisplay)}</span></a></li>` : ''}
 ${phones() ? phones().split('</a>').filter(Boolean).map(a => `<li>${a}</a></li>`).join('') : ''}
@@ -163,22 +164,23 @@ const pageHero = (h1, p, image, crumb) => `<section class="page-hero" style="bac
 <div class="crumbs"><a href="/">Home</a> / ${esc(crumb)}</div><h1>${h1}</h1>${p ? `<p>${p}</p>` : ''}</div></section>`;
 
 // ---------- shared blocks ----------
-function enquiryBlock(id = 'enquire') {
-  const tourOpt = `${T.name} (${T.datesDisplay})`;
+// tour: preselected option label ('' = none); copy: optional { h, p, chips } for non-Kerala pages
+function enquiryBlock(id = 'enquire', tour = TOUR_OPTIONS[0].label, copy = {}) {
+  const ec = { h: 'Your Kerala adventure <span class="hl">starts here!</span>', p: `Interested in joining our ${esc(T.name)}? Send us your details and our team will get in touch.`, chips: [T.datesDisplay, ...cities.map(c => `From ${c}`)], ...copy };
   return `<section class="sec dark" id="${id}"><div class="container enquiry">
-<div class="on-dark reveal"><span class="eyebrow">Enquire now</span><h2 style="margin:.5rem 0 1rem">Your Kerala adventure <span class="hl">starts here!</span></h2>
-<p class="lead">Interested in joining our ${esc(T.name)}? Send us your details and our team will get in touch.</p>
-<div class="chips" style="margin-top:1.4rem"><span class="chip">${esc(T.datesDisplay)}</span>${cities.map(c => `<span class="chip">From ${esc(c)}</span>`).join('')}</div>
+<div class="on-dark reveal"><span class="eyebrow">Enquire now</span><h2 style="margin:.5rem 0 1rem">${ec.h}</h2>
+<p class="lead">${ec.p}</p>
+<div class="chips" style="margin-top:1.4rem">${ec.chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div>
 <div class="contact-lines">${C.whatsappNumber ? `<a href="${wa()}" target="_blank" rel="noopener" class="btn btn-wa" style="justify-content:flex-start;width:max-content">${I.wa.replace('<svg', '<svg fill="#073b1d" width="22" height="22"')} Chat on WhatsApp</a>` : ''}${phones()}</div></div>
 <div class="form-card reveal"><form class="enquiry-form" novalidate>
 <div class="form-grid">
 <div class="field full"><label for="${id}-name">Full Name <span class="req">*</span></label><input id="${id}-name" name="name" autocomplete="name" required maxlength="80"><div class="msg"></div></div>
 <div class="field"><label for="${id}-mobile">Mobile Number <span class="req">*</span></label><input id="${id}-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"><div class="msg"></div></div>
 <div class="field"><label for="${id}-wa">WhatsApp Number</label><input id="${id}-wa" name="whatsapp" type="tel" inputmode="tel" placeholder="If different"><div class="msg"></div></div>
-<div class="field"><label for="${id}-email">Email Address</label><input id="${id}-email" name="email" type="email" autocomplete="email"><div class="msg"></div></div>
+<div class="field full"><label for="${id}-email">Email Address</label><input id="${id}-email" name="email" type="email" autocomplete="email"><div class="msg"></div></div>
 <div class="field"><label for="${id}-city">Departure City <span class="req">*</span></label><select id="${id}-city" name="city" required><option value="">Select city</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Other</option></select><div class="msg"></div></div>
 <div class="field"><label for="${id}-travellers">Number of Travellers <span class="req">*</span></label><input id="${id}-travellers" name="travellers" type="number" inputmode="numeric" min="1" max="50" required value="1"><div class="msg"></div></div>
-<div class="field"><label for="${id}-tour">Preferred Tour <span class="req">*</span></label><select id="${id}-tour" name="tour" required><option selected>${esc(tourOpt)}</option></select><div class="msg"></div></div>
+<div class="field full"><label for="${id}-tour">Preferred Tour <span class="req">*</span></label><select id="${id}-tour" name="tour" required><option value="">Select a tour</option>${TOUR_OPTIONS.map(o => `<option value="${esc(o.label)}" data-slug="${o.id}"${o.label === tour ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select><div class="msg"></div></div>
 <div class="field full"><label for="${id}-message">Additional Message</label><textarea id="${id}-message" name="message" maxlength="1000"></textarea><div class="msg"></div></div>
 </div>
 <div class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></div>
@@ -466,6 +468,8 @@ P['/terms-and-conditions'] = legal('Terms & Conditions', 'Terms &amp; <span clas
 <h2>Liability</h2><p>Travel involves factors outside our control, such as weather, traffic, road conditions and third-party services. We are not liable for delays or changes caused by such factors, to the extent permitted by law.</p>
 <h2>Contact</h2><p>Questions about these terms? Contact us${contactLine ? ` (${contactLine})` : ''}.</p>`, '/terms-and-conditions');
 
+addTourPages({ P, page, esc, img, wa, enquiryBlock, I, C });
+
 P['/dashboard'] = fs.readFileSync('src/dashboard.html','utf8').replaceAll('__SITE__', URL0).replaceAll('__V__', Date.now().toString(36));
 
 // ---------- write ----------
@@ -473,6 +477,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const [p, html] of Object.entries(P)) {
   const file = p === '/' ? 'index.html' : p.slice(1) + '.html';
+  fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
   fs.writeFileSync(path.join(OUT, file), html);
 }
 fs.writeFileSync(path.join(OUT, '404.html'), page({ title: `Page not found | ${C.brand}`, desc: 'Page not found', pathName: '/404' }, '',

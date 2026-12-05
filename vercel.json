@@ -113,6 +113,11 @@
       "permanent": true
     },
     {
+      "source": "/tours",
+      "destination": "/upcoming-tours",
+      "permanent": false
+    },
+    {
       "source": "/contact",
       "destination": "/contact-us",
       "permanent": true
