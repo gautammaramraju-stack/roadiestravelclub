@@ -1,4 +1,4 @@
-// Day-by-day carousel slides itself: one day every 15s with an eased glide, loops back to Day 1.
+// Day-by-day carousel slides itself: one day every 8s with an eased glide, loops back to Day 1.
 // Pauses on touch/hover/focus/drag, resumes 8s after the visitor stops; runs only while on screen and the tab is visible.
 (() => {
   const days = document.getElementById('days');
@@ -6,7 +6,7 @@
   const cards = () => [...days.querySelectorAll('.daycard')];
   if (cards().length < 2) return;
   const next = document.querySelector('.dn-next');
-  const INTERVAL = window.RTC_AUTOSLIDE_MS || 15000, RESUME = window.RTC_AUTOSLIDE_MS ? 1200 : 8000, GLIDE = 950;
+  const INTERVAL = window.RTC_AUTOSLIDE_MS || 8000, RESUME = window.RTC_AUTOSLIDE_MS ? 1200 : 8000, GLIDE = 950;
   let timer = 0, resumeT = 0, anim = 0, visible = false, paused = false, startPos = null;
   const home = () => (startPos == null ? target(cards()[0]) : startPos);
   const padL = () => parseFloat(getComputedStyle(days).paddingLeft) || 0;

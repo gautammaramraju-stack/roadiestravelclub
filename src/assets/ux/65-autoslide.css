@@ -4,7 +4,7 @@
 .days-nav .dn-next::after{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s ease;
   background:conic-gradient(#D6AD4D calc(var(--rtc-p) * 1turn),rgba(214,173,77,.18) 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
-.days-nav .dn-next.rtc-run::after{opacity:1;animation:rtc-ring var(--rtc-dur,15s) linear forwards}
+.days-nav .dn-next.rtc-run::after{opacity:1;animation:rtc-ring var(--rtc-dur,8s) linear forwards}
 @keyframes rtc-ring{from{--rtc-p:0}to{--rtc-p:1}}
 .days.rtc-gliding{scroll-snap-type:none!important}
 @media (prefers-reduced-motion:reduce){.days-nav .dn-next::after{display:none}}
