@@ -54,10 +54,10 @@ process.env.ADMIN_KEY = 'test-admin-key';
 
 const L = await import('../api/_booking.js');
 const create = (await import('../api/booking-create.js')).default;
-const rzOrder = (await import('../api/razorpay-order.js')).default;
-const verify = (await import('../api/razorpay-verify.js')).default;
+const rzOrder = (await import('../api/_h-razorpay-order.js')).default;
+const verify = (await import('../api/_h-razorpay-verify.js')).default;
 const webhook = (await import('../api/razorpay-webhook.js')).default;
-const status = (await import('../api/booking-status.js')).default;
+const status = (await import('../api/_h-booking-status.js')).default;
 const admin = (await import('../api/admin-orders.js')).default;
 
 let ipn = 0;

@@ -122,5 +122,19 @@
       "destination": "/contact-us",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/razorpay-verify",
+      "destination": "/api/pay?op=verify"
+    },
+    {
+      "source": "/api/razorpay-order",
+      "destination": "/api/pay?op=order"
+    },
+    {
+      "source": "/api/booking-status",
+      "destination": "/api/pay?op=status"
+    }
   ]
 }
