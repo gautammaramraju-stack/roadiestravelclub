@@ -87,7 +87,7 @@
   // day-by-day carousel arrows
   const days = $('#days');
   if (days) {
-    const step = () => (days.querySelector('.dcard')?.getBoundingClientRect().width || 280) + 18;
+    const step = () => (days.querySelector('.daycard')?.getBoundingClientRect().width || 280) + 18;
     $('.dn-prev')?.addEventListener('click', () => days.scrollBy({ left: -step(), behavior: 'smooth' }));
     $('.dn-next')?.addEventListener('click', () => days.scrollBy({ left: step(), behavior: 'smooth' }));
   }

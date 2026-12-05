@@ -42,6 +42,7 @@ const VIDEOS = [
   { id: 'kerala-road-trip', cat: 'Kerala Road Trip', title: 'Kerala Christmas & New Year Road Trip', tags: ['Kerala Road Trip', 'Car Convoy', 'Alleppey Houseboats'] },
   { id: 'strangers-trip-announcement', cat: 'Group Travel', title: 'The Strangers Trip: Join the Journey', tags: ['Group Travel'] },
   { id: 'kerala-food-special', cat: 'Kerala Food Special', title: 'Kerala Food Special', tags: ['Kerala Food Special'] },
+  { id: 'car-convoy', cat: 'Car Convoy', title: 'The Kerala Car Convoy', tags: ['Car Convoy', 'Kerala Road Trip'] },
 ];
 const DEST = [
   { id: 'munnar', name: 'Munnar', img: 'munnar', short: 'Misty tea hills, winding ghat roads and viewpoints above the clouds.',
@@ -260,14 +261,14 @@ P['/'] = page({ title: `${C.brand} | Kerala Strangers Trip – Car Convoy, 25 De
 <section class="sx sx-route" id="journey"><div class="container">
 <div class="sx-h reveal"><span class="kick">Day by day</span><h2>Your road to <span class="mark">Kerala</span></h2><p>Eight days, one convoy and a different view every morning. Swipe through the journey.</p></div>
 </div>
-<div class="days-wrap"><div class="days" id="days">${G.itinerary.map((d, i) => `<article class="dcard" style="--c:${DAYCOL[i % DAYCOL.length]}"><div class="dimg" style="background-image:url('${img(d.img || 'munnar')}')"><span class="dno">${esc(d.day)}</span><span class="ddate">${esc(d.date || '')}</span></div>
+<div class="days-wrap"><div class="days" id="days">${G.itinerary.map((d, i) => `<article class="daycard" style="--c:${DAYCOL[i % DAYCOL.length]}"><div class="dimg" style="background-image:url('${img(d.img || 'munnar')}')"><span class="dno">${esc(d.day)}</span><span class="ddate">${esc(d.date || '')}</span></div>
 <div class="dtx"><h3>${esc(d.title)}</h3><ul>${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${d.stay && d.stay !== '—' ? `<span class="dstay">Stay: ${esc(d.stay)}</span>` : ''}</div></article>`).join('')}</div>
 <div class="days-nav"><button type="button" class="dn-prev" aria-label="Previous day">‹</button><button type="button" class="dn-next" aria-label="Next day">›</button></div></div>
 </section>
 
 <section class="sx sx-reels"><div class="container">
 <div class="sx-h center reveal"><span class="kick light">Watch the vibe</span><h2>See it before you <span class="mark2">live it</span></h2><p>Tap any reel to watch with sound.</p></div>
-<div class="phones">${VIDEOS.map((v, i) => `<button class="phone reveal" type="button" data-video="/media/video/${v.id}.mp4" data-title="${esc(v.title)}" data-tags="${esc(v.tags.join('|'))}" aria-label="Play video: ${esc(v.title)}" style="--r:${[-4, 0, 4][i % 3]}deg">
+<div class="phones">${VIDEOS.map((v, i) => `<button class="phone reveal" type="button" data-video="/media/video/${v.id}.mp4" data-title="${esc(v.title)}" data-tags="${esc(v.tags.join('|'))}" aria-label="Play video: ${esc(v.title)}" style="--r:${[-4, 2, -2, 4][i % 4]}deg">
 <span class="scr"><video class="pv" muted loop playsinline preload="none" poster="${img('thumb-' + v.id)}" data-src="/media/video/preview-${v.id}.mp4"></video><span class="pplay">${I.play}</span><span class="pcap"><small>${esc(v.cat)}</small>${esc(v.title)}</span></span></button>`).join('')}</div>
 </div></section>
 
@@ -287,7 +288,7 @@ P['/'] = page({ title: `${C.brand} | Kerala Strangers Trip – Car Convoy, 25 De
 
 <section class="sx sx-why"><div class="container">
 <div class="sx-h center reveal"><span class="kick">Why Roadies</span><h2>Strangers on day one. <span class="mark">Friends for life.</span></h2></div>
-<div class="whys">${WHY.map(([ic, h, p], i) => `<div class="why reveal" style="--w:${['#FFF1E6', '#E6FAF7', '#EEF0FF', '#FFF7D6', '#FFE9F1', '#E8F4FF'][i % 6]};--wi:${['#FF7A45', '#00A6A6', '#5B5BF0', '#E3A100', '#E8457B', '#1E88E5'][i % 6]}"><span class="wi">${I[ic]}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+<div class="whys">${WHY.map(([ic, h, p], i) => `<div class="wcard reveal" style="--w:${['#FFF1E6', '#E6FAF7', '#EEF0FF', '#FFF7D6', '#FFE9F1', '#E8F4FF'][i % 6]};--wi:${['#FF7A45', '#00A6A6', '#5B5BF0', '#E3A100', '#E8457B', '#1E88E5'][i % 6]}"><span class="wi">${I[ic]}</span><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
 </div></section>
 
 <section class="gstrip" aria-label="Photo gallery"><div class="gtrack">${[...MOODS, ...MOODS].map(m => `<img src="${img(m)}" alt="" loading="lazy" width="320" height="420">`).join('')}</div></section>
