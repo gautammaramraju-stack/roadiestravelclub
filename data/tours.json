@@ -1,0 +1,175 @@
+{
+  "_comment": "Upcoming Tours content. Edit text here and push: the site rebuilds. 'enquiry' labels must also be listed in api/enquiry.js (TOURS) so the enquiry form accepts them. Photos live in media/img/tours/<name>.webp; any that are missing fall back to themed colour backgrounds.",
+  "enquiryOptions": [
+    { "id": "kerala", "label": "Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)" },
+    { "id": "bullet-ride-convoy", "label": "Bullet Ride Convoy – 13–14 February 2027" },
+    { "id": "rajasthan-royal-explorer", "label": "Rajasthan Royal Explorer – 24 February 2027" },
+    { "id": "himachal", "label": "Coming Soon – Himachal Pradesh" },
+    { "id": "seven-sisters", "label": "Coming Soon – Seven Sisters" },
+    { "id": "nepal", "label": "Coming Soon – Nepal" }
+  ],
+  "hub": {
+    "title": "Upcoming Tours & Adventures",
+    "kick": "Where we ride next",
+    "intro": "Motorcycle convoys, royal desert journeys and mountain escapes. Pick your next adventure with Roadies Travel Club and travel with a group that loves the road as much as you do.",
+    "image": "tours-hero",
+    "video": "tours-hero"
+  },
+  "bullet": {
+    "id": "bullet-ride-convoy",
+    "path": "/tours/bullet-ride-convoy",
+    "name": "Bullet Ride Convoy – Srisailam & Nagarjunasagar",
+    "shortName": "Bullet Ride Convoy",
+    "enquiry": "Bullet Ride Convoy – 13–14 February 2027",
+    "type": "Premium Motorcycle Adventure",
+    "startDate": "2027-02-13",
+    "endDate": "2027-02-14",
+    "datesDisplay": "13–14 February 2027",
+    "duration": "2 Days / 1 Night",
+    "headline": "TWO DAYS. ONE CONVOY. ENDLESS RIDING MEMORIES.",
+    "support": "A premium motorcycle adventure from Hyderabad to Srisailam and Nagarjunasagar.",
+    "cta": "JOIN THE BULLET RIDE",
+    "cta2": "VIEW ITINERARY",
+    "price": "Contact us for details",
+    "image": "bullet-hero",
+    "video": "bullet-hero",
+    "seo": {
+      "title": "Hyderabad Bullet Ride to Srisailam & Nagarjunasagar | 13–14 Feb 2027",
+      "desc": "Join our Royal Enfield group ride from Hyderabad: a 2-day premium motorcycle touring convoy to Srisailam and Nagarjunasagar on 13–14 February 2027. Forest roads, ghats and dams."
+    },
+    "card": "Two days of forest roads, ghat curves and dam views. Ride out from Hyderabad in a premium motorcycle convoy to Srisailam, stay overnight, and roll back via Nagarjunasagar.",
+    "intro": [
+      "Some roads are meant to be ridden together. On the Bullet Ride Convoy, a group of riders leaves Hyderabad on premium motorcycles and heads south through forest country to Srisailam on the Krishna, then on to Nagarjunasagar before riding home.",
+      "It is a short, focused weekend: one night away, two full riding days, and a convoy that keeps the pace steady and the stops scenic. Think of it as a Royal Enfield group ride from Hyderabad with a premium touring feel: a Hyderabad to Srisailam bike ride on day one, and a Nagarjunasagar bike trip on the way home."
+    ],
+    "eligible": {
+      "title": "Eligible motorcycles",
+      "items": ["Royal Enfield motorcycles", "BMW premium motorcycles", "Other premium touring motorcycles"],
+      "note": "Other premium touring motorcycles are subject to organiser approval. Tell us your bike when you enquire."
+    },
+    "route": ["Hyderabad", "Srisailam", "Nagarjunasagar", "Hyderabad"],
+    "days": [
+      {
+        "day": "Day 1",
+        "date": "Saturday, 13 February",
+        "title": "Hyderabad → Srisailam",
+        "items": ["Start from Hyderabad", "Scenic motorcycle convoy ride", "Forest roads and landscapes", "Explore Srisailam (subject to time and final schedule)", "Overnight at Srisailam"]
+      },
+      {
+        "day": "Day 2",
+        "date": "Sunday, 14 February",
+        "title": "Srisailam → Nagarjunasagar → Hyderabad",
+        "items": ["Morning start", "Ride to Nagarjunasagar", "Explore the scenic surroundings", "Return to Hyderabad by evening"]
+      }
+    ],
+    "attractions": [
+      ["forest", "Forest roads"],
+      ["dam", "Srisailam Dam"],
+      ["ghat", "Ghat routes"],
+      ["water", "Nagarjunasagar"]
+    ],
+    "highlights": [
+      ["bullet-srisailam", "Srisailam", "The temple town in the Nallamala hills, our overnight halt."],
+      ["bullet-srisailam-dam", "Srisailam Dam", "Massive spillways across the Krishna gorge."],
+      ["bullet-krishna", "Krishna River", "Deep green water winding between the hills."],
+      ["bullet-forest-road", "Forest roads", "Long, shaded stretches through the Nallamala forest."],
+      ["bullet-ride-2", "Ghat routes", "Curves and climbs that make the ride worth it."],
+      ["bullet-nagarjunasagar", "Nagarjunasagar Dam", "One of India's great masonry dams."],
+      ["bullet-ride-1", "Reservoir views", "Wide open water and big skies on the way home."]
+    ],
+    "gallery": ["bullet-hero", "bullet-ride-1", "bullet-ride-2", "bullet-srisailam", "bullet-srisailam-dam", "bullet-forest-road", "bullet-krishna", "bullet-nagarjunasagar"],
+    "whatsapp": "Hello Roadies Travel Club! I am interested in the Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 February 2027). Please share the details."
+  },
+  "rajasthan": {
+    "id": "rajasthan-royal-explorer",
+    "path": "/tours/rajasthan-royal-explorer",
+    "name": "Rajasthan Royal Explorer – 6 Days",
+    "shortName": "Rajasthan Royal Explorer",
+    "enquiry": "Rajasthan Royal Explorer – 24 February 2027",
+    "type": "Royal Heritage & Desert Group Tour",
+    "startDate": "2027-02-24",
+    "endDate": "2027-03-01",
+    "datesDisplay": "From 24 February 2027",
+    "dateBadge": "FROM 24 FEBRUARY 2027",
+    "duration": "6 Days",
+    "headline": "DISCOVER THE ROYAL SOUL OF RAJASTHAN",
+    "support": "Six days of magnificent forts, colourful traditions, royal heritage and unforgettable desert experiences.",
+    "cta": "EXPLORE RAJASTHAN",
+    "cta2": "ENQUIRE NOW",
+    "price": "Contact us for details",
+    "image": "rj-hero",
+    "video": "rajasthan-hero",
+    "seo": {
+      "title": "Rajasthan Tour February 2027 | 6-Day Jaipur Jodhpur Jaisalmer Group Tour",
+      "desc": "Rajasthan group tour from Hyderabad, from 24 February 2027: a six-day Rajasthan heritage tour through Jaipur, Jodhpur and Jaisalmer, ending with a night at the Sam sand dunes."
+    },
+    "card": "Pink City palaces, the blue lanes of Jodhpur, Jaisalmer's golden fort and a night at a desert camp on the Sam dunes. Six days of royal Rajasthan.",
+    "intro": [
+      "Rajasthan is colour turned up to full: sandstone forts on every ridge, bazaars full of block prints and bandhani, and a desert that glows at sunset.",
+      "The Rajasthan Royal Explorer travels west in one clean line, from Jaipur to Jodhpur to Jaisalmer, and finishes where the Thar begins, with camels, folk music and a night under the desert stars."
+    ],
+    "attractions": [
+      ["fort", "Royal forts & palaces"],
+      ["camel", "Camel safari"],
+      ["dune", "Desert camp"],
+      ["music", "Folk music & dance"]
+    ],
+    "experiences": [
+      ["fort", "Royal Forts and Palaces", "Amer, Mehrangarh and Jaisalmer's living golden fort.", "rj-amer"],
+      ["dune", "Desert Safari", "Golden dunes at Sam, best at sunset and sunrise.", "rj-dunes"],
+      ["camel", "Camel Experiences", "Ride out across the sand the traditional way.", "rj-camel"],
+      ["music", "Folk Music and Dance", "Desert evenings with Rajasthani music and Kalbeliya dance.", "rj-folk"],
+      ["bag", "Traditional Markets", "Block prints, bandhani, spices and silver in old-city bazaars.", "rj-market"],
+      ["food", "Rajasthani Cuisine", "Rich, royal and full of flavour, from thali to ghewar.", "rj-food-thali"]
+    ],
+    "foodTitle": "A ROYAL FEAST OF RAJASTHAN",
+    "food": [
+      ["rj-food-dal-baati", "Dal Baati Churma", "Baked wheat dumplings with ghee, spiced dal and sweet crumbled churma."],
+      ["rj-food-laal-maas", "Laal Maas", "Fiery red mutton curry, slow-cooked with Mathania chillies."],
+      ["rj-food-gatte", "Gatte Ki Sabzi", "Gram-flour dumplings simmered in a tangy yoghurt curry."],
+      ["rj-food-ker-sangri", "Ker Sangri", "Desert berries and beans, tempered with spices: a true Thar classic."],
+      ["rj-food-ghewar", "Ghewar", "A lacy, honeycomb disc of sweetness soaked in syrup."],
+      ["rj-food-thali", "Rajasthani Thali", "A royal spread of curries, breads, sweets and sides on one plate."]
+    ],
+    "dayImages": ["rj-hawa-mahal", "rj-amer", "rj-mehrangarh", "rj-blue-city", "rj-jaisalmer-fort", "rj-dunes"],
+    "gallery": ["rj-hero", "rj-amer", "rj-hawa-mahal", "rj-city-palace", "rj-mehrangarh", "rj-blue-city", "rj-jaisalmer-fort", "rj-patwon", "rj-dunes", "rj-camel", "rj-folk", "rj-market"],
+    "whatsapp": "Hello Roadies Travel Club! I am interested in the Rajasthan Royal Explorer – 6 Days (from 24 February 2027). Please share the details."
+  },
+  "comingSoon": [
+    {
+      "id": "himachal",
+      "name": "Himachal Pradesh",
+      "title": "CALL OF THE MOUNTAINS",
+      "text": "Snow peaks, pine valleys and high mountain roads. A majestic Himachal group tour is taking shape.",
+      "enquiry": "Coming Soon – Himachal Pradesh",
+      "theme": "him",
+      "image": "him-hero",
+      "image2": "him-2",
+      "tags": ["Snow peaks", "Mountain roads", "Valleys"]
+    },
+    {
+      "id": "seven-sisters",
+      "name": "Seven Sisters",
+      "title": "EXPLORE THE SEVEN SISTERS",
+      "subtitle": "SEVEN STATES. COUNTLESS STORIES. ONE EPIC JOURNEY.",
+      "text": "Living root bridges, misty hills and cultures found nowhere else. Our Northeast India Seven Sisters tour is on the way.",
+      "states": ["Arunachal Pradesh", "Assam", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Tripura"],
+      "enquiry": "Coming Soon – Seven Sisters",
+      "theme": "ne",
+      "image": "ne-hero",
+      "image2": "ne-2"
+    },
+    {
+      "id": "nepal",
+      "name": "Nepal",
+      "title": "BEYOND THE HORIZON – NEPAL",
+      "text": "Himalayan horizons, prayer flags and trails that climb into the clouds. A Nepal adventure tour is next on our map.",
+      "enquiry": "Coming Soon – Nepal",
+      "theme": "np",
+      "image": "nepal-hero",
+      "image2": "nepal-2",
+      "tags": ["Himalayan views", "Adventure", "Culture"]
+    }
+  ],
+  "comingSeo": "Himachal group tour, Northeast India Seven Sisters tour and Nepal adventure tour: coming soon."
+}
