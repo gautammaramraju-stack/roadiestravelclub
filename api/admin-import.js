@@ -5,7 +5,7 @@
 // Customers are created or updated (blank cells never wipe existing data); payments are added,
 // skipping exact duplicates (same amount, date, mode and reference) so re-uploading a sheet is safe.
 import crypto from 'node:crypto';
-import { isAdmin, normMobile, updateBooking, hashPin, newPin, PAY_MODES, PAY_KINDS, TOURS, FUELS, EMAIL_RE, matchTour, matchCity, cleanReg, readBody } from './_lib.js';
+import { isAdmin, normMobile, updateBooking, setPin, newPin, PAY_MODES, PAY_KINDS, TOURS, FUELS, EMAIL_RE, matchTour, matchCity, cleanReg, readBody } from './_lib.js';
 import guide from '../trip-guide.json' with { type: 'json' };
 
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
           if (clean(r.payment, 120)) rec.payment = clean(r.payment, 120);
           if (clean(r.teamMessage, 600)) rec.teamMessage = clean(r.teamMessage, 600);
           let pin = null;
-          if (!rec.pinHash) { pin = newPin(); const h = hashPin(pin); rec.pinHash = h.hash; rec.pinSalt = h.salt; }
+          if (!rec.pinHash) { pin = newPin(); setPin(rec, pin); }
           rec.updatedAt = now;
           out.push({ sheet: 'Customers', row: r.row, mobile, name: rec.name, ok: true, msg: (created ? 'Created' : 'Updated') + (msgs.length ? ' (' + msgs.join(', ') + ')' : ''), pin });
         }

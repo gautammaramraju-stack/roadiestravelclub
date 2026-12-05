@@ -16,12 +16,36 @@ export const sameStr = (a, b) => {
 };
 export const isAdmin = req => !!process.env.ADMIN_KEY && sameStr(req.headers['x-admin-key'] || '', process.env.ADMIN_KEY);
 
-// PINs are stored only as salted scrypt hashes
+// PINs are checked against salted scrypt hashes
 export function hashPin(pin, salt = crypto.randomBytes(16).toString('hex')) {
   return { salt, hash: crypto.scryptSync(String(pin), salt, 32).toString('hex') };
 }
 export const checkPin = (pin, rec) => !!rec && !!rec.pinSalt && sameStr(crypto.scryptSync(String(pin), rec.pinSalt, 32).toString('hex'), rec.pinHash);
 export const newPin = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+// Encrypted copy of the PIN so the admin dashboard can show it again (AES-256-GCM, never sent to customers or in lists).
+// Key: PIN_ENC_KEY, else SESSION_SECRET. With neither set no copy is stored and the PIN cannot be viewed later.
+const pinKey = () => { const s = process.env.PIN_ENC_KEY || process.env.SESSION_SECRET; return s ? crypto.createHash('sha256').update('rtc-pin-v1:' + s).digest() : null; };
+export const pinViewingEnabled = () => !!pinKey();
+export function encryptPin(pin) {
+  const key = pinKey(); if (!key) return null;
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ct = Buffer.concat([c.update(String(pin), 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
+}
+export function decryptPin(enc) {
+  const key = pinKey(); if (!key || !enc) return null;
+  try {
+    const buf = Buffer.from(String(enc), 'base64'); if (buf.length < 29) return null;
+    const d = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(0, 12)); d.setAuthTag(buf.subarray(12, 28));
+    return Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString('utf8');
+  } catch { return null; }   // wrong key (secret changed) or damaged value
+}
+// sets pinHash/pinSalt (+ pinEnc when a key is configured) on a record; a new salt ends older sessions
+export function setPin(rec, pin) {
+  const h = hashPin(pin); rec.pinHash = h.hash; rec.pinSalt = h.salt;
+  const enc = encryptPin(pin); if (enc) rec.pinEnc = enc; else delete rec.pinEnc;
+  return rec;
+}
 
 // signed session cookie: base64url(mobile.exp).hmac
 const SECRET = () => process.env.SESSION_SECRET || '';
@@ -122,11 +146,11 @@ export function money(r) {
   const total = Number(r.packageAmount) || 0;
   return { packageAmount: total, paid, balance: total ? total - paid : null };
 }
-// admin view: everything except the PIN hash
-export const adminView = r => { const { pinHash, pinSalt, ...rest } = r; return { ...rest, ...money(r), hasPin: !!pinHash }; };
+// admin view: everything except the PIN hash / encrypted PIN (the PIN itself only via the reveal action)
+export const adminView = r => { const { pinHash, pinSalt, pinEnc, ...rest } = r; return { ...rest, ...money(r), hasPin: !!pinHash, pinViewable: !!pinHash && !!pinEnc }; };
 // traveller view: also hides internal payment notes and status history
 export const publicView = r => {
-  const { pinHash, pinSalt, history, payments, ...rest } = r;
+  const { pinHash, pinSalt, pinEnc, history, payments, ...rest } = r;
   return { ...rest, ...money(r), payments: (payments || []).map(({ id, amount, kind, mode, date, ref }) => ({ id, amount, kind, mode, date, ref })).sort((a, b) => (a.date < b.date ? -1 : 1)) };
 };
 export { head };

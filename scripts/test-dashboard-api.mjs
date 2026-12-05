@@ -199,8 +199,83 @@ await test('Customer login with PIN → /api/me without pinHash', async () => {
   const cookie = r.headers['set-cookie'].split(';')[0];
   const m = await call(me, { headers: { cookie }, admin: false });
   const s = JSON.stringify(m.j);
-  expect(m.status === 200 && m.j.booking.mobile === '9876543210' && !/pinHash|pinSalt/.test(s), s);
+  expect(m.status === 200 && m.j.booking.mobile === '9876543210' && !/pinHash|pinSalt|pinEnc/.test(s), s);
   return 'cookie session ok';
+});
+const noPinLeak = (o, pin) => { const t = JSON.stringify(o); return !/pinEnc|pinHash|pinSalt/.test(t) && !(pin && t.includes('"' + pin + '"')) && !(pin && new RegExp('\\b' + pin + '\\b').test(t)); };
+await test('PIN: new customer stores pinEnc; responses never contain it', async () => {
+  const r = await post(adminBookings, { mode: 'create', name: 'Pin Tester', mobile: '9811111111' });
+  const pin = r.j.pin, rec = JSON.parse(S.files.get('bookings/9811111111.json').body);
+  expect(r.status === 200 && /^\d{6}$/.test(pin) && typeof rec.pinEnc === 'string' && rec.pinEnc.length > 20 && !rec.pinEnc.includes(pin), 'pinEnc missing ' + JSON.stringify(Object.keys(rec)));
+  expect(r.j.booking.pinViewable === true && noPinLeak(r.j.booking, pin), 'create response leaks');
+  const l = await call(adminBookings), b = l.j.bookings.find(x => x.mobile === '9811111111');
+  expect(b && b.pinViewable === true && l.j.bookings.every(x => noPinLeak(x)) && !JSON.stringify(l.j).includes('pinEnc') && noPinLeak(b, pin), 'list leaks');
+  const { publicView, adminView } = await import('../api/_lib.js');
+  expect(noPinLeak(publicView(rec), pin) && noPinLeak(adminView(rec), pin), 'views leak');
+  S.pinTester = pin;
+});
+await test('PIN: reveal returns the PIN issued at creation (no-store)', async () => {
+  const r = await post(adminBookings, { mode: 'reveal-pin', mobile: '+91 98111 11111' });
+  expect(r.status === 200 && r.j.pin === S.pinTester && r.headers['cache-control'] === 'no-store', r.status + ' ' + JSON.stringify(r.j));
+  const first = await post(adminBookings, { mode: 'reveal-pin', mobile: '9876543210' });
+  expect(first.status === 200 && first.j.pin === pin1, 'first customer reveal ' + first.status);
+});
+await test('PIN: reveal / reset without admin key → 401', async () => {
+  const a = await call(adminBookings, { method: 'POST', admin: false, body: { mode: 'reveal-pin', mobile: '9811111111' } });
+  const b = await call(adminBookings, { method: 'POST', headers: { 'x-admin-key': 'nope' }, body: { mode: 'reveal-pin', mobile: '9811111111' } });
+  const c = await call(adminBookings, { method: 'POST', admin: false, body: { mode: 'reset-pin', mobile: '9811111111' } });
+  expect(a.status === 401 && b.status === 401 && c.status === 401 && !a.j.pin && !b.j.pin && !c.j.pin, `${a.status}/${b.status}/${c.status}`);
+});
+await test('PIN: old record without pinEnc → clear 409 message, record untouched', async () => {
+  S.files.set('bookings/9822222222.json', { etag: '"old"', body: JSON.stringify({ mobile: '9822222222', name: 'Old Timer', status: 'Booking confirmed', pinHash: 'h', pinSalt: 's', payments: [] }) });
+  const before = S.files.get('bookings/9822222222.json').body;
+  const r = await post(adminBookings, { mode: 'reveal-pin', mobile: '9822222222' });
+  const l = await call(adminBookings), b = l.j.bookings.find(x => x.mobile === '9822222222');
+  expect(r.status === 409 && r.j.error === 'This PIN was set before PIN viewing existed. Reset the PIN to see a new one.' && !r.j.pin, r.status + ' ' + JSON.stringify(r.j));
+  expect(b.hasPin === true && b.pinViewable === false && S.files.get('bookings/9822222222.json').body === before, 'flags/record');
+  const m = await post(adminBookings, { mode: 'reveal-pin', mobile: '9000000099' });
+  expect(m.status === 404, 'missing customer ' + m.status);
+  return r.j.error;
+});
+await test('PIN: reset-pin → new PIN works, old one does not, reveal shows new', async () => {
+  const { checkPin } = await import('../api/_lib.js');
+  const old = S.pinTester, oldRec = JSON.parse(S.files.get('bookings/9811111111.json').body);
+  const r = await post(adminBookings, { mode: 'reset-pin', mobile: '9811111111' });
+  const rec = JSON.parse(S.files.get('bookings/9811111111.json').body);
+  expect(r.status === 200 && /^\d{6}$/.test(r.j.pin) && r.j.booking.pinViewable && noPinLeak(r.j.booking, r.j.pin), r.status + ' ' + JSON.stringify(r.j));
+  expect(rec.pinSalt !== oldRec.pinSalt && rec.pinEnc !== oldRec.pinEnc && rec.name === 'Pin Tester' && rec.createdAt === oldRec.createdAt, 'record');
+  expect(checkPin(r.j.pin, rec) && (r.j.pin === old || !checkPin(old, rec)), 'checkPin');
+  const v = await post(adminBookings, { mode: 'reveal-pin', mobile: '9811111111' });
+  expect(v.status === 200 && v.j.pin === r.j.pin, 'reveal after reset');
+  const lo = await post(login, { mobile: '9811111111', pin: r.j.pin });
+  expect(lo.status === 200, 'login with new PIN ' + lo.status);
+  // legacy record: reset makes it viewable, other fields kept
+  const r2 = await post(adminBookings, { mode: 'reset-pin', mobile: '9822222222' });
+  const v2 = await post(adminBookings, { mode: 'reveal-pin', mobile: '9822222222' });
+  const rec2 = JSON.parse(S.files.get('bookings/9822222222.json').body);
+  expect(r2.status === 200 && v2.j.pin === r2.j.pin && rec2.name === 'Old Timer' && rec2.payments.length === 0 && !checkPin('000000', { pinSalt: 's', pinHash: 'h' }), 'legacy reset');
+  const r3 = await post(adminBookings, { mode: 'reset-pin', mobile: '9000000099' });
+  expect(r3.status === 404 && !S.files.has('bookings/9000000099.json'), 'reset of missing customer ' + r3.status);
+});
+await test('PIN: edit-form "new PIN" and bulk import also store pinEnc', async () => {
+  const e = await post(adminBookings, { mode: 'edit', mobile: '9811111111', newPin: true });
+  const v = await post(adminBookings, { mode: 'reveal-pin', mobile: '9811111111' });
+  const imp = await post(adminImport, { customers: [{ row: 2, mobile: '9833333333', name: 'Imported Pin' }], payments: [] });
+  const ipin = imp.j.results.find(x => x.mobile === '9833333333').pin;
+  const v2 = await post(adminBookings, { mode: 'reveal-pin', mobile: '9833333333' });
+  expect(e.status === 200 && /^\d{6}$/.test(e.j.pin) && v.j.pin === e.j.pin && /^\d{6}$/.test(ipin) && v2.j.pin === ipin, `${e.j.pin}/${v.j.pin} ${ipin}/${v2.j.pin}`);
+});
+await test('PIN: without PIN_ENC_KEY/SESSION_SECRET no pinEnc is stored and reveal says unavailable', async () => {
+  const ss = process.env.SESSION_SECRET; delete process.env.SESSION_SECRET; delete process.env.PIN_ENC_KEY;
+  try {
+    const r = await post(adminBookings, { mode: 'create', name: 'No Key', mobile: '9844444444' });
+    const rec = JSON.parse(S.files.get('bookings/9844444444.json').body);
+    const v = await post(adminBookings, { mode: 'reveal-pin', mobile: '9844444444' });
+    expect(r.status === 200 && r.j.pin && !('pinEnc' in rec) && r.j.booking.pinViewable === false && v.status === 409 && /not set up/.test(v.j.error), JSON.stringify(v.j));
+  } finally { process.env.SESSION_SECRET = ss; }
+  process.env.PIN_ENC_KEY = 'separate-key';   // a different key cannot read PINs encrypted with the old one
+  try { const v = await post(adminBookings, { mode: 'reveal-pin', mobile: '9811111111' }); expect(v.status === 409 && !v.j.pin, 'wrong key ' + v.status); }
+  finally { delete process.env.PIN_ENC_KEY; }
 });
 await test('Delete customer', async () => {
   const r = await call(adminBookings, { method: 'DELETE', body: { mobile: '9000000003' } });

@@ -154,6 +154,7 @@
   }
   function openCustomer(m, edit = false) {
     const b = bks.find(x => x.mobile === m); if (!b) return toast('That customer was not found. Refreshing the list…', 'bad'), reload();
+    if (!cur || cur.mobile !== m) hidePin();
     cur = b; editing = edit; fromEnq = null; $('#notice').hidden = true; $('#payst').textContent = '';
     if (edit) fillForm(cur);
     renderDetail(); show('detail');
@@ -180,9 +181,70 @@
       ${row('Vehicle', E(veh))}${row('Registration no.', E(b.vehicleReg))}${row('Fuel', E(b.vehicleFuel))}
       ${row('Package', b.packageAmount ? R(b.packageAmount) : '')}${row('Paid', R(b.paid))}${row('Balance', b.balance == null ? '' : b.balance > 0 ? `<b class="due-t">${R(b.balance)}</b>` : b.balance < 0 ? 'Excess ' + R(-b.balance) : 'Fully paid')}
       <div class="wide">${row('Payment note (customer sees)', E(b.payment))}</div><div class="wide">${row('Message to customer', E(b.teamMessage))}</div><div class="wide">${row('Internal notes', E(b.notes))}</div>
+      <div class="wide">${row('Login PIN', '<span id="pinrow"></span>')}</div>
       ${row('Registered', DT(b.createdAt))}${row('Last updated', DT(b.updatedAt))}${b.enquiryId ? row('Source', 'Website enquiry') : ''}</dl>`;
-    $('#pedit').onclick = () => { editing = true; fillForm(cur); renderDetail(); $('#bkf').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $('#pedit').onclick = () => { hidePin(); editing = true; fillForm(cur); renderDetail(); $('#bkf').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    renderPin();
   }
+
+  // ---------- login PIN: masked, View (auto-hides after 30 s), Reset PIN with in-page confirm ----------
+  let pinSt = { mobile: null, pin: '', confirm: false, busy: false, msg: '' };
+  const PIN_SHOW_MS = 30000;
+  function hidePin() { clearTimeout(hidePin.t); pinSt = { mobile: null, pin: '', confirm: false, busy: false, msg: '' }; }
+  function showPin(mobile, pin, autoHide = true) {
+    clearTimeout(hidePin.t); pinSt = { mobile, pin, confirm: false, busy: false, msg: '' };
+    if (autoHide) hidePin.t = setTimeout(() => { if (pinSt.mobile === mobile) { hidePin(); renderPin(); } }, PIN_SHOW_MS);
+  }
+  function renderPin() {
+    const el = $('#pinrow'); if (!el || !cur) return;
+    if (pinSt.mobile && pinSt.mobile !== cur.mobile) hidePin();
+    const b = cur, s = pinSt, dis = s.busy ? ' disabled' : '';
+    const mask = '<span class="pinmask" aria-label="hidden PIN">●●●●●●</span>';
+    let h;
+    if (s.confirm) {
+      h = `<span class="pinconfirm">${b.hasPin ? 'Reset the login PIN? The old PIN stops working and the customer is logged out on all devices.' : 'Create a login PIN for this customer?'}
+        <button class="btn sm" type="button" data-pin="doreset"${dis}>${s.busy ? 'Resetting…' : b.hasPin ? 'Yes, reset PIN' : 'Create PIN'}</button><button class="btn sm ghost-d" type="button" data-pin="cancel"${dis}>Cancel</button></span>`;
+    } else if (s.pin) {
+      h = `<code class="pinv" title="Login PIN">${E(s.pin)}</code><button class="btn sm ghost-d" type="button" data-pin="copy">Copy</button><button class="btn sm ghost-d" type="button" data-pin="hide">Hide</button><button class="btn sm ghost-d" type="button" data-pin="reset">Reset PIN</button>`;
+    } else if (!b.hasPin) {
+      h = `<span class="mut">No login PIN yet</span><button class="btn sm" type="button" data-pin="reset">Create PIN</button>`;
+    } else if (b.pinViewable) {
+      h = `${mask}<button class="btn sm" type="button" data-pin="view"${dis}>${s.busy ? 'Loading…' : 'View'}</button><button class="btn sm ghost-d" type="button" data-pin="reset"${dis}>Reset PIN</button>`;
+    } else {
+      h = `${mask} <span class="mut">· not viewable (set before this feature)</span><button class="btn sm ghost-d" type="button" data-pin="reset">Reset PIN</button>`;
+    }
+    el.innerHTML = h + (s.msg ? `<small class="ferr pinmsg">${E(s.msg)}</small>` : '');
+  }
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('#pinrow button[data-pin]'); if (!btn || !cur) return;
+    const act = btn.dataset.pin, m = cur.mobile;
+    if (act === 'hide') { hidePin(); return renderPin(); }
+    if (act === 'cancel') { pinSt.confirm = false; pinSt.msg = ''; return renderPin(); }
+    if (act === 'reset') { hidePin(); pinSt = { ...pinSt, mobile: m, confirm: true }; return renderPin(); }
+    if (act === 'copy') {
+      try { await navigator.clipboard.writeText(pinSt.pin); toast('PIN copied', 'ok'); }
+      catch { const c = $('#pinrow .pinv'); if (c) getSelection().selectAllChildren(c); toast('Press Ctrl+C to copy'); }
+      return;
+    }
+    if (act === 'view' || act === 'doreset') {
+      if (pinSt.busy) return;
+      pinSt = { ...pinSt, mobile: m, busy: true, msg: '' }; renderPin();
+      const r = await api('/api/admin-bookings', { method: 'POST', body: JSON.stringify({ mode: act === 'view' ? 'reveal-pin' : 'reset-pin', mobile: m }) });
+      if (!cur || cur.mobile !== m) return hidePin();
+      if (!r.ok) {
+        pinSt = { mobile: m, pin: '', confirm: false, busy: false, msg: r.status === 401 ? '' : r.j.error };
+        if (r.status === 409 && r.j.code === 'legacy' && cur.pinViewable) { cur = { ...cur, pinViewable: false }; upsertLocal(cur); }
+        return renderPin();
+      }
+      if (act === 'view') { showPin(m, r.j.pin); return renderPin(); }
+      // reset: keep the new PIN visible (auto-hide only if it can be viewed again) and offer the WhatsApp message
+      const nb = r.j.booking; showPin(m, r.j.pin, !!nb.pinViewable);
+      cur = nb; upsertLocal(nb); renderProfile(); renderCustomers();
+      showNotice(nb, r.j.pin, false, 'New login PIN created.');
+      toast('New login PIN created', 'ok');
+    }
+  });
+  document.addEventListener('dashboard:show', e => { if (e.detail.view !== 'detail') { hidePin(); } });
   function renderHistory() {
     const h = [...(cur.history || [])].reverse();
     $('#hist').innerHTML = h.length ? h.map(x => `<li><span class="tag ${tagFor(x.status)}">${E(x.status)}</span> <span class="mut">${DT(x.at)}</span></li>`).join('') : '<li class="mut">No status changes recorded yet.</li>';
@@ -249,11 +311,11 @@
     if (enqId) markEnq(enqId, 'converted', b.mobile, true);
     reload();
   });
-  function showNotice(b, pin, wasNew) {
+  function showNotice(b, pin, wasNew, title) {
     const msg = `Hi ${(b.name || '').split(' ')[0]}, your Roadies Travel Club trip login is ready. Go to ${SITE}/login with your mobile ${b.mobile}${pin ? ` and trip PIN ${pin}` : ''} to see your trip status, payments, itinerary and packing list.`;
     const n = $('#notice');
-    n.innerHTML = `<button type="button" class="x" aria-label="Close">×</button><b>${wasNew ? 'Customer registered.' : 'Changes saved.'}</b>` +
-      (pin ? ` Login PIN: <b class="pin">${E(pin)}</b> <span class="mut">(shown only once — send it now)</span> <a class="wa sm" target="_blank" rel="noopener" href="https://wa.me/91${E(b.whatsapp || b.mobile)}?text=${encodeURIComponent(msg)}">Send login on WhatsApp</a>` : '');
+    n.innerHTML = `<button type="button" class="x" aria-label="Close">×</button><b>${E(title || (wasNew ? 'Customer registered.' : 'Changes saved.'))}</b>` +
+      (pin ? ` Login PIN: <b class="pin">${E(pin)}</b> <span class="mut">${b.pinViewable ? '(you can view it again under Login PIN)' : '(shown only once — send it now)'}</span> <a class="wa sm" target="_blank" rel="noopener" href="https://wa.me/91${E(b.whatsapp || b.mobile)}?text=${encodeURIComponent(msg)}">Send login on WhatsApp</a>` : '');
     n.hidden = false; n.querySelector('.x').onclick = () => n.hidden = true;
   }
 

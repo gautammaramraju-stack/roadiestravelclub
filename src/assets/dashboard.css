@@ -127,3 +127,8 @@ td.msgc{max-width:320px;white-space:pre-wrap;word-break:break-word}
   .bk-act{flex-wrap:wrap}
   td,th{padding:.55rem .55rem}
 }
+.pinmask{letter-spacing:.15em;color:var(--navy)}
+.pinv{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.15rem;font-weight:700;letter-spacing:.18em;color:var(--navy);background:#f2f4f7;border:1px solid #d0d5dd;border-radius:6px;padding:.1rem .45rem;user-select:all}
+#pinrow .btn.sm{margin-top:.2rem}
+#pinrow{white-space:normal}
+.pinmsg{display:block;margin-top:.3rem}

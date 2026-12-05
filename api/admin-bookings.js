@@ -3,8 +3,10 @@
 //   POST {mode, ...}   → create (mode:'create', 409 if the mobile already exists) or edit (mode:'edit', 404 if missing).
 //                        Without mode it upserts (older clients). Only fields that are sent are changed, so fields
 //                        this form does not know about are always kept.
+//   POST {mode:'reveal-pin', mobile} → { pin } — the customer's current login PIN (409 if it was set before PIN viewing existed)
+//   POST {mode:'reset-pin', mobile}  → { pin, booking } — new 6-digit PIN; old PIN and existing customer sessions stop working
 //   DELETE {mobile}    → deletes the customer and their payments
-import { isAdmin, normMobile, updateBooking, deleteBooking, listBookings, adminView, hashPin, newPin, readBody,
+import { isAdmin, normMobile, getBooking, updateBooking, deleteBooking, listBookings, adminView, setPin, decryptPin, pinViewingEnabled, newPin, readBody,
   TOURS, CITIES, FUELS, EMAIL_RE, cleanText, cleanLine, parseAmount, cleanReg, matchTour, matchCity } from './_lib.js';
 import guide from '../trip-guide.json' with { type: 'json' };
 
@@ -82,6 +84,27 @@ export default async function handler(req, res) {
     const mobile = normMobile(b.mobile);
     if (!mobile) return res.status(400).json({ error: 'Enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9).', errors: { mobile: 'Enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9).' } });
     if (req.method === 'DELETE') { await deleteBooking(mobile); return res.status(200).json({ ok: true, deleted: mobile }); }
+    if (b.mode === 'reveal-pin') {
+      const rec = await getBooking(mobile);
+      if (!rec) return res.status(404).json({ error: 'This customer no longer exists — they may have been deleted. Go back to the list and refresh.' });
+      if (!rec.pinHash) return res.status(409).json({ error: 'This customer has no login PIN yet. Use “Reset PIN” to create one.', code: 'no-pin' });
+      if (!pinViewingEnabled()) return res.status(409).json({ error: 'PIN viewing is not set up on the server (PIN_ENC_KEY / SESSION_SECRET missing).', code: 'not-configured' });
+      if (!rec.pinEnc) return res.status(409).json({ error: 'This PIN was set before PIN viewing existed. Reset the PIN to see a new one.', code: 'legacy' });
+      const pin = decryptPin(rec.pinEnc);
+      if (!pin) return res.status(409).json({ error: 'This PIN can no longer be read (the server key changed). Reset the PIN to see a new one.', code: 'unreadable' });
+      console.log('admin: login PIN viewed for', mobile.slice(0, 2) + '******' + mobile.slice(-2), new Date().toISOString());
+      return res.status(200).json({ ok: true, pin });
+    }
+    if (b.mode === 'reset-pin') {
+      let pin = null;
+      const rec = await updateBooking(mobile, old => {
+        if (!old) return { error: 'This customer no longer exists — they may have been deleted. Go back to the list and refresh.', code: 404 };
+        pin = newPin();
+        return setPin({ ...old, updatedAt: new Date().toISOString() }, pin);
+      });
+      if (rec && rec.error) return res.status(rec.code || 400).json({ error: rec.error });
+      return res.status(200).json({ ok: true, booking: adminView(rec), pin });
+    }
     const mode = b.mode === 'create' || b.mode === 'edit' ? b.mode : 'upsert';
     let pin = null;
     const rec = await updateBooking(mobile, old => {
@@ -98,7 +121,7 @@ export default async function handler(req, res) {
       }
       if (old?.status !== status) r.history = [...(old?.history || []), { status, at: now }].slice(-30);
       pin = null;
-      if (!old || !old.pinHash || b.newPin === true || b.newPin === 'true' || b.newPin === 'on') { pin = newPin(); const h = hashPin(pin); r.pinHash = h.hash; r.pinSalt = h.salt; }
+      if (!old || !old.pinHash || b.newPin === true || b.newPin === 'true' || b.newPin === 'on') { pin = newPin(); setPin(r, pin); }
       return r;
     });
     if (rec && rec.error) return res.status(rec.code || 400).json({ error: rec.error, errors: rec.errors, existing: rec.existing });
