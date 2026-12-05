@@ -149,7 +149,7 @@ ${C.whatsappNumber ? `<a class="wa-float" href="${wa()}" target="_blank" rel="no
 <p class="reg-sub">Leave your details and our trip team will call you with the full plan and price.</p>
 <div class="field"><label for="rp-name">Full name <span class="req">*</span></label><input id="rp-name" name="name" autocomplete="name" required maxlength="80"><div class="msg"></div></div>
 <div class="field"><label for="rp-mobile">Mobile number <span class="req">*</span></label><input id="rp-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"><div class="msg"></div></div>
-<div class="reg-row"><div class="field"><label for="rp-city">From <span class="req">*</span></label><select id="rp-city" name="city" required><option value="">Select city</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Other</option></select><div class="msg"></div></div>
+<div class="reg-row"><div class="field"><label for="rp-city">From <span class="req">*</span></label><select id="rp-city" name="city" required><option value="">Select city</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Bangalore</option><option>Other</option></select><div class="msg"></div></div>
 <div class="field"><label for="rp-trav">Travellers <span class="req">*</span></label><input id="rp-trav" name="travellers" type="number" inputmode="numeric" min="1" max="50" required value="1"><div class="msg"></div></div></div>
 <div class="field" hidden><select name="tour"><option selected>${esc(`${T.name} (${T.datesDisplay})`)}</option></select><div class="msg"></div></div>
 <input type="hidden" name="message" value="Registered via website popup">
@@ -180,7 +180,7 @@ function enquiryBlock(id = 'enquire', tour = TOUR_OPTIONS[0].label, copy = {}) {
 <div class="field"><label for="${id}-mobile">Mobile Number <span class="req">*</span></label><input id="${id}-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"><div class="msg"></div></div>
 <div class="field"><label for="${id}-wa">WhatsApp Number</label><input id="${id}-wa" name="whatsapp" type="tel" inputmode="tel" placeholder="If different"><div class="msg"></div></div>
 <div class="field full"><label for="${id}-email">Email Address</label><input id="${id}-email" name="email" type="email" autocomplete="email"><div class="msg"></div></div>
-<div class="field"><label for="${id}-city">Departure City <span class="req">*</span></label><select id="${id}-city" name="city" required><option value="">Select city</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Other</option></select><div class="msg"></div></div>
+<div class="field"><label for="${id}-city">Departure City <span class="req">*</span></label><select id="${id}-city" name="city" required><option value="">Select city</option><option>Hyderabad</option><option>Vijayawada</option><option>Visakhapatnam</option><option>Bangalore</option><option>Other</option></select><div class="msg"></div></div>
 <div class="field"><label for="${id}-travellers">Number of Travellers <span class="req">*</span></label><input id="${id}-travellers" name="travellers" type="number" inputmode="numeric" min="1" max="50" required value="1"><div class="msg"></div></div>
 <div class="field full"><label for="${id}-tour">Preferred Tour <span class="req">*</span></label><select id="${id}-tour" name="tour" required><option value="">Select a tour</option>${TOUR_OPTIONS.map(o => `<option value="${esc(o.label)}" data-slug="${o.id}"${o.label === tour ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select><div class="msg"></div></div>
 <div class="field full"><label for="${id}-message">Additional Message</label><textarea id="${id}-message" name="message" maxlength="1000"></textarea><div class="msg"></div></div>
@@ -496,20 +496,25 @@ function webpSize(u) {
   } catch {}
   _dim.set(u, d); return d;
 }
+// phone-sized copies (name-m.webp, 1080px wide) exist for every image wider than 1200px
+const phoneCopy = u => { const m = u.replace(/\.webp$/, '-m.webp'); return m !== u && fs.existsSync('.' + m) ? m : null; };
 function optimizeMedia(html) {
   html = html.replace(/<img\b([^>]*)>/g, (tag, a) => {
     const m = a.match(/\ssrc="(\/media\/img\/[^"?]+\.webp)"/);
     if (m && !/\swidth=/.test(a)) { const d = webpSize(m[1]); if (d) a += ` width="${d[0]}" height="${d[1]}"`; }
+    const pc = m && !/\ssrcset=/.test(a) && phoneCopy(m[1]);
+    if (pc) { const d = webpSize(m[1]); a += ` srcset="${pc} 1080w, ${m[1]} ${d ? d[0] : 1920}w"` + (/\ssizes=/.test(a) ? '' : ' sizes="(max-width: 820px) 360px, 100vw"'); }
     if (/fetchpriority="high"/.test(a)) a = a.replace(/\sloading="lazy"/, '');
     if (!/\sdecoding=/.test(a)) a += ' decoding="async"';
     return `<img${a}>`;
   });
+  html = html.replace(/background-image:url\('(\/media\/img\/[^'?]+\.webp)'\)/g, (all, u) => { const pc = phoneCopy(u); return pc ? `${all};--bgm:url('${pc}')` : all; });
   const pre = [];
   const hv = html.match(/<video class="hero-video"[^>]*\sposter="([^"]+)"[^>]*\sdata-poster-mobile="([^"]+)"/);
   if (hv) pre.push(`<link rel="preload" as="image" href="${hv[2]}" media="(max-width: 768px), (orientation: portrait)" fetchpriority="high">`, `<link rel="preload" as="image" href="${hv[1]}" media="(min-width: 769px) and (orientation: landscape)" fetchpriority="high">`);
   else {
     const ph = html.match(/<section class="page-hero" style="background-image:url\('([^']+)'\)/) || html.match(/<video class="tx-bg"[^>]*\sposter="([^"]+)"/) || html.match(/<img class="tx-bg" src="([^"]+)"/);
-    if (ph) pre.push(`<link rel="preload" as="image" href="${ph[1]}" fetchpriority="high">`);
+    if (ph) { const pc = phoneCopy(ph[1]); pre.push(pc ? `<link rel="preload" as="image" href="${pc}" media="(max-width: 820px)" fetchpriority="high"><link rel="preload" as="image" href="${ph[1]}" media="(min-width: 821px)" fetchpriority="high">` : `<link rel="preload" as="image" href="${ph[1]}" fetchpriority="high">`); }
   }
   return pre.length ? html.replace(/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">/, m => pre.join('') + m) : html;
 }

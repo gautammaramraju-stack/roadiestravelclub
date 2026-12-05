@@ -36,3 +36,5 @@ h3{line-height:1.25}
 body:has(input:focus,select:focus,textarea:focus) .wa-float,body.nav-open .wa-float{opacity:0;pointer-events:none}
 /* calm motion */
 .reveal{transition-duration:.4s}
+/* phones load the 1080px copy of large background photos (set by the build as --bgm) */
+[style*="--bgm"]{background-image:var(--bgm)!important}

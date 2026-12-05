@@ -1,5 +1,6 @@
 // POST /api/booking-create — validates an online tour booking, prices it from data/booking-tours.json
 // and stores it privately as orders/{ref}.json with status "Awaiting Payment". Idempotent.
+import { sendAlert } from './_alert.js';
 import { normMobile, updateBooking } from './_lib.js';
 import {
   DATA, PAID, PAYABLE, clean, sha, tourById, readBody, classifyVehicle, normReg, regOk, priceFor,
@@ -125,6 +126,7 @@ export default async function handler(req, res) {
       });
     } catch (e) { console.error('customer link failed', order.ref, e && e.message); }
 
+    if (!reused) await sendAlert(`New online booking: ${v.name} (${order.ref})`, [['Booking ref', order.ref], ['Tour', order.tourName], ['Name', v.name], ['Mobile', v.mobile], ['Email', v.email], ['Starting city', v.city], ['Travellers', v.travellers], ['Vehicle', [order.vehicle?.make, order.vehicle?.model, order.vehicle?.reg].filter(Boolean).join(' · ')], ['Amount', '₹' + Number(order.amount).toLocaleString('en-IN')], ['Status', order.status]]);
     return res.status(200).json({ ok: true, reused, ref: order.ref, amount: order.amount, pricing: order.pricing, status: order.status, booking: publicOrder(order) });
   } catch (err) {
     console.error('booking-create failed', err && err.message);
