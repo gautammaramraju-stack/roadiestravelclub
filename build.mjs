@@ -3,6 +3,7 @@
 // Run: node build.mjs   (Vercel runs this automatically on every push)
 import fs from 'node:fs';
 import path from 'node:path';
+import { bookingPages } from './src/booking.mjs';
 
 const C = JSON.parse(fs.readFileSync('config.json', 'utf8'));
 const G = JSON.parse(fs.readFileSync('trip-guide.json', 'utf8'));
@@ -36,7 +37,7 @@ const I = {
 const NAV = [
   ['/', 'Home'], ['/kerala-christmas-new-year-special', 'Kerala Special'], ['/destinations', 'Destinations'],
   ['/travel-experiences', 'Experiences'], ['/food-and-experiences', 'Food'], ['/gallery', 'Gallery'],
-  ['/about-us', 'About'], ['/contact-us', 'Contact'],
+  ['/about-us', 'About'], ['/contact-us', 'Contact'], ['/book-your-tour', 'Book Now'],
 ];
 const VIDEOS = [
   { id: 'kerala-road-trip', cat: 'Kerala Road Trip', title: 'Kerala Christmas & New Year Road Trip', tags: ['Kerala Road Trip', 'Car Convoy', 'Alleppey Houseboats'] },
@@ -474,6 +475,8 @@ P['/terms-and-conditions'] = legal('Terms & Conditions', 'Terms &amp; <span clas
 <h2>Liability</h2><p>Travel involves factors outside our control, such as weather, traffic, road conditions and third-party services. We are not liable for delays or changes caused by such factors, to the extent permitted by law.</p>
 <h2>Contact</h2><p>Questions about these terms? Contact us${contactLine ? ` (${contactLine})` : ''}.</p>`, '/terms-and-conditions');
 
+bookingPages({ P, page, pageHero, esc, img, wa, C, BUILD });
+
 P['/dashboard'] = fs.readFileSync('src/dashboard.html','utf8').replaceAll('__SITE__', URL0).replaceAll('__V__', Date.now().toString(36));
 
 // ---------- write ----------
@@ -489,7 +492,7 @@ const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
 if (process.env.MEDIA_LINK) { try { fs.symlinkSync(path.resolve('media'), path.join(OUT, 'media')); } catch {} } else cp('media', path.join(OUT, 'media'));
 const today = new Date().toISOString().slice(0, 10);
-const pub = Object.keys(P).filter(p => !['/dashboard', '/my-trip', '/login'].includes(p));
+const pub = Object.keys(P).filter(p => !['/dashboard', '/my-trip', '/login', '/cart', '/checkout', '/booking-confirmed'].includes(p));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pub.map(p => `<url><loc>${URL0}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod><priority>${p === '/' ? '1.0' : p.includes('kerala') ? '0.9' : '0.7'}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /my-trip\nDisallow: /login\nDisallow: /api/\nSitemap: ${URL0}/sitemap.xml\n`);
 console.log('built', Object.keys(P).length + 1, 'pages into', OUT);

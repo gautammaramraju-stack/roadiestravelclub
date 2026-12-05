@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="/assets/dashboard.css?v=__V__">
 </head><body>
 <header class="top"><a class="brand" href="__SITE__/" target="_blank" rel="noopener"><img src="/media/img/logo.webp" alt="" width="40" height="40"><span><b>Roadies</b><small>Dashboard</small></span></a>
-<nav class="tabs" id="tabs" hidden><button data-v="customers" class="on">Customers</button><button data-v="payments">Payments</button><button data-v="enquiries">Enquiries</button></nav>
+<nav class="tabs" id="tabs" hidden><button data-v="customers" class="on">Customers</button><button data-v="payments">Payments</button><button data-v="enquiries">Enquiries</button><button data-v="orders">Online Bookings</button></nav>
 <button class="ghost" id="lock" hidden>Lock</button></header>
 
 <main>
@@ -88,8 +88,10 @@
 <section id="v-enquiries" class="view" hidden>
 <div class="bar"><span id="ecount" class="mut"></span><button class="btn ghost-d" id="ecsv">Download CSV</button></div>
 <div class="table"><table id="etbl"></table></div></section>
+<section id="v-orders" class="view" hidden></section>
 </main>
 <div id="toast" class="toast" hidden></div>
 <script src="/assets/xlsx.mini.min.js?v=0185"></script>
 <script src="/assets/dashboard.js?v=__V__"></script>
+<script src="/assets/dashboard-orders.js?v=__V__"></script>
 </body></html>
