@@ -2,6 +2,7 @@
 // Reads config.json (all business details), writes the finished site to ./public.
 // Run: node build.mjs   (Vercel runs this automatically on every push)
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { addTourPages, TOUR_OPTIONS } from './src/tours.mjs';
 import { bookingPages } from './src/booking.mjs';
@@ -477,15 +478,23 @@ bookingPages({ P, page, pageHero, esc, img, wa, C, BUILD });
 P['/dashboard'] = fs.readFileSync('src/dashboard.html','utf8').replaceAll('__SITE__', URL0).replaceAll('__V__', Date.now().toString(36));
 
 // ---------- write ----------
+// Media is cached for a year (immutable), so every /media/ URL carries a content hash: a replaced file gets a new URL.
+const _mh = new Map();
+function versionMedia(html) {
+  return html.replace(/\/media\/(?:img|video)\/[A-Za-z0-9_\-./]+\.(?:webp|jpg|jpeg|png|mp4|svg|gif)(?![?\w])/g, u => {
+    if (!_mh.has(u)) { let h = ''; try { h = crypto.createHash('md5').update(fs.readFileSync('.' + u)).digest('hex').slice(0, 8); } catch {} _mh.set(u, h); }
+    const h = _mh.get(u); return h ? `${u}?v=${h}` : u;
+  });
+}
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 for (const [p, html] of Object.entries(P)) {
   const file = p === '/' ? 'index.html' : p.slice(1) + '.html';
   fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
-  fs.writeFileSync(path.join(OUT, file), html);
+  fs.writeFileSync(path.join(OUT, file), versionMedia(html));
 }
-fs.writeFileSync(path.join(OUT, '404.html'), page({ title: `Page not found | ${C.brand}`, desc: 'Page not found', pathName: '/404' }, '',
-  `${pageHero('Lost on the road?', 'This page does not exist. Let\'s get you back on track.', 'wayanad', '404')}<section class="sec"><div class="container"><a class="btn btn-dark" href="/">Back to home</a></div></section>`, true));
+fs.writeFileSync(path.join(OUT, '404.html'), versionMedia(page({ title: `Page not found | ${C.brand}`, desc: 'Page not found', pathName: '/404' }, '',
+  `${pageHero('Lost on the road?', 'This page does not exist. Let\'s get you back on track.', 'wayanad', '404')}<section class="sec"><div class="container"><a class="btn btn-dark" href="/">Back to home</a></div></section>`, true)));
 const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
 // mobile green theme: every partial in src/assets/mobile/ (sorted) -> one file, loaded only on small screens
