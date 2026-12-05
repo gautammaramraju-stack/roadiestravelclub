@@ -2,8 +2,10 @@
 import crypto from 'node:crypto';
 import { put, get, list, head, del } from '@vercel/blob';
 
+// Accepts 98765 43210, +91 98765 43210, 0091-98765-43210, 098765 43210 → '9876543210' (else null)
 export const normMobile = v => {
-  let d = String(v || '').replace(/\D/g, '');
+  let d = String(v ?? '').replace(/\.0+$/, '').replace(/\D/g, '');
+  if (d.length === 14 && d.startsWith('0091')) d = d.slice(2);
   if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
   if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   return /^[6-9]\d{9}$/.test(d) ? d : null;
@@ -41,13 +43,24 @@ export const cookie = (val, maxAge) => `rtc_s=${val}; Path=/; HttpOnly; Secure; 
 
 // bookings are stored privately, one JSON file per traveller mobile number
 const bkey = m => `bookings/${m}.json`;
+const errText = e => String((e && e.constructor && e.constructor.name) || '') + ' ' + String((e && e.name) || '') + ' ' + String((e && e.message) || '');
+export const isPreconditionError = e => /Precondition/i.test(errText(e));
+export const isNotFoundError = e => /BlobNotFound|does not exist|not.?found|\b404\b/i.test(errText(e));
+// head() answers from the Blob API: null when the file does not exist, its metadata (incl. API etag) otherwise
+const headOrNull = path => head(path).catch(e => { if (isNotFoundError(e)) return null; throw e; });
 // getBooking throws on storage errors (so a failed read is never mistaken for "new customer").
 // The record carries a hidden _etag so saveBooking only overwrites the version that was read.
 export async function getBooking(mobile) {
-  const g = await get(bkey(mobile), { access: 'private', useCache: false });
-  if (!g || g.statusCode !== 200) return null;
+  let g;
+  try { g = await get(bkey(mobile), { access: 'private', useCache: false }); }
+  catch (e) {
+    // a missing private file can come back as an error rather than a 404: confirm with the API before failing
+    if (!(await headOrNull(bkey(mobile)))) return null;
+    throw e;
+  }
+  if (!g || g.statusCode !== 200 || !g.stream) return null;
   const rec = JSON.parse(await new Response(g.stream).text());
-  Object.defineProperty(rec, '_etag', { value: g.blob && g.blob.etag, enumerable: false, writable: true });
+  Object.defineProperty(rec, '_etag', { value: (g.blob && g.blob.etag) || '', enumerable: false, writable: true });
   return rec;
 }
 export async function saveBooking(rec, etag) {
@@ -55,14 +68,19 @@ export async function saveBooking(rec, etag) {
   if (etag) opts.ifMatch = etag;
   await put(bkey(rec.mobile), JSON.stringify(rec), opts);
 }
-// read-modify-write with retry if someone else saved in between
+// read-modify-write with retry if someone else saved in between (BlobPreconditionFailedError).
+// After a conflict the etag is taken from head() (the Blob API's own format) *before* re-reading, so a
+// CDN etag in a different format can never make every save of an existing customer fail.
 export async function updateBooking(mobile, fn, tries = 4) {
   for (let i = 0; ; i++) {
+    const h = i > 0 ? await headOrNull(bkey(mobile)) : null;
     const old = await getBooking(mobile);
+    if (old && h && h.etag) old._etag = h.etag;
+    const etag = old ? old._etag : undefined;
     const rec = await fn(old);
     if (!rec || rec.error) return rec;
-    try { await saveBooking(rec, old && old._etag); return rec; }
-    catch (e) { if (i >= tries - 1 || !/Precondition/i.test((e && (e.name + e.message)) || '')) throw e; }
+    try { await saveBooking(rec, etag); return rec; }
+    catch (e) { if (i >= tries - 1 || !isPreconditionError(e)) throw e; }
   }
 }
 export async function listBookings() {
@@ -85,6 +103,19 @@ export async function listBookings() {
 // money: whole rupees. Refunds reduce the amount paid.
 export const PAY_MODES = ['Cash', 'PhonePe', 'Google Pay', 'Paytm', 'Other UPI', 'Bank transfer', 'Cheque'];
 export const PAY_KINDS = ['Advance', 'Part payment', 'Balance payment', 'Full payment', 'Refund'];
+// registration choices (the dashboard reads these from GET /api/admin-bookings)
+export const TOURS = ['Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)', 'Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 Feb 2027)', 'Rajasthan Royal Explorer (from 24 Feb 2027)'];
+export const CITIES = ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Bangalore', 'Other'];
+export const FUELS = ['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Other'];
+// map free text (old tour names, enquiry text, Excel cells) to one of the tours above
+export const matchTour = v => { const t = String(v ?? '').toLowerCase(); return !t.trim() ? null : TOURS.find(x => x.toLowerCase() === t) || (/kerala|strangers/.test(t) ? TOURS[0] : /bullet|srisailam|nagarjuna/.test(t) ? TOURS[1] : /rajasthan/.test(t) ? TOURS[2] : null); };
+export const matchCity = v => { const t = String(v ?? '').toLowerCase().replace(/[^a-z]/g, ''); if (!t) return null; return CITIES.find(c => c.toLowerCase() === t) || ({ vizag: 'Visakhapatnam', vishakapatnam: 'Visakhapatnam', visakhapatnamvizag: 'Visakhapatnam', bengaluru: 'Bangalore', hyd: 'Hyderabad', secunderabad: 'Hyderabad', vja: 'Vijayawada', bezawada: 'Vijayawada' })[t] || null; };
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const cleanText = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
+export const cleanLine = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+export const parseAmount = v => { const s = String(v ?? '').replace(/[,₹\s]|rs\.?|inr|\/-/gi, ''); if (!s) return ''; const n = Number(s); return Number.isFinite(n) ? Math.round(n) : NaN; };
+export const cleanReg = v => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15);
+export const readBody = req => { let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } return b && typeof b === 'object' ? b : {}; };
 export function money(r) {
   const pays = r.payments || [];
   const paid = pays.reduce((t, p) => t + (p.kind === 'Refund' ? -p.amount : p.amount), 0);

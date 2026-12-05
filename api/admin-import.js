@@ -1,10 +1,11 @@
 // Admin bulk import from Excel (parsed in the browser, sent here as JSON).
-// POST { customers: [{row, mobile, name, city, travellers, packageAmount, status, payment, teamMessage}],
+// POST { customers: [{row, mobile, name, whatsapp, email, city, tour, travellers, vehicleMake, vehicleModel, vehicleReg,
+//                     vehicleFuel, packageAmount, status, payment, teamMessage, notes}],
 //        payments:  [{row, mobile, amount, kind, mode, date, ref, note}] }
 // Customers are created or updated (blank cells never wipe existing data); payments are added,
 // skipping exact duplicates (same amount, date, mode and reference) so re-uploading a sheet is safe.
 import crypto from 'node:crypto';
-import { isAdmin, normMobile, updateBooking, hashPin, newPin, PAY_MODES, PAY_KINDS } from './_lib.js';
+import { isAdmin, normMobile, updateBooking, hashPin, newPin, PAY_MODES, PAY_KINDS, TOURS, FUELS, EMAIL_RE, matchTour, matchCity, cleanReg, readBody } from './_lib.js';
 import guide from '../trip-guide.json' with { type: 'json' };
 
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
@@ -22,7 +23,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
   if (!isAdmin(req)) return res.status(401).json({ error: 'Wrong admin key' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } } b = b || {};
+  const b = readBody(req);
   const customers = Array.isArray(b.customers) ? b.customers : [], payments = Array.isArray(b.payments) ? b.payments : [];
   if (!customers.length && !payments.length) return res.status(400).json({ error: 'The file has no rows to import.' });
   if (customers.length + payments.length > MAX_ROWS) return res.status(400).json({ error: `Please upload at most ${MAX_ROWS} rows at a time.` });
@@ -52,10 +53,18 @@ export default async function handler(req, res) {
           const name = clean(r.name, 80);
           if (!rec && !name) { out.push({ sheet: 'Customers', row: r.row, mobile, ok: false, msg: 'Name is required for a new customer' }); continue; }
           const created = !rec;
-          rec = rec || { mobile, tour: 'Kerala Christmas & New Year Special (25 December 2026 – 1 January 2027)', createdAt: now, history: [], payments: [] };
+          rec = rec || { mobile, tour: TOURS[0], createdAt: now, history: [], payments: [] };
           const msgs = [];
           if (name) rec.name = name;
-          if (clean(r.city, 40)) rec.city = clean(r.city, 40);
+          if (clean(r.city, 40)) rec.city = matchCity(r.city) || clean(r.city, 40);
+          if (clean(r.whatsapp, 20)) { const w = normMobile(r.whatsapp); if (w) rec.whatsapp = w; else msgs.push('WhatsApp number ignored'); }
+          if (clean(r.email, 120)) { const e = clean(r.email, 120).toLowerCase(); if (EMAIL_RE.test(e)) rec.email = e; else msgs.push('email ignored'); }
+          if (clean(r.tour, 160)) { const t = matchTour(r.tour); if (t) rec.tour = t; else msgs.push(`unknown tour "${clean(r.tour, 30)}"`); }
+          if (clean(r.vehicleMake, 40)) rec.vehicleMake = clean(r.vehicleMake, 40);
+          if (clean(r.vehicleModel, 40)) rec.vehicleModel = clean(r.vehicleModel, 40);
+          if (cleanReg(r.vehicleReg)) rec.vehicleReg = cleanReg(r.vehicleReg);
+          if (clean(r.vehicleFuel, 20)) { const f = FUELS.find(x => key(x) === key(r.vehicleFuel)); if (f) rec.vehicleFuel = f; else msgs.push('fuel ignored'); }
+          if (clean(r.notes, 1000)) rec.notes = clean(r.notes, 1000);
           if (String(r.travellers ?? '').trim()) { const t = parseInt(r.travellers, 10); if (t >= 1 && t <= 50) rec.travellers = t; else msgs.push('travellers ignored'); }
           rec.travellers = rec.travellers || 1;
           if (String(r.packageAmount ?? '').trim()) { const a = money(r.packageAmount); if (a >= 0 && a <= 10000000) rec.packageAmount = a; else msgs.push('package amount ignored'); }
