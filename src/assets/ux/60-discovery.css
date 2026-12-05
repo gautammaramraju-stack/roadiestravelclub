@@ -1,0 +1,69 @@
+/* U6 — tour discovery & content cards: hover elevation, contained image zoom, touch press,
+   stretched links, day-carousel states, accordion + lightbox motion. No visual-identity changes. */
+
+/* ---- whole-card click: stretched primary link (cards with exactly one primary link, flagged by JS) ---- */
+.ux-stretch{position:relative}
+.ux-stretch .ux-stretch-link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.ux-stretch{cursor:pointer}
+
+/* ---- desktop: subtle elevation + contained zoom (400ms ease) ---- */
+@media (hover:hover) and (pointer:fine){
+  .daycard,.wcard,.fare,.bx,.soon,.dcard,.hl-card,.tile,.tx-gal figure,.vcard{
+    transition:opacity .8s ease,transform .4s ease,box-shadow .4s ease}
+  .daycard:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(14,34,51,.18)}
+  .wcard:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(14,34,51,.10)}
+  .fare:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(14,34,51,.16)}
+  .bx:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(14,34,51,.18)}
+  .soon:hover{transform:translateY(-3px);box-shadow:0 26px 60px rgba(0,0,0,.45)}
+  .dcard:hover,.vcard:hover{transform:translateY(-3px);box-shadow:0 26px 60px rgba(16,29,45,.22)}
+  .hl-card:hover,.tile:hover,.tx-gal figure:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.22)}
+  .tx-jump a:hover{transform:translateY(-2px)}
+
+  /* image zoom inside its frame */
+  .tc-media,.sn-media{overflow:hidden}
+  .tc-img,.sn-img,.dcard img,.hl-card img,.tile img,.tx-gal img,.vcard img{transition:transform .4s ease,opacity .3s}
+  .tcard:hover .tc-img,.soon:hover .sn-img,.dcard:hover img,.hl-card:hover img,
+  .tile:hover img,.tx-gal figure:hover img,.vcard:hover img{transform:scale(1.04)}
+}
+
+/* ---- touch: gentle press ---- */
+@media (hover:none){
+  .daycard,.wcard,.fare,.bx,.soon,.dcard,.hl-card,.tile,.tx-gal figure,.vcard,.tx-jump a{
+    -webkit-tap-highlight-color:transparent;transition:opacity .4s ease,transform .15s ease}
+  .daycard:active,.bx:active,.soon:active,.dcard:active,.vcard:active,.tx-jump a:active,
+  .ux-stretch:active{transform:scale(.985)}
+  .daycard:hover,.wcard:hover,.bx:hover,.soon:hover,.tx-jump a:hover{transform:none}
+  .tcard:hover .tc-img,.soon:hover .sn-img,.dcard:hover img,.hl-card:hover img,
+  .tile:hover img,.tx-gal figure:hover img,.vcard:hover img{transform:none}
+}
+
+/* keyboard focus inside stretched cards shows on the card */
+.ux-stretch:has(.ux-stretch-link:focus-visible){outline:3px solid #FFD23F;outline-offset:3px}
+
+/* ---- day carousel ---- */
+.days{scroll-behavior:smooth;overscroll-behavior-x:contain}
+.days:focus-visible{outline:3px solid #FFD23F;outline-offset:-3px}
+.days-nav button{transition:background-color .2s ease,opacity .2s ease,transform .15s ease}
+.days-nav button:active:not(:disabled){transform:scale(.94)}
+.days-nav button:disabled{opacity:.38;cursor:default;pointer-events:none}
+.days-nav button:focus-visible{outline:3px solid #FFD23F;outline-offset:3px}
+
+/* ---- Rajasthan accordion: JS animates height; keep the existing fade-in ---- */
+.rj-day.ux-anim{overflow:hidden}
+.rj-day summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* ---- lightbox: fade + scale in ---- */
+.lightbox.open{animation:uxLbFade .22s ease-out}
+.lightbox.open video{animation:uxLbScale .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes uxLbFade{from{opacity:0}to{opacity:1}}
+@keyframes uxLbScale{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .daycard,.wcard,.fare,.bx,.soon,.dcard,.hl-card,.tile,.tx-gal figure,.vcard,.tx-jump a,
+  .dimg,.tc-img,.sn-img,.dcard img,.hl-card img,.tile img,.tx-gal img,.vcard img,.days-nav button{transition:none}
+  .daycard:hover,.wcard:hover,.fare:hover,.bx:hover,.soon:hover,.dcard:hover,.vcard:hover,.hl-card:hover,.tile:hover,
+  .tx-gal figure:hover,.tx-jump a:hover,.ux-stretch:active,.daycard:active,.bx:active,.soon:active,.dcard:active,.vcard:active{transform:none}
+  .tcard:hover .tc-img,.soon:hover .sn-img,.dcard:hover img,.hl-card:hover img,.tile:hover img,.tx-gal figure:hover img,.vcard:hover img{transform:none}
+  .days{scroll-behavior:auto}
+  .lightbox.open,.lightbox.open video{animation:none}
+}

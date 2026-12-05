@@ -7,7 +7,7 @@
   const R = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
   const DT = d => d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const key = () => { try { return localStorage.getItem('rtc_k') || sessionStorage.getItem('rtc_k') || ''; } catch { return ''; } };
-  const api = (u, o = {}) => fetch(u, { ...o, headers: { 'x-admin-key': key(), 'Content-Type': 'application/json' } }).then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }));
+  const api = (u, o = {}) => fetch(u, { ...o, headers: { 'x-admin-key': key(), 'Content-Type': 'application/json' } }).then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) }), () => ({ ok: false, status: 0, j: { error: 'Could not reach the server. Check the internet connection and try again.' } }));
   const tag = s => /Successful|Confirmed/.test(s) ? 'g' : /Failed|Cancelled/.test(s) ? 'r' : /Awaiting|Pending/.test(s) ? 'y' : '';
   let meta = { statuses: [], manualStatuses: [], tours: [] }, rows = [], timer;
 
@@ -17,11 +17,16 @@
 <button class="btn ghost-d" id="ov-ref" type="button">Refresh</button><button class="btn ghost-d" id="ov-csv" type="button">Download CSV</button></div>
 <div class="table"><table id="ov-tbl"></table></div></div><div id="ov-detail" hidden></div>`;
 
+  load.n = 0;
   async function load() {
     const p = new URLSearchParams({ q: $('#ov-q').value.trim(), tour: $('#ov-tour').value, city: $('#ov-city').value, status: $('#ov-st').value });
-    $('#ov-tbl').innerHTML = '<tr><td class="empty">Loading…</td></tr>';
-    const r = await api('/api/admin-orders?' + p);
-    if (!r.ok) { $('#ov-tbl').innerHTML = `<tr><td class="empty">${r.status === 401 ? 'Unlock the dashboard first.' : 'Could not load bookings.'}</td></tr>`; return; }
+    const seq = ++load.n;
+    $('#ov-tbl').innerHTML = `<tbody aria-hidden="true">${'<tr class="skel-row">' + '<td><span class="skel"></span></td>'.repeat(6) + '</tr>'}</tbody>`.replace(/<tr[\s\S]*<\/tr>/, m => m.repeat(5));
+    $('#ov-tbl').setAttribute('aria-busy', 'true'); $('#ov-ref').disabled = true;
+    const r = await api('/api/admin-orders?' + p).catch(() => ({ ok: false, status: 0, j: {} }));
+    if (seq !== load.n) return;   // a newer search superseded this one
+    $('#ov-tbl').removeAttribute('aria-busy'); $('#ov-ref').disabled = false;
+    if (!r.ok) { $('#ov-tbl').innerHTML = `<tr><td class="empty">${r.status === 401 ? 'Unlock the dashboard first.' : E(r.j.error || 'Could not load bookings.')} ${r.status === 401 ? '' : '<button class="btn ghost-d sm" type="button" id="ov-retry">Try again</button>'}</td></tr>`; const rb = $('#ov-retry'); if (rb) rb.onclick = load; return; }
     const first = !meta.statuses.length;
     meta = { statuses: r.j.statuses || [], manualStatuses: r.j.manualStatuses || [], tours: r.j.tours || [] };
     if (first) {
@@ -66,19 +71,24 @@ ${(o.alerts || []).length ? `<p class="err" style="margin-top:.6rem">${o.alerts.
 </div></div>`;
     $('#ov-back').onclick = () => { d.hidden = true; $('#ov-list').hidden = false; load(); };
     $('#ov-stf').onsubmit = async e => {
-      e.preventDefault(); const f = e.target.elements;
+      e.preventDefault(); const f = e.target.elements, sb = e.target.querySelector('button[type=submit]');
+      if (sb.disabled) return; sb.disabled = true; sb.textContent = 'Saving…';
       const x = await api('/api/admin-orders', { method: 'POST', body: JSON.stringify({ ref: o.ref, status: f.status.value, note: f.note.value }) });
+      sb.disabled = false; sb.textContent = 'Save status';
+      if (window.RTCDash) RTCDash.toast(x.ok ? 'Status saved' : (x.j.error || 'Could not save.'), x.ok ? 'ok' : 'bad');
       const m = $('#ov-stmsg'); m.className = 'msg ' + (x.ok ? 'ok' : 'bad'); m.textContent = x.ok ? 'Saved.' : (x.j.error || 'Could not save.');
       if (x.ok) setTimeout(() => detail(o.ref), 500);
     };
   }
   function csv() {
+    if (!rows.length) { if (window.RTCDash) RTCDash.toast('Nothing to download yet.'); return; }
     const head = ['Ref', 'Booked at', 'Status', 'Tour', 'Dates', 'Name', 'Mobile', 'WhatsApp', 'Email', 'Starting city', 'Travellers', 'Make', 'Model', 'Registration', 'Fuel', 'Eligibility', 'Vehicle charge', 'Total', 'Razorpay order', 'Razorpay payment', 'Paid at', 'Special requirements'];
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const out = [head, ...rows.map(o => [o.ref, o.createdAt, o.status, o.tourName, o.tourDates, o.customer?.name, o.customer?.mobile, o.customer?.whatsapp, o.customer?.email, o.startCity, o.travellers,
       o.vehicle?.make, o.vehicle?.model, o.vehicle?.reg, o.vehicle?.fuel, o.vehicle?.eligibility, o.pricing?.vehicleCharge, o.amount, o.razorpay?.orderId, o.razorpay?.paymentId, o.razorpay?.paidAt, o.requirements])].map(r => r.map(q).join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + out], { type: 'text/csv' }));
     a.download = `online-bookings-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    if (window.RTCDash) RTCDash.toast(`Downloaded ${rows.length} booking${rows.length === 1 ? '' : 's'}`, 'ok');
   }
   $('#ov-q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 350); });
   ['#ov-tour', '#ov-city', '#ov-st'].forEach(s => $(s).addEventListener('change', load));

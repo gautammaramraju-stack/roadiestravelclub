@@ -43,11 +43,12 @@ ${priceTable(t)}
 <a class="btn btn-sun" href="${wa(`Hello ${C.brand}! I'd like to enquire about the ${t.name} (${t.dates}).`) || esc(t.detailsUrl + '#enquire')}"${C.whatsappNumber ? ' target="_blank" rel="noopener"' : ''}>Enquire</a>
 <a class="btn btn-ghost-d" href="${esc(t.detailsUrl)}">View Details</a></div></div></article>`;
 
+  const steps = cur => `<ol class="bk-steps" aria-label="Booking progress">${['Details', 'Cart', 'Checkout', 'Confirmed'].map((l, i) => `<li class="${i + 1 < cur ? 'done' : i + 1 === cur ? 'cur' : ''}"${i + 1 === cur ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${i + 1 < cur ? '✓' : i + 1}</span><span class="l">${l}</span>${i + 1 < cur ? '<span class="sr">(completed)</span>' : ''}</li>`).join('')}</ol>`;
   const K = bookable[0];
   const f = (id, label, input, req = true, cls = '') => `<div class="field ${cls}"><label for="bf-${id}">${label}${req ? ' <span class="req">*</span>' : ''}</label>${input}<div class="msg"></div></div>`;
   const form = `<section class="sx bk-form-sec" id="book"><div class="container bk-form-wrap">
 <div class="sx-h"><span class="kick">Reserve your spot</span><h2>Book the <span class="mark">convoy</span></h2><p>One booking per vehicle. The price is a vehicle participation charge and does not change with the number of travellers.</p></div>
-<form id="bk-form" class="bk-form" novalidate>
+${steps(1)}<form id="bk-form" class="bk-form" novalidate>
 <div class="field"><label for="bf-tour">Tour <span class="req">*</span></label><select id="bf-tour" name="tourId" required>${bookable.map(t => `<option value="${esc(t.id)}">${esc(t.name)} · ${esc(t.dates)}</option>`).join('')}</select><div class="msg"></div></div>
 <fieldset><legend>Your details</legend><div class="bk-grid">
 ${f('name', 'Full name', '<input id="bf-name" name="name" autocomplete="name" maxlength="80" required>', true, 'full')}
@@ -86,12 +87,12 @@ ${bookable.map(tourCard).join('')}
 </div></section>
 ${form}`));
 
-  const shell = (h, kick, id, inner = '') => `<section class="sx bk-page"><div class="container"><div class="sx-h"><span class="kick">${kick}</span><h1 class="bk-h1">${h}</h1></div><div id="${id}" class="bk-app">${inner || '<p class="bk-loading">Loading…</p>'}</div></div></section>`;
+  const shell = (h, kick, id, inner = '', step = 0) => `<section class="sx bk-page"><div class="container">${step ? steps(step) : ''}<div class="sx-h"><span class="kick">${kick}</span><h1 class="bk-h1">${h}</h1></div><div id="${id}" class="bk-app">${inner || '<p class="bk-loading">Loading…</p>'}</div></div></section>`;
   P['/cart'] = wrap(page({ title: `Your Cart | ${C.brand}`, pathName: '/cart', desc: 'Your tour booking cart.' }, '/book-your-tour',
-    shell('Your <span class="mark">cart</span>', 'Almost there', 'bk-cart'), true), true);
+    shell('Your <span class="mark">cart</span>', 'Almost there', 'bk-cart', '', 2), true), true);
   const polHtml = ['terms', 'cancellation', 'refund'].filter(k => pol[k]).map(k => `<h3>${{ terms: 'Booking terms', cancellation: 'Cancellation policy', refund: 'Refund policy' }[k]}</h3><p>${esc(pol[k]).replace(/\n/g, '<br>')}</p>`).join('');
   P['/checkout'] = wrap(page({ title: `Checkout | ${C.brand}`, pathName: '/checkout', desc: 'Review and pay for your tour booking.' }, '/book-your-tour',
-    shell('Secure <span class="mark">checkout</span>', 'Review &amp; pay', 'bk-checkout') + (polHtml ? `<template id="bk-policies">${polHtml}</template>` : ''), true), true);
+    shell('Secure <span class="mark">checkout</span>', 'Review &amp; pay', 'bk-checkout', '', 3) + (polHtml ? `<template id="bk-policies">${polHtml}</template>` : ''), true), true);
   P['/booking-confirmed'] = wrap(page({ title: `Booking Status | ${C.brand}`, pathName: '/booking-confirmed', desc: 'Your tour booking status.' }, '/book-your-tour',
-    shell('Your <span class="mark">booking</span>', 'Thank you', 'bk-confirmed'), true), true);
+    shell('Your <span class="mark">booking</span>', 'Thank you', 'bk-confirmed', '', 4), true), true);
 }

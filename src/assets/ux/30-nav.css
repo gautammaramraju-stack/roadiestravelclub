@@ -1,0 +1,26 @@
+/* ==== 30-nav: header / drawer / reveal behaviour (timing only, no visual change) ==== */
+/* reveal: visible by default; hidden pre-state only when site.js opted in (html.ux-rv). fade + 12px rise, 400ms, once */
+.reveal,.no-js .reveal{opacity:1;transform:none}
+html.ux-rv .reveal{transition:opacity .4s var(--ux-ease,ease),transform .4s var(--ux-ease,ease)}
+html.ux-rv .reveal:not(.in){opacity:0;transform:translate3d(0,12px,0)}
+/* header: only animate background/shadow (no padding jump flicker on desktop) */
+.site-header{will-change:background-color}
+/* drawer: keep visibility until the slide-out finishes, eased transform */
+@media (max-width:1080px){
+  html .site-header .menu{visibility:hidden;transition:transform .32s var(--ux-ease,cubic-bezier(.2,.8,.2,1)),visibility 0s linear .32s;will-change:transform}
+  html body.nav-open .site-header .menu{visibility:visible;transition:transform .32s var(--ux-ease,cubic-bezier(.2,.8,.2,1)),visibility 0s}
+  /* scroll lock without layout jump (desktop-width scrollbars) */
+  body.nav-open{overflow:hidden;padding-right:var(--ux-sbw,0px)}
+  body.nav-open .site-header{padding-right:var(--ux-sbw,0px)}
+}
+@media (max-width:820px){
+  /* backdrop fades and is tappable (click lands on the header -> closes) */
+  html .site-header::after{transition:opacity .28s var(--ux-ease,ease),visibility 0s linear .28s}
+  html body.nav-open .site-header::after{pointer-events:auto;transition:opacity .28s var(--ux-ease,ease),visibility 0s}
+}
+@media (prefers-reduced-motion:reduce){
+  html.ux-rv .reveal:not(.in){opacity:1;transform:none}
+  html .site-header .menu,html body.nav-open .site-header .menu{transition:none}
+}
+/* tablet range (legacy drawer): keep the burger/close button above the open drawer so it stays tappable */
+@media (min-width:821px) and (max-width:1080px){.site-header .burger{position:relative;z-index:3}}

@@ -106,7 +106,7 @@ function head({ title, desc, pathName, image = '/media/img/og-image.jpg', schema
 <link rel="icon" type="image/png" href="/media/img/favicon.png"><link rel="apple-touch-icon" href="/media/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Kaushan+Script&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=${BUILD}"><link rel="stylesheet" href="/assets/tours.css?v=${BUILD}"><link rel="stylesheet" href="/assets/mobile.css?v=${BUILD}" media="(max-width: 820px)">
+<link rel="stylesheet" href="/assets/site.css?v=${BUILD}"><link rel="stylesheet" href="/assets/tours.css?v=${BUILD}"><link rel="stylesheet" href="/assets/mobile.css?v=${BUILD}" media="(max-width: 820px)"><link rel="stylesheet" href="/assets/ux.css?v=${BUILD}">
 <script>document.documentElement.classList.remove('no-js')</script>
 <script type="application/ld+json">${JSON.stringify([org, ...schema])}</script>${ga}
 </head><body>`;
@@ -114,7 +114,7 @@ function head({ title, desc, pathName, image = '/media/img/og-image.jpg', schema
 function header(active, solid = false) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="site-header${solid ? ' always' : ''}" id="top"><div class="container nav">
-<a class="brand" href="/" aria-label="${esc(C.brand)} home"><img src="/media/img/logo.webp" alt="${esc(C.brand)} logo" width="52" height="52"><span><b>Roadies</b><small>Travel Club</small></span></a>
+<a class="brand" href="/" aria-label="${esc(C.brand)} home"><img src="/media/img/logo-128.webp" alt="${esc(C.brand)} logo" width="52" height="52"><span><b>Roadies</b><small>Travel Club</small></span></a>
 <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
 <ul class="menu" id="menu">${NAV.map(([h, l]) => `<li><a href="${h}"${h === active ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}
 <li><a href="/login" class="login-link"${active === '/login' || active === '/my-trip' ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>My Trip</a></li>
@@ -131,7 +131,7 @@ function phones(cls = '') {
 function footer() {
   const soc = [['instagram', I.ig, 'Instagram'], ['facebook', I.fb, 'Facebook'], ['youtube', I.yt, 'YouTube']].filter(([k]) => C.social[k]);
   return `<footer class="site-footer"><div class="container"><div class="fgrid">
-<div><a class="brand" href="/"><img src="/media/img/logo.webp" alt="" width="52" height="52" loading="lazy"><span><b>Roadies</b><small>Travel Club</small></span></a>
+<div><a class="brand" href="/"><img src="/media/img/logo-128.webp" alt="" width="52" height="52" loading="lazy"><span><b>Roadies</b><small>Travel Club</small></span></a>
 <p style="margin-top:1rem;max-width:34ch">Group road trips and memorable journeys. This season: the ${esc(T.name)}, ${esc(T.datesDisplay)}.</p>
 ${soc.length ? `<div class="social">${soc.map(([k, ic, n]) => `<a href="${esc(C.social[k])}" target="_blank" rel="noopener" aria-label="${n}">${ic}</a>`).join('')}</div>` : ''}</div>
 <div><h4>Explore</h4><ul>${[...NAV.slice(1, 6), ['/food-and-experiences', 'Food'], ['/book-your-tour', 'Book Your Tour']].map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}</ul></div>
@@ -159,7 +159,7 @@ ${C.whatsappNumber ? `<a class="wa-float" href="${wa()}" target="_blank" rel="no
 <div class="form-status" role="status" aria-live="polite"></div>
 <button class="reg-later" type="button">Maybe later</button></form></div></div>
 <script>window.RTC=${JSON.stringify({ wa: C.whatsappNumber, tour: T.name, dates: T.datesDisplay })}</script>
-<script src="/assets/site.js?v=${BUILD}" defer></script></body></html>`;
+<script src="/assets/site.js?v=${BUILD}" defer></script><script src="/assets/ux.js?v=${BUILD}" defer></script></body></html>`;
 }
 const page = (meta, active, body, solid = false) => head(meta) + header(active, solid) + `<main id="main">${body}</main>` + footer();
 const pageHero = (h1, p, image, crumb) => `<section class="page-hero" style="background-image:url('${img(image)}')"><div class="container">
@@ -240,6 +240,7 @@ const MOODS = ['munnar-road', 'houseboat-palms', 'varkala', 'convoy', 'green-hil
 P['/'] = page({ title: `${C.brand} | Kerala Strangers Trip – Car Convoy, 25 Dec 2026 – 1 Jan 2027`, pathName: '/', schema: [tourSchema],
   desc: `Join the ${T.tripName}: an 8-day group car convoy from Hyderabad, Vijayawada, Vizag and Bangalore through Mysore, Wayanad, Munnar, Alleppey and Varkala, ${T.datesDisplay}.` }, '/', `
 <section class="hx">
+<picture class="hx-poster" aria-hidden="true"><source media="(max-width: 768px), (orientation: portrait)" srcset="${img('hero-poster-mobile')}"><img src="${img('hero-poster-desktop')}" alt="" fetchpriority="high" decoding="async"></picture>
 <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="${img('hero-poster-desktop')}" aria-hidden="true"
  data-desktop="/media/video/hero-desktop.mp4" data-desktop4k="${esc(C.hero4k || '')}" data-mobile="/media/video/hero-mobile.mp4" data-poster-mobile="${img('hero-poster-mobile')}"></video>
 <audio id="hero-audio" src="/media/audio/hero-music.m4a" loop preload="none"></audio>
@@ -415,7 +416,7 @@ ${enquiryBlock('contact-form')}`);
 
 P['/login'] = page({ title: `Traveller Login | ${C.brand}`, desc: 'Booked travellers: log in to see your trip status, itinerary, packing list and trip guidelines.', pathName: '/login' }, '/login', `
 <section class="auth-wrap"><div class="auth-card reveal">
-<a class="brand dark-brand" href="/"><img src="/media/img/logo.webp" alt="" width="42" height="42"><span><b>Roadies</b><small>Travel Club</small></span></a>
+<a class="brand dark-brand" href="/"><img src="/media/img/logo-128.webp" alt="" width="42" height="42"><span><b>Roadies</b><small>Travel Club</small></span></a>
 <h1>Traveller login</h1><p class="muted">Booked on a Roadies trip? Log in with your mobile number and the 6-digit trip PIN we sent you on WhatsApp.</p>
 <form id="login-form" novalidate>
 <div class="field"><label for="l-mobile">Mobile number</label><input id="l-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"></div>
@@ -479,6 +480,39 @@ P['/dashboard'] = fs.readFileSync('src/dashboard.html','utf8').replaceAll('__SIT
 
 // ---------- write ----------
 // Media is cached for a year (immutable), so every /media/ URL carries a content hash: a replaced file gets a new URL.
+// Media performance: intrinsic width/height on every <img> (read from the webp header, cached) so there is no layout shift,
+// lazy/async below the fold, high priority (never lazy) for the hero, and a preload for each page's hero image/poster.
+const _dim = new Map();
+function webpSize(u) {
+  if (_dim.has(u)) return _dim.get(u);
+  let d = null;
+  try {
+    const b = fs.readFileSync('.' + u), t = b.toString('ascii', 12, 16);
+    if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      if (t === 'VP8X') d = [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      else if (t === 'VP8 ') d = [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+      else if (t === 'VP8L') { const n = b.readUInt32LE(21); d = [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+    }
+  } catch {}
+  _dim.set(u, d); return d;
+}
+function optimizeMedia(html) {
+  html = html.replace(/<img\b([^>]*)>/g, (tag, a) => {
+    const m = a.match(/\ssrc="(\/media\/img\/[^"?]+\.webp)"/);
+    if (m && !/\swidth=/.test(a)) { const d = webpSize(m[1]); if (d) a += ` width="${d[0]}" height="${d[1]}"`; }
+    if (/fetchpriority="high"/.test(a)) a = a.replace(/\sloading="lazy"/, '');
+    if (!/\sdecoding=/.test(a)) a += ' decoding="async"';
+    return `<img${a}>`;
+  });
+  const pre = [];
+  const hv = html.match(/<video class="hero-video"[^>]*\sposter="([^"]+)"[^>]*\sdata-poster-mobile="([^"]+)"/);
+  if (hv) pre.push(`<link rel="preload" as="image" href="${hv[2]}" media="(max-width: 768px), (orientation: portrait)" fetchpriority="high">`, `<link rel="preload" as="image" href="${hv[1]}" media="(min-width: 769px) and (orientation: landscape)" fetchpriority="high">`);
+  else {
+    const ph = html.match(/<section class="page-hero" style="background-image:url\('([^']+)'\)/) || html.match(/<video class="tx-bg"[^>]*\sposter="([^"]+)"/) || html.match(/<img class="tx-bg" src="([^"]+)"/);
+    if (ph) pre.push(`<link rel="preload" as="image" href="${ph[1]}" fetchpriority="high">`);
+  }
+  return pre.length ? html.replace(/<link rel="preconnect" href="https:\/\/fonts.googleapis.com">/, m => pre.join('') + m) : html;
+}
 const _mh = new Map();
 function versionMedia(html) {
   return html.replace(/\/media\/(?:img|video)\/[A-Za-z0-9_\-./]+\.(?:webp|jpg|jpeg|png|mp4|svg|gif)(?![?\w])/g, u => {
@@ -491,12 +525,14 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const [p, html] of Object.entries(P)) {
   const file = p === '/' ? 'index.html' : p.slice(1) + '.html';
   fs.mkdirSync(path.dirname(path.join(OUT, file)), { recursive: true });
-  fs.writeFileSync(path.join(OUT, file), versionMedia(html));
+  fs.writeFileSync(path.join(OUT, file), versionMedia(optimizeMedia(html)));
 }
-fs.writeFileSync(path.join(OUT, '404.html'), versionMedia(page({ title: `Page not found | ${C.brand}`, desc: 'Page not found', pathName: '/404' }, '',
-  `${pageHero('Lost on the road?', 'This page does not exist. Let\'s get you back on track.', 'wayanad', '404')}<section class="sec"><div class="container"><a class="btn btn-dark" href="/">Back to home</a></div></section>`, true)));
+fs.writeFileSync(path.join(OUT, '404.html'), versionMedia(optimizeMedia(page({ title: `Page not found | ${C.brand}`, desc: 'Page not found', pathName: '/404' }, '',
+  `${pageHero('Lost on the road?', 'This page does not exist. Let\'s get you back on track.', 'wayanad', '404')}<section class="sec"><div class="container"><a class="btn btn-dark" href="/">Back to home</a></div></section>`, true))));
 const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
 cp('src/assets', path.join(OUT, 'assets'));
+// UX refinement layer: src/assets/ux/*.css -> ux.css, *.js -> ux.js (sorted, all screen sizes)
+for (const ext of ['css', 'js']) fs.writeFileSync(path.join(OUT, 'assets', 'ux.' + ext), fs.readdirSync('src/assets/ux').filter(f => f.endsWith('.' + ext)).sort().map(f => `/* ${f} */\n` + fs.readFileSync(path.join('src/assets/ux', f), 'utf8')).join('\n'));
 // mobile green theme: every partial in src/assets/mobile/ (sorted) -> one file, loaded only on small screens
 fs.writeFileSync(path.join(OUT, 'assets', 'mobile.css'), fs.readdirSync('src/assets/mobile').filter(f => f.endsWith('.css')).sort().map(f => `/* ${f} */\n` + fs.readFileSync(path.join('src/assets/mobile', f), 'utf8')).join('\n'));
 if (process.env.MEDIA_LINK) { try { fs.symlinkSync(path.resolve('media'), path.join(OUT, 'media')); } catch {} } else cp('media', path.join(OUT, 'media'));

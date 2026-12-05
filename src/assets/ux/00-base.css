@@ -1,0 +1,16 @@
+/* ==== UX refinement layer (all screen sizes). Polish only — no visual redesign. ==== */
+:root{--ux-ease:cubic-bezier(.2,.8,.2,1);--ux-fast:.16s;--ux-med:.28s}
+/* smooth, subtle cross-page transitions (Chrome/Edge/Safari 18+; ignored elsewhere) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:var(--ux-ease)}
+/* anchors land below the fixed header */
+html{scroll-padding-top:84px}
+/* never let tap highlight flash grey on mobile; we draw our own feedback */
+a,button,[role=button],label,summary{-webkit-tap-highlight-color:transparent}
+/* visible keyboard focus everywhere, invisible for mouse/touch */
+:focus{outline:none}
+:focus-visible{outline:2px solid #D6AD4D;outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}

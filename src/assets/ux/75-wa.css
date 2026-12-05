@@ -1,0 +1,10 @@
+/* U9: WhatsApp float entrance/auto-hide + tap feedback; sound button state polish */
+.wa-float.rtc-wa{opacity:0;translate:0 14px;visibility:hidden;pointer-events:none;transition:opacity .3s ease,translate .3s ease,visibility 0s linear .3s,transform .25s;-webkit-tap-highlight-color:transparent}
+.wa-float.rtc-wa.rtc-wa-on{opacity:1;translate:0 0;visibility:visible;pointer-events:auto;transition:opacity .3s ease,translate .3s ease,visibility 0s,transform .25s}
+.wa-float.rtc-wa:active{scale:.92}
+.wa-float:focus-visible{outline:3px solid #D6AD4D;outline-offset:3px}
+.sound-btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sound-btn:active{scale:.95}
+.sound-btn.rtc-tap{border-color:#D6AD4D}
+.sound-btn:focus-visible{outline:2px solid #D6AD4D;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.wa-float.rtc-wa,.wa-float.rtc-wa.rtc-wa-on{translate:none;transition:none}.wa-float.rtc-wa:active,.sound-btn:active{scale:none}}

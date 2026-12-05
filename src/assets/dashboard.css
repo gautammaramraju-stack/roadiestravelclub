@@ -132,3 +132,15 @@ td.msgc{max-width:320px;white-space:pre-wrap;word-break:break-word}
 #pinrow .btn.sm{margin-top:.2rem}
 #pinrow{white-space:normal}
 .pinmsg{display:block;margin-top:.3rem}
+/* interaction layer: stacked toasts, skeletons, inline confirm */
+.toast.toasts{background:none;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast-i{pointer-events:auto;display:flex;align-items:center;gap:.6rem;background:var(--navy);color:#fff;padding:.7rem .6rem .7rem 1.1rem;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:tIn .18s ease-out}
+.toast-i.ok{background:var(--ok)}.toast-i.bad{background:var(--bad)}
+.toast-x{background:none;border:0;color:inherit;font-size:1.2rem;line-height:1;cursor:pointer;opacity:.8;padding:.1rem .35rem;border-radius:6px}.toast-x:hover,.toast-x:focus-visible{opacity:1;background:rgba(255,255,255,.15)}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}}
+.skel{display:block;height:.8em;border-radius:6px;background:linear-gradient(90deg,rgba(0,0,0,.06) 25%,rgba(0,0,0,.12) 37%,rgba(0,0,0,.06) 63%);background-size:400% 100%;animation:skel 1.3s ease infinite}
+.skel-row td{padding-top:.9rem;padding-bottom:.9rem}
+@keyframes skel{0%{background-position:100% 50%}100%{background-position:0 50%}}
+button.armed{outline:2px solid var(--bad);outline-offset:1px}
+button:disabled{cursor:progress}
+@media (prefers-reduced-motion:reduce){.skel,.toast-i{animation:none}}

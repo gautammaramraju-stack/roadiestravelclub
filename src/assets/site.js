@@ -2,19 +2,79 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  // header: solid after scrolling
+  // header: solid after scrolling (rAF-throttled, class flips only when the state changes)
   const header = $('.site-header');
-  const onScroll = () => header && header.classList.toggle('solid', window.scrollY > 40);
-  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  let solid = null, ticking = false;
+  const onScroll = () => { ticking = false; const s = window.scrollY > 40; if (header && s !== solid) { solid = s; header.classList.toggle('solid', s); } };
+  onScroll(); window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
 
-  // mobile menu
-  const burger = $('.burger');
-  if (burger) {
-    burger.addEventListener('click', () => {
-      const open = document.body.classList.toggle('nav-open');
-      burger.setAttribute('aria-expanded', open);
+  // mobile menu (drawer): Esc / backdrop / link / swipe-right / browser Back close it; focus trapped while open
+  const burger = $('.burger'), menu = $('#menu') || $('.menu');
+  if (burger && menu) {
+    const body = document.body, root = document.documentElement;
+    const isOpen = () => body.classList.contains('nav-open');
+    const drawerMode = () => getComputedStyle(burger).display !== 'none';
+    const focusables = () => [burger, ...$$('a[href],button:not([disabled])', menu)];
+    let pushed = false, pendingHref = null;
+    try { if (history.state && history.state.uxNav) history.replaceState(null, ''); } catch {}
+    const setOpen = open => {
+      if (open === isOpen()) return;
+      if (open) { const sbw = window.innerWidth - root.clientWidth; root.style.setProperty('--ux-sbw', sbw > 0 ? sbw + 'px' : '0px'); }
+      body.classList.toggle('nav-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      if (!open) root.style.removeProperty('--ux-sbw');
+    };
+    const open = () => {
+      setOpen(true);
+      try { history.pushState({ uxNav: 1 }, ''); pushed = true; } catch { pushed = false; }
+      const first = $('a[href]', menu); first && setTimeout(() => first.focus({ preventScroll: true }), 30);
+    };
+    // every UI close goes through history.back() so the pushed entry is consumed; popstate does the actual close
+    const close = (opts = {}) => {
+      if (!isOpen()) return;
+      pendingHref = opts.href || null;
+      if (pushed) { pushed = false; history.back(); }
+      else finish();
+      if (opts.focus !== false && !pendingHref) burger.focus({ preventScroll: true });
+    };
+    const finish = () => {
+      setOpen(false);
+      if (pendingHref) { const h = pendingHref; pendingHref = null; location.href = h; }
+    };
+    window.addEventListener('popstate', () => { if (isOpen()) { pushed = false; finish(); } });
+    window.addEventListener('pageshow', e => { if (e.persisted && isOpen()) { pushed = false; setOpen(false); } });
+    burger.addEventListener('click', () => isOpen() ? close() : open());
+    menu.addEventListener('click', e => {
+      const a = e.target.closest('a[href]');
+      if (!a || !isOpen()) return;
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) { close({ focus: false }); return; }
+      e.preventDefault(); close({ href: a.href });
     });
-    $$('.menu a').forEach(a => a.addEventListener('click', () => { document.body.classList.remove('nav-open'); burger.setAttribute('aria-expanded', 'false'); }));
+    // backdrop tap: anything outside the drawer + burger closes it (and never activates what's underneath)
+    document.addEventListener('click', e => {
+      if (!isOpen() || menu.contains(e.target) || burger.contains(e.target)) return;
+      e.preventDefault(); e.stopPropagation(); close();
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables(), i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    });
+    // swipe right on the drawer closes it
+    let sx = 0, sy = 0, tracking = false;
+    menu.addEventListener('touchstart', e => { if (!isOpen() || e.touches.length !== 1) return; tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    menu.addEventListener('touchend', e => {
+      if (!tracking) return; tracking = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) close({ focus: false });
+    }, { passive: true });
+    menu.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    // resized to desktop while open: drop the drawer state
+    window.addEventListener('resize', () => { if (isOpen() && !drawerMode()) close({ focus: false }); }, { passive: true });
   }
 
   // hero video: portrait on phones, landscape on desktop; respect data-saver / reduced motion
@@ -81,7 +141,22 @@
     $('.reg-later', rp).addEventListener('click', close);
     rp.addEventListener('click', e => { if (e.target === rp) close(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && rp.classList.contains('open')) close(); });
-    if (!seen && !done && !skip) setTimeout(open, 1500);
+    // gentle timing: after the visitor scrolls past the hero or spends 8s on the page (never during first paint or while typing)
+    if (!seen && !done && !skip) {
+      let fired = false;
+      const go = () => {
+        if (fired) return;
+        const a = document.activeElement;
+        if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { setTimeout(go, 4000); return; }
+        fired = true; removeEventListener('scroll', onScroll); open();
+      };
+      const onScroll = () => { if (scrollY > innerHeight * 0.9) go(); };
+      addEventListener('scroll', onScroll, { passive: true });
+      // the timed opening waits for the visitor's first interaction, so the popup never competes with the page's first load
+      let armed = false;
+      const arm = () => { if (armed) return; armed = true; setTimeout(go, 6000); ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => removeEventListener(t, arm)); };
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(t => addEventListener(t, arm, { passive: true, once: true }));
+    }
   }
 
   // day-by-day carousel arrows
@@ -101,11 +176,16 @@
     pvs.forEach(v => io.observe(v));
   }
 
-  // reveal on scroll
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    $$('.reveal').forEach(el => io.observe(el));
-  } else $$('.reveal').forEach(el => el.classList.add('in'));
+  // reveal on scroll: subtle, once. Hidden state only exists under html.ux-rv (set here), so content
+  // stays visible if JS fails; items already on screen at load are shown without animating.
+  const rv = $$('.reveal');
+  if (rv.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const vh = window.innerHeight;
+    rv.forEach(el => { const r = el.getBoundingClientRect(); if (r.top < vh && r.bottom > 0) el.classList.add('in'); });
+    document.documentElement.classList.add('ux-rv');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    rv.forEach(el => { if (!el.classList.contains('in')) io.observe(el); });
+  } else rv.forEach(el => el.classList.add('in'));
 
   // video lightbox (videos load only when asked)
   const lb = $('#lightbox'), lv = $('#lb-video'), lt = $('#lb-title');
@@ -147,35 +227,67 @@
     const t = form.querySelector('[name=t]'); t.value = Date.now();
     const status = form.querySelector('.form-status');
     const btn = form.querySelector('[type=submit]');
-    const check = () => {
-      let ok = true, first = null;
-      Object.entries(rules).forEach(([k, fn]) => {
-        const el = form.elements[k]; if (!el) return;
-        const r = fn(el.value); const f = el.closest('.field'); const m = f.querySelector('.msg');
-        if (r !== true) { ok = false; f.classList.add('err'); m.textContent = r; el.setAttribute('aria-invalid', 'true'); first = first || el; }
-        else { f.classList.remove('err'); m.textContent = ''; el.removeAttribute('aria-invalid'); }
-      });
-      if (first) first.focus();
-      return ok;
+    const UXB = () => (window.RTCUX && window.RTCUX.btn) || null;
+    // validate one control; returns true/false and paints field state (error msg / valid tick)
+    const vField = el => {
+      const fn = rules[el.name]; const f = el.closest('.field'); if (!fn || !f) return true;
+      const r = fn(el.value); const m = f.querySelector('.msg');
+      if (r !== true) { f.classList.add('err'); f.classList.remove('ok'); if (m) m.textContent = r; el.setAttribute('aria-invalid', 'true'); return false; }
+      f.classList.remove('err'); if (m) m.textContent = ''; el.removeAttribute('aria-invalid');
+      f.classList.toggle('ok', !!String(el.value).trim()); return true;
     };
-    form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f && f.classList.contains('err')) { const r = rules[e.target.name] && rules[e.target.name](e.target.value); if (r === true) { f.classList.remove('err'); f.querySelector('.msg').textContent = ''; } } });
+    const check = (focus = true) => {
+      let first = null, n = 0;
+      Object.keys(rules).forEach(k => { const el = form.elements[k]; if (!el || el.closest('[hidden]')) return; if (!vField(el)) { n++; first = first || el; } });
+      if (first && focus) {
+        status.className = 'form-status bad'; status.textContent = n === 1 ? 'Please fix the highlighted field.' : `Please fix the ${n} highlighted fields.`;
+        first.focus();
+      }
+      return !first;
+    };
+    // inline validation: on blur once touched, live on input after the first error
+    form.addEventListener('focusout', e => { const el = e.target; if (rules[el.name] && (el.value !== '' || el.dataset.touched)) vField(el); });
+    form.addEventListener('input', e => { const el = e.target; if (!rules[el.name]) return; el.dataset.touched = '1'; const f = el.closest('.field'); if (f && (f.classList.contains('err') || f.classList.contains('ok'))) vField(el); if (status.classList.contains('bad') && !form.querySelector('.field.err')) { status.className = 'form-status'; status.textContent = ''; } });
+    form.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && rules[e.target.name]) vField(e.target); });
     let busy = false;
+    const setBusy = on => {
+      busy = on; const b = UXB();
+      if (b && b.loading) { try { b.loading(btn, on); } catch {} }
+      btn.disabled = on; btn.setAttribute('aria-busy', on ? 'true' : 'false');
+      if (!b || !b.loading) { if (on) { btn.dataset.label = btn.textContent; btn.textContent = 'Sending…'; } else if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+      form.classList.toggle('is-sending', on);
+    };
+    const fail = msg => {
+      status.className = 'form-status bad'; status.textContent = msg + ' ';
+      const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'ux-retry'; retry.textContent = 'Try again';
+      retry.addEventListener('click', () => form.requestSubmit ? form.requestSubmit(btn) : btn.click());
+      status.appendChild(retry);
+      const b = UXB(); if (b && b.error) { try { b.error(btn, 'Not sent'); } catch {} }
+      form.dispatchEvent(new CustomEvent('rtc:enquiry-failed', { bubbles: true }));
+    };
     form.addEventListener('submit', async e => {
-      e.preventDefault(); status.className = 'form-status'; status.textContent = '';
-      if (busy || !check()) return;
-      busy = true; btn.disabled = true; const label = btn.textContent; btn.textContent = 'Sending…';
+      e.preventDefault();
+      if (busy) return;
+      status.className = 'form-status'; status.textContent = '';
+      if (!check()) return;
+      setBusy(true);
       try {
         const data = Object.fromEntries(new FormData(form).entries());
         const r = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const j = await r.json().catch(() => ({}));
+        setBusy(false);
         if (r.ok) {
           status.className = 'form-status ok';
-          status.textContent = j.duplicate ? 'We already have your enquiry. Our team will contact you soon.' : 'Thank you! Your enquiry has been received. Our team will contact you soon.';
+          status.textContent = j.duplicate ? 'We already have your enquiry — our team will contact you shortly.' : 'Thanks — our team will contact you shortly.';
           form.reset(); t.value = Date.now();
+          form.querySelectorAll('.field.ok,.field.err').forEach(f => f.classList.remove('ok', 'err'));
+          form.querySelectorAll('[data-touched]').forEach(el => delete el.dataset.touched);
+          const b = UXB(); if (b && b.success) { try { b.success(btn, 'Sent'); } catch {} }
+          form.dispatchEvent(new CustomEvent('rtc:enquiry-sent', { bubbles: true }));
+          if (!form.classList.contains('reg-form')) status.focus && (status.tabIndex = -1, status.focus({ preventScroll: true }), status.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
           if (form.classList.contains('reg-form')) { try { localStorage.setItem('rtc_reg', 'done'); } catch {} setTimeout(() => window.rtcCloseReg && window.rtcCloseReg(), 2600); }
-        } else { status.className = 'form-status bad'; status.textContent = j.error || 'Sorry, something went wrong. Please try again or chat with us on WhatsApp.'; }
-      } catch { status.className = 'form-status bad'; status.textContent = 'Network error. Please try again or chat with us on WhatsApp.'; }
-      busy = false; btn.disabled = false; btn.textContent = label;
+        } else fail(j.error || 'Sorry, something went wrong. Please try again or chat with us on WhatsApp.');
+      } catch { setBusy(false); fail('Network error — please check your connection, or chat with us on WhatsApp.'); }
     });
     const waBtn = form.querySelector('.wa-send');
     if (waBtn && RTC.wa) waBtn.addEventListener('click', () => {
@@ -214,27 +326,60 @@
   const lf = $('#login-form');
   if (lf) {
     fetch('/api/me', { credentials: 'same-origin' }).then(r => { if (r.ok) location.replace('/my-trip'); }).catch(() => {});
+    // inline validation: digits only, clear per-field messages, numeric keyboards on mobile
+    lf.noValidate = true;
+    lf.mobile.setAttribute('inputmode', 'tel'); lf.pin.setAttribute('inputmode', 'numeric'); lf.pin.setAttribute('pattern', '[0-9]*');
+    const lst = lf.querySelector('.form-status');
+    if (lst) { lst.setAttribute('role', 'alert'); lst.setAttribute('aria-live', 'assertive'); }
+    const lmob = v => { let d = String(v).replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d[0] === '0') d = d.slice(1); return d; };
+    const lerr = (el, msg) => {
+      const id = el.id + '-err'; let m = document.getElementById(id);
+      if (!msg) { if (m) m.remove(); el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); return; }
+      if (!m) { m = document.createElement('small'); m.id = id; m.className = 'field-err'; m.style.cssText = 'display:block;color:#d93025;font-weight:600;margin-top:.3rem;font-size:.82rem'; el.insertAdjacentElement('afterend', m); }
+      m.textContent = msg; el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', id);
+    };
+    const lcheck = (el, final) => {
+      if (el === lf.mobile) { const d = lmob(el.value); lerr(el, !d && final ? 'Enter your mobile number.' : d && (final || d.length >= 10) && !/^[6-9]\d{9}$/.test(d) ? 'Enter a valid 10-digit Indian mobile number.' : ''); return /^[6-9]\d{9}$/.test(d); }
+      const v = el.value.trim(); lerr(el, !v && final ? 'Enter your trip PIN.' : v && (final || v.length >= 6) && !/^\d{6}$/.test(v) ? 'The trip PIN is 6 digits.' : ''); return /^\d{6}$/.test(v);
+    };
+    lf.pin.addEventListener('input', () => { const c = lf.pin.value.replace(/\D/g, '').slice(0, 6); if (c !== lf.pin.value) lf.pin.value = c; });
+    [lf.mobile, lf.pin].forEach(el => { el.addEventListener('blur', () => el.value && lcheck(el, true)); el.addEventListener('input', () => { if (el.getAttribute('aria-invalid')) lcheck(el, false); if (lst && lst.classList.contains('bad')) { lst.textContent = ''; lst.className = 'form-status'; } }); });
     lf.addEventListener('submit', async e => {
       e.preventDefault();
       const st = lf.querySelector('.form-status'), btn = lf.querySelector('button');
+      if (btn.disabled) return;
+      const okM = lcheck(lf.mobile, true), okP = lcheck(lf.pin, true);
+      if (!okM || !okP) { (okM ? lf.pin : lf.mobile).focus(); return; }
       st.className = 'form-status'; st.textContent = '';
-      btn.disabled = true; btn.textContent = 'Checking…';
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.textContent = 'Checking…';
       try {
         const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
           body: JSON.stringify({ mobile: lf.mobile.value, pin: lf.pin.value }) });
         const j = await r.json().catch(() => ({}));
-        if (r.ok) { location.replace('/my-trip'); return; }
-        st.className = 'form-status bad'; st.textContent = j.error || 'Login failed. Please try again.';
-      } catch { st.className = 'form-status bad'; st.textContent = 'Network error. Please try again.'; }
-      btn.disabled = false; btn.textContent = 'Log in';
+        if (r.ok) { btn.textContent = 'Opening your trip…'; location.replace('/my-trip'); return; }
+        st.className = 'form-status bad';
+        st.textContent = j.error || (r.status === 401 ? 'That mobile number and PIN do not match. Check the PIN from your trip team and try again.' : r.status === 429 ? 'Too many attempts. Please wait a few minutes and try again.' : 'Login failed. Please try again.');
+        if (r.status === 401 || r.status === 400) { lf.pin.value = ''; lf.pin.setAttribute('aria-invalid', 'true'); lf.pin.focus(); }
+      } catch { st.className = 'form-status bad'; st.textContent = 'Could not reach the server. Check your internet connection and try again.'; }
+      btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = 'Log in';
     });
   }
   // ---- my trip ----
   if ($('#status-card')) {
     const FLOW = ['Booking confirmed', 'Payment received', 'Trip starting soon', 'On the trip', 'Trip completed'];
-    fetch('/api/me', { credentials: 'same-origin' }).then(async r => {
+    // skeleton while /api/me loads; retry card if it fails
+    if (!document.getElementById('mt-ux-css')) document.head.insertAdjacentHTML('beforeend', '<style id="mt-ux-css">.mt-sk{display:block;height:.9em;border-radius:6px;margin:.55rem 0;background:linear-gradient(90deg,rgba(127,127,127,.12) 25%,rgba(127,127,127,.24) 37%,rgba(127,127,127,.12) 63%);background-size:400% 100%;animation:mtsk 1.3s ease infinite}@keyframes mtsk{0%{background-position:100% 50%}100%{background-position:0 50%}}@media (prefers-reduced-motion:reduce){.mt-sk{animation:none}}#po-btn[aria-busy=true]{cursor:progress;opacity:.8}</style>');
+    const sc = $('#status-card');
+    const skelBox = document.createElement('div'); skelBox.className = 'status-card'; skelBox.id = 'mt-skel'; skelBox.setAttribute('aria-busy', 'true'); skelBox.setAttribute('aria-label', 'Loading your trip');
+    sc.insertAdjacentElement('beforebegin', skelBox);
+    const skelOn = () => { skelBox.innerHTML = '<div style="width:100%"><span class="mt-sk" style="width:30%"></span><span class="mt-sk" style="width:55%;height:1.4em"></span><span class="mt-sk" style="width:85%"></span><span class="mt-sk" style="width:70%"></span></div>'; skelBox.hidden = false;
+      if ($('#pay-sum')) $('#pay-sum').innerHTML = '<div><span class="mt-sk" style="width:60%"></span><span class="mt-sk" style="width:80%"></span></div><div><span class="mt-sk" style="width:60%"></span><span class="mt-sk" style="width:80%"></span></div><div><span class="mt-sk" style="width:60%"></span><span class="mt-sk" style="width:80%"></span></div>';
+      if ($('#pay-list')) $('#pay-list').innerHTML = '<span class="mt-sk" style="width:100%"></span><span class="mt-sk" style="width:90%"></span>'; };
+    const loadMe = () => { skelOn(); return fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' }).then(async r => {
       if (r.status === 401) { location.replace('/login'); return; }
+      if (!r.ok) throw new Error('bad');
       const { booking: b } = await r.json();
+      skelBox.hidden = true;
       $('#t-hello').textContent = 'Hi ' + (b.name || 'traveller').split(' ')[0] + '!';
       $('#t-tour').textContent = b.tour || '';
       $('#t-status').textContent = b.status;
@@ -258,7 +403,13 @@
         : '<p class="muted">No payments recorded yet.</p>';
       $('#status-card').hidden = false;
       payOnline(b, R, E);
-    }).catch(() => {});
+    }).catch(() => {
+      skelBox.removeAttribute('aria-busy');
+      skelBox.innerHTML = '<div role="alert" style="width:100%"><b>We could not load your trip.</b><p class="muted" style="margin:.4rem 0 .8rem">Check your internet connection and try again.</p><button type="button" class="btn btn-primary" id="mt-retry">Try again</button></div>';
+      if ($('#pay-sum')) $('#pay-sum').innerHTML = ''; if ($('#pay-list')) $('#pay-list').innerHTML = '';
+      $('#mt-retry').addEventListener('click', e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Loading…'; skelBox.setAttribute('aria-busy', 'true'); loadMe(); });
+    }); };
+    loadMe();
     // ---- pay the balance online (Razorpay). Amount is decided by the server; shown only when payments are switched on.
     function loadRzp() {
       return window.Razorpay ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
@@ -275,7 +426,10 @@
       box.innerHTML = `<div class="po-text"><small>Balance due</small><b>${R(cfg.balance)}</b><span>Secure payment by Razorpay · UPI · Cards · Net banking</span></div><button type="button" class="btn btn-primary" id="po-btn">Pay ${R(cfg.balance)} online</button><p class="po-msg" id="po-msg" role="status"></p>`;
       const btn = $('#po-btn'), msg = $('#po-msg');
       const say = (t, cls) => { msg.textContent = t; msg.className = 'po-msg ' + (cls || ''); };
+      const label = btn.textContent;
+      new MutationObserver(() => { const on = btn.disabled; btn.setAttribute('aria-busy', String(on)); const want = on ? 'Please wait…' : label; if (btn.textContent !== want) btn.textContent = want; }).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
       btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
         btn.disabled = true; say('Starting secure payment…');
         try {
           await loadRzp();

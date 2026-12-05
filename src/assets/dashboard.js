@@ -40,10 +40,21 @@
     if (r.status === 401 && K && !unlocking) lockOut();
     return { ok: r.ok, status: r.status, j };
   }
+  // stacked toasts: success/info auto-dismiss after 3.5 s; errors stay until dismissed
   function toast(t, kind = '') {
-    const el = $('#toast'); el.textContent = t; el.className = 'toast ' + kind; el.hidden = false;
-    clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, kind === 'bad' ? 6000 : 3000);
+    const host = $('#toast'); host.hidden = false; host.classList.add('toasts');
+    [...host.children].filter(c => c.dataset.t === t).forEach(c => c.remove());
+    while (host.children.length >= 4) host.firstElementChild.remove();
+    const el = document.createElement('div'); el.className = 'toast-i ' + kind; el.dataset.t = t;
+    el.setAttribute('role', kind === 'bad' ? 'alert' : 'status');
+    el.innerHTML = `<span>${E(t)}</span><button type="button" class="toast-x" aria-label="Dismiss">×</button>`;
+    const close = () => { el.remove(); if (!host.children.length) host.hidden = true; };
+    el.querySelector('button').onclick = close;
+    host.appendChild(el);
+    if (kind !== 'bad') setTimeout(close, 3500);
   }
+  // skeleton rows for tables while data loads
+  const skel = (n = 5, c = 5) => `<tr class="skel-row" aria-hidden="true">${'<td><span class="skel"></span></td>'.repeat(c)}</tr>`.repeat(n);
   function lockOut() { K = ''; store.clear(); $('#tabs').hidden = $('#lock').hidden = true; $('#ust').textContent = 'The admin key is no longer accepted. Please unlock again.'; show('unlock'); }
 
   // generic views: any #tabs [data-v] button opens section#v-<name>.view
@@ -57,8 +68,9 @@
   }
 
   async function unlock(k, keep) {
-    const btn = $('#ubtn'); btn.disabled = true; btn.textContent = 'Checking…';
+    const btn = $('#ubtn'); if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Checking…';
     K = k;
+    if (keep === undefined && !bks.length) { $('#ctbl').innerHTML = skel(6, 6); show('customers'); }   // remembered key: skeleton while checking
     const r = await api('/api/admin-bookings', {}, true);
     btn.disabled = false; btn.textContent = 'Unlock';
     if (!r.ok) {
@@ -129,20 +141,35 @@
   $('#ctbl').addEventListener('click', e => { const tr = e.target.closest('tr[data-m]'); if (tr) openCustomer(tr.dataset.m); });
   $('#ctbl').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-m]'); if (tr && e.key === 'Enter') openCustomer(tr.dataset.m); });
   $('#add').onclick = () => openNew();
-  $('#back').onclick = () => { show('customers'); renderCustomers(); };
+  $('#back').onclick = () => { if (formDirty() && !confirm('Discard the unsaved changes to this customer?')) return; markClean(); show('customers'); renderCustomers(); };
+  // ---------- unsaved-edit tracking for the registration form ----------
+  let dirty = false;
+  const formDirty = () => dirty && editing && !$('#bkf').closest('[hidden]');
+  const markClean = () => { dirty = false; };
+  $('#bkf').addEventListener('input', () => { dirty = true; });
+  addEventListener('beforeunload', e => { if (dirty && editing) { e.preventDefault(); e.returnValue = ''; } });
+  // Esc: cancel an armed inline confirm, otherwise leave the customer detail view
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    const armed = $$('#ptbl button[data-armed="1"]'); if (armed.length) { armed.forEach(disarm); return; }
+    if (pinSt.confirm) { const c = $('#pinrow [data-pin="cancel"]'); if (c) { c.click(); return; } }
+    if (!$('#v-detail').hidden && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) $('#back').click();
+  });
   $('#ccsv').onclick = () => csv(shown, ['name', 'mobile', 'whatsapp', 'email', 'city', 'tour', 'travellers', 'vehicleMake', 'vehicleModel', 'vehicleReg', 'vehicleFuel', 'status', 'packageAmount', 'paid', 'balance', 'payment', 'teamMessage', 'notes', 'disabled', 'createdAt', 'updatedAt'], 'roadies-customers.csv');
 
   // ---------- customer detail: profile / registration form ----------
   const FORM_FIELDS = ['name', 'mobile', 'whatsapp', 'email', 'city', 'travellers', 'tour', 'vehicleMake', 'vehicleModel', 'vehicleReg', 'vehicleFuel', 'packageAmount', 'status', 'payment', 'teamMessage', 'notes'];
   function resetForm() {
-    const F = $('#bkf'); F.reset(); clearErrs(F); $('#bkst').textContent = ''; $('#bkst').className = 'msg';
+    const F = $('#bkf'); F.reset(); clearErrs(F); dirty = false; $('#bkst').textContent = ''; $('#bkst').className = 'msg';
   }
   function fillForm(rec) {
     const F = $('#bkf'); resetForm();
     FORM_FIELDS.forEach(k => { const el = F.elements[k]; const v = k === 'packageAmount' ? (rec.packageAmount || '') : (rec[k] ?? ''); if (el.tagName === 'SELECT') setSel(el, v); else el.value = v; });
     F.elements.disabled.checked = !!rec.disabled; F.elements.newPin.checked = false;
   }
+  const okToDiscard = () => !(dirty && editing) || confirm('Discard the unsaved changes to this customer?');
   function openNew(prefill = {}, enquiryId = null) {
+    if (!okToDiscard()) return;
     cur = null; editing = true; fromEnq = enquiryId;
     resetForm(); $('#notice').hidden = true;
     const F = $('#bkf');
@@ -154,6 +181,7 @@
   }
   function openCustomer(m, edit = false) {
     const b = bks.find(x => x.mobile === m); if (!b) return toast('That customer was not found. Refreshing the list…', 'bad'), reload();
+    if ((!cur || cur.mobile !== m || !edit) && !okToDiscard()) return;
     if (!cur || cur.mobile !== m) hidePin();
     cur = b; editing = edit; fromEnq = null; $('#notice').hidden = true; $('#payst').textContent = '';
     if (edit) fillForm(cur);
@@ -249,7 +277,7 @@
     const h = [...(cur.history || [])].reverse();
     $('#hist').innerHTML = h.length ? h.map(x => `<li><span class="tag ${tagFor(x.status)}">${E(x.status)}</span> <span class="mut">${DT(x.at)}</span></li>`).join('') : '<li class="mut">No status changes recorded yet.</li>';
   }
-  $('#bkcancel').onclick = () => { editing = false; resetForm(); renderDetail(); };
+  $('#bkcancel').onclick = () => { if (!okToDiscard()) return; editing = false; resetForm(); renderDetail(); };
 
   // inline field errors
   function clearErrs(F) { F.querySelectorAll('.ferr').forEach(x => x.remove()); F.querySelectorAll('.invalid').forEach(x => { x.classList.remove('invalid'); x.removeAttribute('aria-invalid'); }); }
@@ -359,21 +387,29 @@
   });
   $('#ptbl').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-id]'); if (!btn || !cur) return;
-    const id = btn.dataset.id, p = (cur.payments || []).find(x => x.id === id); if (!p) return;
-    if (!confirm(`Delete the ${R(p.amount)} ${p.mode} payment of ${D(p.date)}? The customer will no longer see it.`)) return;
-    btn.disabled = true;
+    const id = btn.dataset.id, p = (cur.payments || []).find(x => x.id === id); if (!p || btn.disabled) return;
+    // inline confirm: first click arms the button, second click (within 6 s) deletes; Esc cancels
+    if (btn.dataset.armed !== '1') {
+      $$('#ptbl button[data-armed="1"]').forEach(disarm);
+      btn.dataset.armed = '1'; btn.dataset.l0 = btn.textContent; btn.textContent = 'Confirm delete?'; btn.classList.add('armed');
+      btn.title = `Delete the ${R(p.amount)} ${p.mode} payment of ${D(p.date)}? The customer will no longer see it.`;
+      btn.setAttribute('aria-label', btn.title + ' Click again to confirm.');
+      clearTimeout(btn._t); btn._t = setTimeout(() => disarm(btn), 6000); return;
+    }
+    clearTimeout(btn._t); btn.dataset.armed = ''; busy(btn, true, 'Deleting…');
     const r = await api('/api/admin-payments', { method: 'DELETE', body: JSON.stringify({ mobile: cur.mobile, id }) });
-    if (!r.ok) { btn.disabled = false; return toast(r.j.error, 'bad'); }
+    if (!r.ok) { busy(btn, false); btn.textContent = btn.dataset.l0 || btn.textContent; btn.classList.remove('armed'); return r.status !== 401 && toast(r.j.error, 'bad'); }
     afterBookingChange(r.j.booking); toast('Payment deleted', 'ok');
   });
 
+  function disarm(b) { clearTimeout(b._t); if (b.dataset.armed !== '1') return; b.dataset.armed = ''; b.classList.remove('armed'); if (b.dataset.l0) b.textContent = b.dataset.l0; b.removeAttribute('title'); b.removeAttribute('aria-label'); }
   $('#delcust').onclick = async () => {
     if (!cur) return;
     if (!confirm(`Delete ${cur.name} (${cur.mobile}) and all ${(cur.payments || []).length} payment(s)? This cannot be undone. Tip: to keep records, tick "Disable this login" instead.`)) return;
-    const btn = $('#delcust'); btn.disabled = true;
+    const btn = $('#delcust'); if (btn.disabled) return; busy(btn, true, 'Deleting…');
     const r = await api('/api/admin-bookings', { method: 'DELETE', body: JSON.stringify({ mobile: cur.mobile }) });
-    btn.disabled = false;
-    if (!r.ok) return toast(r.j.error, 'bad');
+    busy(btn, false);
+    if (!r.ok) return r.status !== 401 && toast(r.j.error, 'bad');
     toast(`${cur.name} deleted`, 'ok'); bks = bks.filter(b => b.mobile !== cur.mobile); cur = null; editing = false;
     show('customers'); renderCustomers(); renderPayments(); reload();
   };
@@ -534,10 +570,11 @@
   const ef = ['receivedAt', 'name', 'mobile', 'whatsapp', 'email', 'city', 'travellers', 'tour', 'message', 'status', 'statusAt', 'customerMobile'];
   let enqLoaded = false;
   async function loadEnq() {
-    if (!enqLoaded) $('#etbl').innerHTML = '<tr><td class="empty">Loading enquiries…</td></tr>';
-    const btn = $('#erefresh'); btn.disabled = true;
+    const btn = $('#erefresh'); if (btn.disabled) return;
+    if (!enqLoaded) { $('#etbl').innerHTML = skel(5, 6); $('#etbl').setAttribute('aria-busy', 'true'); }
+    btn.disabled = true;
     const r = await api('/api/enquiries');
-    btn.disabled = false;
+    btn.disabled = false; $('#etbl').removeAttribute('aria-busy');
     if (!r.ok) { if (!enqLoaded) $('#etbl').innerHTML = `<tr><td class="empty">${E(r.j.error)} <button class="btn ghost-d sm" type="button" data-act="retry">Try again</button></td></tr>`; else toast('Could not refresh enquiries: ' + r.j.error, 'bad'); return; }
     enq = (r.j.enquiries || []).map(x => ({ ...x, status: ESTAT[x.status] ? x.status : 'new' })); enqLoaded = true;
     renderEnq();
@@ -579,7 +616,7 @@
     const btn = e.target.closest('button[data-act]'); if (!btn) return;
     if (btn.dataset.act === 'retry') return loadEnq();
     const x = enq.find(y => y.id === btn.dataset.id); if (!x) return;
-    if (btn.dataset.act === 'contacted') { btn.disabled = true; if (!(await markEnq(x.id, 'contacted'))) btn.disabled = false; }
+    if (btn.dataset.act === 'contacted') { if (btn.disabled) return; busy(btn, true, 'Saving…'); if (!(await markEnq(x.id, 'contacted'))) busy(btn, false); }
     else if (btn.dataset.act === 'convert') convertEnq(x);
     else if (btn.dataset.act === 'open') openCustomer(normMobile(x.mobile));
   });
@@ -590,7 +627,10 @@
   // ---------- shell ----------
   $('#tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-v]'); if (!b) return;
-    const v = b.dataset.v; show(v);
+    const v = b.dataset.v;
+    // unsaved registration edits are kept in the form (views are only hidden); remind when leaving
+    if (formDirty() && !$('#v-detail').hidden && v !== 'customers') toast('Unsaved customer edits are kept — open Customers › the customer to finish saving.');
+    show(v);
     if (v === 'enquiries') loadEnq(); else if (v === 'customers') renderCustomers();
   });
   $('#unlock').onsubmit = e => { e.preventDefault(); $('#ust').textContent = ''; const k = $('#key').value.trim(); if (!k) { $('#ust').textContent = 'Enter the admin key.'; return; } unlock(k, $('#remember').checked); };

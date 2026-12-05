@@ -1,0 +1,5 @@
+/* hero poster as a real image under the video: paints instantly (preloaded), counted as main content; video covers it once playing */
+.hx .hx-poster{position:absolute;inset:0;z-index:0;display:block}
+.hx .hx-poster img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;filter:saturate(1.15) contrast(1.04)}
+.hx video{z-index:0}
+@media (max-width:820px){.hx .hx-poster{grid-row:1;grid-column:1}.hx .hx-poster img{filter:saturate(1.55) contrast(1.12) brightness(1.05)}}

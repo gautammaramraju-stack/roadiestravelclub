@@ -1,0 +1,15 @@
+/* 20-forms: inline validation polish for enquiry/registration forms (no visual redesign) */
+.enquiry-form .field{position:relative}
+.enquiry-form .field input,.enquiry-form .field select,.enquiry-form .field textarea{transition:border-color var(--ux-fast,.16s) ease,box-shadow var(--ux-med,.28s) var(--ux-ease,ease),background-color var(--ux-fast,.16s) ease}
+.enquiry-form .field.err textarea{border-color:#d14343}
+.enquiry-form .field.err input:focus,.enquiry-form .field.err select:focus,.enquiry-form .field.err textarea:focus{box-shadow:0 0 0 4px rgba(209,67,67,.16)}
+/* valid tick */
+.enquiry-form .field.ok>input:not([type=number]){padding-right:2.2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%230b6b33' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;background-size:1.05rem}
+.enquiry-form .field .msg:not(:empty){animation:ux-msg-in var(--ux-med,.28s) var(--ux-ease,ease)}
+@keyframes ux-msg-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.enquiry-form .form-status:not(:empty){animation:ux-msg-in var(--ux-med,.28s) var(--ux-ease,ease)}
+.enquiry-form .form-status:focus{outline:none}
+.enquiry-form .ux-retry{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0 .1rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+.enquiry-form.is-sending .field{opacity:.85;transition:opacity var(--ux-fast,.16s)}
+.enquiry-form [type=submit][aria-busy=true]{cursor:progress}
+@media (prefers-reduced-motion:reduce){.enquiry-form .field .msg:not(:empty),.enquiry-form .form-status:not(:empty){animation:none}}

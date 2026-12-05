@@ -10,6 +10,9 @@
   const regOk = v => { const r = normReg(v); return /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}$/.test(r) || /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(r); };
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g, '');
   const waLink = msg => B.wa ? `https://wa.me/${B.wa}?text=${encodeURIComponent(msg)}` : '/contact-us';
+  const UXB = window.RTCUX && window.RTCUX.btn;
+  const btnLoad = (b, txt) => { b.disabled = true; b.setAttribute('aria-busy', 'true'); b.dataset.old = b.dataset.old || b.textContent; if (UXB && UXB.loading) { try { UXB.loading(b, txt); return; } catch {} } b.textContent = txt; };
+  const btnReset = b => { b.disabled = false; b.removeAttribute('aria-busy'); if (UXB && UXB.error) { try { UXB.error(b); } catch {} } if (b.dataset.old) b.textContent = b.dataset.old; delete b.dataset.old; };
   const PAID = ['Payment Successful', 'Booking Confirmed', 'Refund Pending', 'Refunded'];
   const PAYABLE = ['Awaiting Payment', 'Payment Failed'];
   const tagCls = s => PAID.includes(s) ? 'ok' : s === 'Payment Failed' || s === 'Booking Cancelled' ? 'bad' : 'wait';
@@ -36,6 +39,7 @@
 
   // ---------- booking form ----------
   const form = $('#bk-form');
+  const DRAFT = 'rtc_book_draft';
   if (form) {
     const F = n => form.elements[n];
     const tourSel = F('tourId');
@@ -50,7 +54,17 @@
       fill(editing, true);
       $('#bk-submit').textContent = 'Update cart';
       setTimeout(() => $('#book').scrollIntoView({ behavior: 'smooth' }), 200);
-    } else { const last = cart.all().slice(-1)[0]; if (last) fill(last, false); }
+    } else {
+      const last = cart.all().slice(-1)[0]; if (last) fill(last, false);
+      let dr = null; try { dr = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch {}
+      if (dr && dr.t > Date.now() - 7 * 864e5) {
+        fill(dr, true);
+        const n = document.createElement('p'); n.className = 'bk-draft'; n.innerHTML = 'We restored the details you entered earlier. <button type="button">Clear form</button>';
+        $('.bk-actions', form).after(n);
+        n.querySelector('button').addEventListener('click', () => { try { localStorage.removeItem(DRAFT); } catch {} form.reset(); $$('.field.err', form).forEach(f => f.classList.remove('err')); $$('.msg', form).forEach(m => m.textContent = ''); n.remove(); vehicleCheck(); preview(); });
+      }
+    }
+    const saveDraft = () => { if (editing) return; const d = Object.fromEntries(new FormData(form)); delete d.company; d.premiumEquivalent = F('premiumEquivalent').checked; d.t = Date.now(); try { localStorage.setItem(DRAFT, JSON.stringify(d)); } catch {} };
     $$('[data-book]').forEach(a => a.addEventListener('click', () => { tourSel.value = a.dataset.book; preview(); }));
 
     const setMsg = (name, msg) => {
@@ -58,7 +72,7 @@
       const fld = name === 'fuel' ? $('#bf-fuel-msg').closest('.field') : F(name)?.closest?.('.field');
       if (el) el.textContent = msg || ''; if (fld) fld.classList.toggle('err', !!msg);
     };
-    let elig = { status: 'missing' };
+    let elig = { status: 'missing' }, busy = false;
     function vehicleCheck() {
       elig = B.classifyVehicle(F('make').value, F('model').value, B.rules || {});
       const box = $('#bk-vstat'), prem = $('#bk-premium');
@@ -78,37 +92,48 @@
       $('#pv-add').innerHTML = add.map(a => `<small>${E(a.label)}</small><b>${R(a.amount)}</b>`).join('');
       $('#pv-total').textContent = base ? R(base + add.reduce((s, a) => s + a.amount, 0)) : '—';
     }
-    form.addEventListener('input', e => { if (['make', 'model'].includes(e.target.name)) vehicleCheck(); preview(); if (e.target.name) setMsg(e.target.name, ''); });
-    form.addEventListener('change', preview);
+    const check = (k, d) => {
+      const t = tourOf(d.tourId);
+      switch (k) {
+        case 'name': return (d.name || '').trim().length < 2 ? 'Please enter your full name.' : '';
+        case 'mobile': return !normMobile(d.mobile) ? 'Enter a valid 10-digit Indian mobile number.' : '';
+        case 'whatsapp': return d.whatsapp && !normMobile(d.whatsapp) ? 'Enter a valid WhatsApp number or leave it blank.' : '';
+        case 'email': return !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || '').trim()) ? 'Enter a valid email address.' : '';
+        case 'city': return !t || !t.cities.includes(d.city) ? 'Please choose your starting city.' : '';
+        case 'travellers': { const tv = Number(d.travellers); const mx = t?.maxTravellersPerVehicle || 8; return !Number.isInteger(tv) || tv < 1 || tv > mx ? `Enter between 1 and ${mx} travellers.` : ''; }
+        case 'make': return (d.make || '').trim().length < 2 ? 'Enter the vehicle manufacturer.' : '';
+        case 'model': return !(d.model || '').trim() ? 'Enter the vehicle model.' : ['ev', 'auto', 'hatchback'].includes(elig.status) ? elig.reason : '';
+        case 'reg': return !regOk(d.reg) ? 'Enter a valid registration number, e.g. TS 09 AB 1234.' : '';
+        case 'fuel': return !d.fuel ? 'Choose Petrol or Diesel.' : '';
+      }
+      return '';
+    };
+    const FIELDS = ['name', 'mobile', 'whatsapp', 'email', 'city', 'travellers', 'make', 'model', 'reg', 'fuel'];
+    const formData = () => { const d = Object.fromEntries(new FormData(form)); d.premiumEquivalent = F('premiumEquivalent').checked; d.fuel = (form.querySelector('input[name=fuel]:checked') || {}).value || ''; return d; };
+    form.addEventListener('input', e => { if (['make', 'model'].includes(e.target.name)) vehicleCheck(); preview(); if (e.target.name) setMsg(e.target.name, ''); saveDraft(); });
+    form.addEventListener('change', e => { preview(); saveDraft(); if (e.target.name === 'fuel') setMsg('fuel', ''); });
+    // validate on blur only once the customer has typed something (no nagging on simple tab-through)
+    form.addEventListener('focusout', e => { const k = e.target.name; if (!FIELDS.includes(k) || k === 'fuel') return; if (!e.target.value && !e.target.closest('.field.err') && k !== 'city') return; if (k === 'city' && !e.target.value) return; setMsg(k, check(k, formData())); });
     vehicleCheck(); preview();
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const st = $('.form-status', form); st.className = 'form-status'; st.textContent = '';
-      const d = Object.fromEntries(new FormData(form));
-      d.premiumEquivalent = F('premiumEquivalent').checked;
-      d.fuel = (form.querySelector('input[name=fuel]:checked') || {}).value || '';
+      if (busy) return;
+      const d = formData();
       const t = tourOf(d.tourId);
+      const tv = Number(d.travellers);
       const errs = {};
-      if ((d.name || '').trim().length < 2) errs.name = 'Please enter your full name.';
-      if (!normMobile(d.mobile)) errs.mobile = 'Enter a valid 10-digit Indian mobile number.';
-      if (d.whatsapp && !normMobile(d.whatsapp)) errs.whatsapp = 'Enter a valid WhatsApp number or leave it blank.';
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || '').trim())) errs.email = 'Enter a valid email address.';
-      if (!t || !t.cities.includes(d.city)) errs.city = 'Please choose your starting city.';
-      const tv = Number(d.travellers); if (!Number.isInteger(tv) || tv < 1 || tv > (t?.maxTravellersPerVehicle || 8)) errs.travellers = `Enter between 1 and ${t?.maxTravellersPerVehicle || 8} travellers.`;
-      if ((d.make || '').trim().length < 2) errs.make = 'Enter the vehicle manufacturer.';
-      if (!(d.model || '').trim()) errs.model = 'Enter the vehicle model.';
-      else if (['ev', 'auto', 'hatchback'].includes(elig.status)) errs.model = elig.reason;
-      if (!regOk(d.reg)) errs.reg = 'Enter a valid registration number, e.g. TS 09 AB 1234.';
-      if (!d.fuel) errs.fuel = 'Choose Petrol or Diesel.';
-      ['name', 'mobile', 'whatsapp', 'email', 'city', 'travellers', 'make', 'model', 'reg', 'fuel'].forEach(k => setMsg(k, errs[k]));
+      FIELDS.forEach(k => { const m = check(k, d); if (m) errs[k] = m; });
+      FIELDS.forEach(k => setMsg(k, errs[k]));
       if (!errs.model && elig.status === 'unknown' && !d.premiumEquivalent) { errs.premium = 1; st.className = 'form-status bad'; st.textContent = 'Please tick the box to confirm your vehicle is a premium SUV equivalent.'; }
       const dup = cart.all().find(x => x.tourId === d.tourId && normReg(x.reg) === normReg(d.reg) && (!editing || x.id !== editing.id));
       if (dup && !errs.reg) { errs.reg = 'This vehicle is already in your cart for this tour.'; setMsg('reg', errs.reg); }
-      if (Object.keys(errs).length) { if (!errs.premium || Object.keys(errs).length > 1) { st.className = 'form-status bad'; st.textContent = st.textContent || 'Please fix the highlighted fields.'; } (form.querySelector('.field.err input,.field.err select') || F('premiumEquivalent')).focus(); return; }
+      if (Object.keys(errs).length) { if (!errs.premium || Object.keys(errs).length > 1) { st.className = 'form-status bad'; st.textContent = st.textContent || 'Please fix the highlighted fields.'; } const first = form.querySelector('.field.err input,.field.err select') || F('premiumEquivalent'); first.focus({ preventScroll: true }); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
 
       const id = editing ? editing.id : uid();
-      const btn = $('#bk-submit'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Saving…';
+      const btn = $('#bk-submit'); busy = true; btnLoad(btn, editing ? 'Updating…' : 'Adding to cart…');
+      let okNav = false;
       try {
         const r = await api('/api/booking-create', { ...d, idempotencyKey: id });
         if (!r.ok) {
@@ -119,9 +144,11 @@
         cart.upsert({ id, ref: r.j.ref, tourId: d.tourId, tourName: t.name, dates: t.dates, name: d.name.trim(), mobile, whatsapp: d.whatsapp, email: d.email.trim(),
           city: d.city, travellers: tv, make: d.make.trim(), model: d.model.trim(), reg: d.reg.trim().toUpperCase(), fuel: d.fuel, requirements: d.requirements || '',
           premiumEquivalent: d.premiumEquivalent, amount: r.j.amount, pricing: r.j.pricing, status: r.j.status, addedAt: editing?.addedAt || new Date().toISOString() });
+        try { localStorage.removeItem(DRAFT); } catch {}
+        okNav = true; if (UXB && UXB.success) { try { UXB.success(btn, 'Added ✓'); } catch {} } else btn.textContent = 'Added ✓';
         location.href = '/cart';
       } catch { st.className = 'form-status bad'; st.textContent = 'Network error. Please check your connection and try again.'; }
-      finally { btn.disabled = false; btn.textContent = old; }
+      finally { if (!okNav) { busy = false; btnReset(btn); } }
     });
   }
 
@@ -153,8 +180,13 @@ ${lines(it)}
 <p class="bk-fine">Charges are per vehicle and do not change with the number of travellers.</p>
 ${payable.length ? '<a class="btn btn-sun bk-wide" href="/checkout">Proceed to checkout</a>' : ''}<a class="btn btn-ghost-d bk-wide" href="/book-your-tour">${payable.length ? 'Add another vehicle' : 'Back to tours'}</a><a class="bk-link" href="/book-your-tour">← Back to tours</a></aside>`;
     $$('[data-rm]', cartEl).forEach(b => b.addEventListener('click', () => {
-      const id = b.closest('.bk-item').dataset.id;
-      if (confirm('Remove this vehicle from your cart?')) { cart.remove(id); renderCart(); }
+      const art = b.closest('.bk-item'), row = b.closest('.bk-row'), id = art.dataset.id;
+      if ($('.bk-confirm', art)) return;
+      const c = document.createElement('div'); c.className = 'bk-confirm'; c.setAttribute('role', 'alert');
+      c.innerHTML = '<span>Remove this vehicle from your cart?</span><button type="button" data-yes>Yes, remove</button><button type="button" data-no>Keep it</button>';
+      row.after(c); row.hidden = true; c.querySelector('[data-no]').focus();
+      c.querySelector('[data-no]').addEventListener('click', () => { c.remove(); row.hidden = false; b.focus(); });
+      c.querySelector('[data-yes]').addEventListener('click', () => { cart.remove(id); renderCart(); const h = $('#bk-cart h2, #bk-cart a'); h && h.focus && h.focus(); });
     }));
   }
   if (cartEl) { renderCart(); Promise.all(cart.all().map(sync)).then(renderCart); }
@@ -192,9 +224,11 @@ ${pol ? `<div class="bk-pol">${pol.innerHTML}</div>` : ''}
       e.preventDefault();
       const id = (e.submitter && e.submitter.dataset.pay) || payingId || items[0].id;
       const it = cart.get(id);
-      if (!tf.elements.terms.checked || !tf.elements.confirm.checked) return say('bad', 'Please accept the Terms &amp; Conditions and confirm your details to continue.');
-      const btns = $$('[data-pay]', tf); btns.forEach(b => b.disabled = true);
-      const done = () => btns.forEach(b => b.disabled = false);
+      if (!tf.elements.terms.checked || !tf.elements.confirm.checked) { say('bad', 'Please accept the Terms &amp; Conditions and confirm your details to continue.'); (!tf.elements.terms.checked ? tf.elements.terms : tf.elements.confirm).focus(); return; }
+      const btns = $$('[data-pay]', tf); if (btns.some(b => b.disabled)) return;
+      const payBtn = btns.find(b => b.dataset.pay === id) || btns[0];
+      btns.forEach(b => b.disabled = true); btnLoad(payBtn, cfg.enabled ? 'Opening secure payment…' : 'Saving…');
+      const done = () => { btnReset(payBtn); btns.forEach(b => b.disabled = false); };
       say('', 'Starting secure payment…');
       try {
         const r = await api('/api/razorpay-order', { ref: it.ref, mobile: it.mobile, acceptTerms: true, confirmDetails: true });
@@ -214,7 +248,7 @@ ${pol ? `<div class="bk-pol">${pol.innerHTML}</div>` : ''}
             if (v.ok) { it.status = v.j.status; it.paymentId = resp.razorpay_payment_id; cart.upsert(it); location.href = `/booking-confirmed?ref=${encodeURIComponent(it.ref)}&m=${it.mobile.slice(-4)}`; }
             else { done(); say('bad', `${E(v.j.error || 'We could not verify the payment yet.')} Your booking reference is <b>${E(it.ref)}</b>. If money was debited, it will be updated automatically. <a href="/booking-confirmed?ref=${encodeURIComponent(it.ref)}&m=${it.mobile.slice(-4)}">Check status</a>`); }
           },
-          modal: { ondismiss: () => { done(); say('bad', 'Payment was cancelled. Your booking is saved — you can try again any time.'); } },
+          modal: { ondismiss: () => { done(); say('bad', `Payment was not completed. Your booking <b>${E(it.ref)}</b> is saved — tap the Pay button to try again.${B.wa ? ` Need help? <a href="${waLink(`Hello Roadies Travel Club! I need help paying for booking ${it.ref}.`)}" target="_blank" rel="noopener">WhatsApp us</a>` : ''}`); payBtn.focus(); } },
         });
         rz.on('payment.failed', resp => { done(); say('bad', `Payment failed${resp?.error?.description ? ': ' + E(resp.error.description) : ''}. No booking was lost — tap Pay to try again.`); });
         rz.open();
@@ -250,6 +284,7 @@ ${pol ? `<div class="bk-pol">${pol.innerHTML}</div>` : ''}
 <div><dt>Vehicle</dt><dd>${E(b.vehicle.make + ' ' + b.vehicle.model)} · ${E(b.vehicle.reg)} · ${E(b.vehicle.fuel)}</dd></div>
 <div class="tot"><dt>${paid ? 'Amount paid' : 'Amount payable'}</dt><dd>${R(b.amount)}</dd></div>
 ${b.paymentId ? `<div><dt>Payment reference</dt><dd><code>${E(b.paymentId)}</code></dd></div>` : ''}</dl></div>
+<div class="bk-next"><h3>What happens next</h3><ol>${paid ? '<li>You will receive a confirmation from our team on WhatsApp.</li><li>We verify your vehicle and share the convoy briefing, meeting point and trip details.</li><li>Keep your booking reference <b>' + E(b.ref) + '</b> handy for any questions.</li>' : '<li>Your booking is held as <b>' + E(b.status) + '</b>.</li><li>Complete payment from checkout, or our team will contact you to help.</li><li>Keep your booking reference <b>' + E(b.ref) + '</b> handy for any questions.</li>'}</ol></div>
 <div class="bk-row">${B.wa ? `<a class="btn btn-wa" href="${waLink(`Hello Roadies Travel Club! I need help with my booking ${b.ref}.`)}" target="_blank" rel="noopener">WhatsApp help</a>` : ''}
 ${!paid && PAYABLE.includes(b.status) ? '<a class="btn btn-sun" href="/checkout">Pay now</a>' : ''}${more.length ? `<a class="btn btn-sun" href="/checkout">Pay for ${more.length} more vehicle${more.length > 1 ? 's' : ''}</a>` : ''}<a class="btn btn-ghost-d" href="/book-your-tour">Back to tours</a></div>`;
   }

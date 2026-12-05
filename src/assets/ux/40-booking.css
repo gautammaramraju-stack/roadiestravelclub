@@ -1,0 +1,19 @@
+/* Booking flow: progress steps, inline confirm, next steps (uses existing booking palette) */
+.bk-steps{list-style:none;display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto clamp(18px,3vw,28px);padding:0;max-width:620px;counter-reset:none}
+.bk-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;position:relative;font-weight:700;font-size:.8rem;color:#8a98a6;text-align:center}
+.bk-steps li+li::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:2px;background:rgba(14,34,51,.14);z-index:0}
+.bk-steps li.done::before,.bk-steps li.cur::before{background:var(--leaf,#178A45)}
+.bk-steps .n{position:relative;z-index:1;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid rgba(14,34,51,.18);color:#8a98a6;font-size:.85rem;transition:background .2s,border-color .2s}
+.bk-steps li.done{color:var(--ink,#0E2233)}.bk-steps li.done .n{background:var(--leaf,#178A45);border-color:var(--leaf,#178A45);color:#fff}
+.bk-steps li.cur{color:var(--ink,#0E2233)}.bk-steps li.cur .n{background:var(--sun,#FF9F1C);border-color:var(--sun,#FF9F1C);color:var(--ink,#0E2233);box-shadow:0 0 0 4px rgba(255,184,0,.25)}
+.bk-steps .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:420px){.bk-steps li{font-size:.72rem}.bk-steps .n{width:28px;height:28px}.bk-steps li+li::before{top:13px}}
+.bk-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;width:100%;padding:.7rem .9rem;border-radius:14px;background:#FFECEE;border:1px solid #ffc9cf;font-weight:700;color:#c22a3a;font-size:.9rem}
+.bk-confirm button{font:inherit;cursor:pointer;border-radius:999px;padding:.35rem .9rem;border:1px solid currentColor;background:#fff;color:inherit}
+.bk-confirm button[data-yes]{background:#c22a3a;color:#fff;border-color:#c22a3a}
+.bk-next{margin:1rem 0;padding:1rem 1.2rem;border-radius:16px;background:#fff;border:1px solid #f0e3c7}
+.bk-next h3{font-family:var(--body);text-transform:none;font-size:1rem;font-weight:800;color:var(--ink,#0E2233);margin-bottom:.4rem}
+.bk-next ol{margin:0;padding-left:1.2rem;color:#3d4f61;font-size:.92rem;display:grid;gap:.25rem}
+.bk-draft{font-size:.82rem;color:#6b7c8c;margin:.4rem 0 0}
+.bk-draft button{font:inherit;background:none;border:0;padding:0;color:var(--sea,#0b6e99);text-decoration:underline;cursor:pointer}
+.field.err input,.field.err select{scroll-margin-top:120px}

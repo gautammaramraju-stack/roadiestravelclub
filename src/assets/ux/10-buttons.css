@@ -1,0 +1,58 @@
+/* ==== 10-buttons: interaction states for every button-like control (U1). No visual redesign. ==== */
+.btn,.days-nav button,.filters button,.bk-seg label,.burger,.sound-btn,.link-btn,.phone{
+  transition:transform var(--ux-fast) var(--ux-ease),box-shadow .22s var(--ux-ease),background-color .2s var(--ux-ease),
+    border-color .2s var(--ux-ease),color .2s var(--ux-ease),opacity .2s var(--ux-ease),filter var(--ux-fast) var(--ux-ease);
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.phone{transition:transform .25s var(--ux-ease),box-shadow .25s var(--ux-ease)}
+
+/* desktop hover: keep the existing 2px lift, deepen shadow slightly */
+@media (hover:hover) and (pointer:fine){
+  .btn:not(:disabled):not([aria-disabled=true]):hover{box-shadow:0 12px 26px rgba(14,34,51,.16)}
+  .btn.btn-primary:not(:disabled):hover{box-shadow:0 14px 32px rgba(245,197,66,.45)}
+  .btn.btn-sun:not(:disabled):hover{box-shadow:0 16px 36px rgba(255,159,28,.55)}
+  .btn.btn-wa:not(:disabled):hover{box-shadow:0 12px 28px rgba(37,211,102,.35)}
+  .btn.btn-glass:not(:disabled):hover,.btn.btn-ghost:not(:disabled):hover{box-shadow:0 10px 24px rgba(0,0,0,.14)}
+  .days-nav button:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(14,34,51,.2)}
+  .filters button:not([aria-pressed=true]):hover{border-color:#9aa3ad}
+  .bk-seg label:not(:has(input:checked)):hover{border-color:#b9c1ca}
+  .sound-btn:hover{background:rgba(16,29,45,.7);border-color:rgba(255,255,255,.6)}
+}
+/* touch devices: no sticky hover lift after a tap */
+@media (hover:none){
+  .btn:hover,.btn-ghost-d:hover,.days-nav button:hover{transform:none}
+}
+
+/* press feedback (mouse + touch): quick scale-down and slight shade */
+.btn:not(:disabled):not(.is-loading):active,.days-nav button:active,.filters button:active,
+.bk-seg label:active,.sound-btn:active,.burger:active{
+  transform:scale(.97);filter:brightness(.94);transition-duration:80ms}
+.phone:active{transform:rotate(0) scale(.985);transition-duration:90ms}
+.link-btn:active{opacity:.75}
+
+/* disabled */
+.btn:disabled,.btn[disabled],.btn[aria-disabled=true],.days-nav button:disabled,.filters button:disabled{
+  opacity:.55;cursor:not-allowed;transform:none!important;box-shadow:none;filter:none;pointer-events:auto}
+.btn[aria-disabled=true]{pointer-events:none}
+
+/* loading: label hidden but width kept, currentColor ring spinner */
+.btn.is-loading{position:relative;-webkit-text-fill-color:transparent;pointer-events:none;cursor:progress;transform:none!important}
+.btn.is-loading>*{visibility:hidden}
+.btn.is-loading::before{content:"";position:absolute;left:50%;top:50%;width:1.05em;height:1.05em;margin:-.525em 0 0 -.525em;
+  border-radius:50%;border:2px solid currentColor;border-right-color:transparent;opacity:.9;
+  animation:ux-spin .7s linear infinite;visibility:visible}
+@keyframes ux-spin{to{transform:rotate(360deg)}}
+
+/* success: brief check + label */
+.btn.is-success{pointer-events:none}
+.btn.is-success::before{content:"";display:inline-block;width:.38em;height:.7em;margin:-.2em .15em 0 0;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:rotate(45deg);animation:ux-pop .22s var(--ux-ease)}
+@keyframes ux-pop{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
+
+/* error: single subtle shake */
+.btn.is-error{animation:ux-shake .32s var(--ux-ease) 1}
+@keyframes ux-shake{0%,100%{translate:0}20%{translate:-4px}40%{translate:4px}60%{translate:-3px}80%{translate:2px}}
+
+@media (prefers-reduced-motion:reduce){
+  .btn.is-loading::before{animation:ux-spin 1.4s linear infinite!important;animation-duration:1.4s!important;animation-iteration-count:infinite!important}
+  .btn:active,.days-nav button:active,.filters button:active,.bk-seg label:active,.phone:active{transform:none}
+}

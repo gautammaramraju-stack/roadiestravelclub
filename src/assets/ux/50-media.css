@@ -1,0 +1,7 @@
+/* 50-media: soft placeholder behind images while they load + gentle fade-in (U5). Low specificity: existing styles win. */
+:where(.media,.tile,.dcard,.food-card,.tour-visual,.tc-media,.sn-media,.rj-dbody,.vcard,.gstrip) img,
+:where(.bx,.dimg,.page-hero,.cta-band,.reg-art,.dcard,.tile,.media){background-color:#dfe6df}
+img{max-width:100%;height:auto}
+img.m-fade{opacity:0;transition:opacity .25s ease}
+img.m-fade.m-in{opacity:1}
+@media (prefers-reduced-motion:reduce){img.m-fade{transition:none}}
