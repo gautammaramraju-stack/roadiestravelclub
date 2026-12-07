@@ -128,7 +128,7 @@ export async function listBookings() {
 export const PAY_MODES = ['Cash', 'PhonePe', 'Google Pay', 'Paytm', 'Other UPI', 'Bank transfer', 'Cheque'];
 export const PAY_KINDS = ['Advance', 'Part payment', 'Balance payment', 'Full payment', 'Refund'];
 // registration choices (the dashboard reads these from GET /api/admin-bookings)
-export const TOURS = ['Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)', 'Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 Feb 2027)', 'Rajasthan Royal Explorer (from 24 Feb 2027)', 'Ananthagiri Hills Ride – Ride Into The Clouds (9–10 Jan 2027)'];
+export const TOURS = ['Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)', 'Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 Feb 2027)', 'Rajasthan Royal Explorer (from 24 Feb 2027)', 'Ananthagiri Hills Bike Ride (9–10 Jan 2027)'];
 export const CITIES = ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Bangalore', 'Other'];
 export const FUELS = ['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Other'];
 // map free text (old tour names, enquiry text, Excel cells) to one of the tours above

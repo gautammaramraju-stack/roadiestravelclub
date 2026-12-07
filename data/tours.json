@@ -36,7 +36,7 @@
   "bullet": {
     "id": "bullet-ride-convoy",
     "path": "/tours/ananthagiri-hills-ride",
-    "name": "Ride Into The Clouds – Hyderabad to Ananthagiri Hills",
+    "name": "Hyderabad to Ananthagiri Hills Bike Ride",
     "shortName": "Ananthagiri Hills Ride",
     "enquiry": "Ananthagiri Hills Ride – 9–10 January 2027",
     "type": "Premium Motorcycle Group Ride",
@@ -45,7 +45,7 @@
     "datesDisplay": "9–10 January 2027",
     "duration": "2 Days / 1 Night",
     "headline": "MISTY ROADS. ONE CONVOY. A NIGHT BY THE BONFIRE.",
-    "support": "A premium motorcycle group ride from Hyderabad to Ananthagiri Hills, Vikarabad, with a night stay and 4 meals included.",
+    "support": "A premium motorcycle group ride from Hyderabad to Ananthagiri Hills, Vikarabad, with 1 night stay and 4 meals.",
     "cta": "JOIN THE RIDE",
     "cta2": "VIEW ITINERARY",
     "price": "Couples ₹3,000 · Singles ₹2,000",
@@ -53,12 +53,12 @@
     "video": "",
     "seo": {
       "title": "Hyderabad to Ananthagiri Hills Bike Ride | 9–10 Jan 2027",
-      "desc": "Join Roadies Travel Club's premium motorcycle group ride from Hyderabad to Ananthagiri Hills on 9–10 January 2027. Royal Enfield, BMW and other premium bikes. Couples ₹3,000, singles ₹2,000, 1 night stay and 4 meals included."
+      "desc": "Join Roadies Travel Club's premium motorcycle group ride from Hyderabad to Ananthagiri Hills on 9–10 January 2027. Royal Enfield, BMW and other premium bikes. Couples ₹3,000, singles ₹2,000. Includes 1 night stay and 4 meals."
     },
-    "card": "Ride out from Hyderabad on 9 January morning to the misty forest roads of Ananthagiri Hills, Vikarabad. A night stay with a bonfire, 4 meals included, and back home by the evening of 10 January.",
+    "card": "Ride out from Hyderabad on 9 January morning to the misty forest roads of Ananthagiri Hills, Vikarabad. Includes a night stay with a bonfire and 4 meals, and back home by the evening of 10 January.",
     "intro": [
-      "Some roads are meant to be ridden together. On Ride Into The Clouds, a group of riders leaves Hyderabad on premium motorcycles on the morning of 9 January and heads west through Vikarabad to the forested Ananthagiri Hills.",
-      "It is a short, easy weekend: one night away in the hills, a bonfire evening, 4 meals included, and a convoy that keeps the pace steady and the stops scenic. We ride back and reach Hyderabad by the evening of 10 January."
+      "Some roads are meant to be ridden together. On the Ananthagiri Hills Bike Ride, a group of riders leaves Hyderabad on premium motorcycles on the morning of 9 January and heads west through Vikarabad to the forested Ananthagiri Hills.",
+      "It is a short, easy weekend: one night away in the hills, a bonfire evening, 4 meals, and a convoy that keeps the pace steady and the stops scenic. We ride back and reach Hyderabad by the evening of 10 January."
     ],
     "eligible": {
       "title": "Eligible motorcycles",
@@ -114,7 +114,7 @@
       ],
       [
         "tag",
-        "4 meals included"
+        "Includes 4 meals"
       ]
     ],
     "highlights": [
@@ -150,7 +150,7 @@
       ],
       [
         "bullet-ana-meals",
-        "4 meals included",
+        "Includes 4 meals",
         "Food is sorted for the whole trip."
       ]
     ],
@@ -163,9 +163,9 @@
       "bullet-ana-camp",
       "bullet-ana-meals"
     ],
-    "whatsapp": "Hello Roadies Travel Club! I am interested in the Ride Into The Clouds – Hyderabad to Ananthagiri Hills bike ride (9–10 January 2027). Please share the details.",
-    "h1a": "Ride Into The Clouds",
-    "h1b": "Hyderabad → Ananthagiri Hills",
+    "whatsapp": "Hello Roadies Travel Club! I am interested in the Hyderabad to Ananthagiri Hills Bike Ride (9–10 January 2027). Please share the details.",
+    "h1a": "Ananthagiri Hills Bike Ride",
+    "h1b": "Hyderabad → Ananthagiri",
     "introH": "Hyderabad to Ananthagiri, <span class=\"bl-red\">the convoy way</span>",
     "itinH": "One night in the hills",
     "routeLabels": [
