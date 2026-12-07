@@ -46,6 +46,7 @@ const VIDEOS = [
   { id: 'strangers-trip-announcement', cat: 'Group Travel', title: 'The Strangers Trip: Join the Journey', tags: ['Group Travel'] },
   { id: 'kerala-food-special', cat: 'Kerala Food Special', title: 'Kerala Food Special', tags: ['Kerala Food Special'] },
   { id: 'car-convoy', cat: 'Car Convoy', title: 'The Kerala Car Convoy', tags: ['Car Convoy', 'Kerala Road Trip'] },
+  { id: 'ananthagiri-ride', cat: 'Bike Ride', title: 'Ride Into The Clouds: Hyderabad to Ananthagiri Hills', tags: ['Bike Ride'] },
 ];
 const DEST = [
   { id: 'munnar', name: 'Munnar', img: 'k4-sunset', short: 'Misty tea hills, winding ghat roads and viewpoints above the clouds.',

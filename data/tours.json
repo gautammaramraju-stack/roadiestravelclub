@@ -1,12 +1,30 @@
 {
   "_comment": "Upcoming Tours content. Edit text here and push: the site rebuilds. 'enquiry' labels must also be listed in api/enquiry.js (TOURS) so the enquiry form accepts them. Photos live in media/img/tours/<name>.webp; any that are missing fall back to themed colour backgrounds.",
   "enquiryOptions": [
-    { "id": "kerala", "label": "Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)" },
-    { "id": "bullet-ride-convoy", "label": "Bullet Ride Convoy – 13–14 February 2027" },
-    { "id": "rajasthan-royal-explorer", "label": "Rajasthan Royal Explorer – 24 February 2027" },
-    { "id": "himachal", "label": "Coming Soon – Himachal Pradesh" },
-    { "id": "seven-sisters", "label": "Coming Soon – Seven Sisters" },
-    { "id": "nepal", "label": "Coming Soon – Nepal" }
+    {
+      "id": "kerala",
+      "label": "Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)"
+    },
+    {
+      "id": "bullet-ride-convoy",
+      "label": "Ananthagiri Hills Ride – 9–10 January 2027"
+    },
+    {
+      "id": "rajasthan-royal-explorer",
+      "label": "Rajasthan Royal Explorer – 24 February 2027"
+    },
+    {
+      "id": "himachal",
+      "label": "Coming Soon – Himachal Pradesh"
+    },
+    {
+      "id": "seven-sisters",
+      "label": "Coming Soon – Seven Sisters"
+    },
+    {
+      "id": "nepal",
+      "label": "Coming Soon – Nepal"
+    }
   ],
   "hub": {
     "title": "Upcoming Tours & Adventures",
@@ -17,68 +35,157 @@
   },
   "bullet": {
     "id": "bullet-ride-convoy",
-    "path": "/tours/bullet-ride-convoy",
-    "name": "Bullet Ride Convoy – Srisailam & Nagarjunasagar",
-    "shortName": "Bullet Ride Convoy",
-    "enquiry": "Bullet Ride Convoy – 13–14 February 2027",
-    "type": "Premium Motorcycle Adventure",
-    "startDate": "2027-02-13",
-    "endDate": "2027-02-14",
-    "datesDisplay": "13–14 February 2027",
+    "path": "/tours/ananthagiri-hills-ride",
+    "name": "Ride Into The Clouds – Hyderabad to Ananthagiri Hills",
+    "shortName": "Ananthagiri Hills Ride",
+    "enquiry": "Ananthagiri Hills Ride – 9–10 January 2027",
+    "type": "Premium Motorcycle Group Ride",
+    "startDate": "2027-01-09",
+    "endDate": "2027-01-10",
+    "datesDisplay": "9–10 January 2027",
     "duration": "2 Days / 1 Night",
-    "headline": "TWO DAYS. ONE CONVOY. ENDLESS RIDING MEMORIES.",
-    "support": "A premium motorcycle adventure from Hyderabad to Srisailam and Nagarjunasagar.",
-    "cta": "JOIN THE BULLET RIDE",
+    "headline": "MISTY ROADS. ONE CONVOY. A NIGHT BY THE BONFIRE.",
+    "support": "A premium motorcycle group ride from Hyderabad to Ananthagiri Hills, Vikarabad, with a night stay and 4 meals included.",
+    "cta": "JOIN THE RIDE",
     "cta2": "VIEW ITINERARY",
-    "price": "Contact us for details",
-    "image": "bullet-hero",
-    "video": "bullet-hero",
+    "price": "Couples ₹3,000 · Singles ₹2,000",
+    "image": "ana-hero",
+    "video": "",
     "seo": {
-      "title": "Hyderabad Bullet Ride to Srisailam & Nagarjunasagar | 13–14 Feb 2027",
-      "desc": "Join our Royal Enfield group ride from Hyderabad: a 2-day premium motorcycle touring convoy to Srisailam and Nagarjunasagar on 13–14 February 2027. Forest roads, ghats and dams."
+      "title": "Hyderabad to Ananthagiri Hills Bike Ride | 9–10 Jan 2027",
+      "desc": "Join Roadies Travel Club's premium motorcycle group ride from Hyderabad to Ananthagiri Hills on 9–10 January 2027. Royal Enfield, BMW and other premium bikes. Couples ₹3,000, singles ₹2,000, 1 night stay and 4 meals included."
     },
-    "card": "Two days of forest roads, ghat curves and dam views. Ride out from Hyderabad in a premium motorcycle convoy to Srisailam, stay overnight, and roll back via Nagarjunasagar.",
+    "card": "Ride out from Hyderabad on 9 January morning to the misty forest roads of Ananthagiri Hills, Vikarabad. A night stay with a bonfire, 4 meals included, and back home by the evening of 10 January.",
     "intro": [
-      "Some roads are meant to be ridden together. On the Bullet Ride Convoy, a group of riders leaves Hyderabad on premium motorcycles and heads south through forest country to Srisailam on the Krishna, then on to Nagarjunasagar before riding home.",
-      "It is a short, focused weekend: one night away, two full riding days, and a convoy that keeps the pace steady and the stops scenic. Think of it as a Royal Enfield group ride from Hyderabad with a premium touring feel: a Hyderabad to Srisailam bike ride on day one, and a Nagarjunasagar bike trip on the way home."
+      "Some roads are meant to be ridden together. On Ride Into The Clouds, a group of riders leaves Hyderabad on premium motorcycles on the morning of 9 January and heads west through Vikarabad to the forested Ananthagiri Hills.",
+      "It is a short, easy weekend: one night away in the hills, a bonfire evening, 4 meals included, and a convoy that keeps the pace steady and the stops scenic. We ride back and reach Hyderabad by the evening of 10 January."
     ],
     "eligible": {
       "title": "Eligible motorcycles",
-      "items": ["Royal Enfield motorcycles", "BMW premium motorcycles", "Other premium touring motorcycles"],
-      "note": "Other premium touring motorcycles are subject to organiser approval. Tell us your bike when you enquire."
+      "items": [
+        "Royal Enfield motorcycles",
+        "BMW premium motorcycles",
+        "Other premium motorcycles"
+      ],
+      "note": "Other premium motorcycles are subject to organiser approval. Tell us your bike when you enquire."
     },
-    "route": ["Hyderabad", "Srisailam", "Nagarjunasagar", "Hyderabad"],
+    "route": [
+      "Hyderabad",
+      "Vikarabad",
+      "Ananthagiri Hills",
+      "Hyderabad"
+    ],
     "days": [
       {
         "day": "Day 1",
-        "date": "Saturday, 13 February",
-        "title": "Hyderabad → Srisailam",
-        "items": ["Start from Hyderabad", "Scenic motorcycle convoy ride", "Forest roads and landscapes", "Explore Srisailam (subject to time and final schedule)", "Overnight at Srisailam"]
+        "date": "Saturday, 9 January",
+        "title": "Hyderabad → Ananthagiri Hills",
+        "items": [
+          "Morning start from Hyderabad",
+          "Convoy ride via Vikarabad",
+          "Misty forest roads of Ananthagiri Hills",
+          "Bonfire night with the group",
+          "Overnight stay at Ananthagiri Hills"
+        ]
       },
       {
         "day": "Day 2",
-        "date": "Sunday, 14 February",
-        "title": "Srisailam → Nagarjunasagar → Hyderabad",
-        "items": ["Morning start", "Ride to Nagarjunasagar", "Explore the scenic surroundings", "Return to Hyderabad by evening"]
+        "date": "Sunday, 10 January",
+        "title": "Ananthagiri Hills → Hyderabad",
+        "items": [
+          "Morning in the hills",
+          "Ride back as a convoy",
+          "Return to Hyderabad by evening"
+        ]
       }
     ],
     "attractions": [
-      ["forest", "Forest roads"],
-      ["dam", "Srisailam Dam"],
-      ["ghat", "Ghat routes"],
-      ["water", "Nagarjunasagar"]
+      [
+        "forest",
+        "Misty forest roads"
+      ],
+      [
+        "peak",
+        "Ananthagiri Hills"
+      ],
+      [
+        "moon",
+        "Night stay + bonfire"
+      ],
+      [
+        "tag",
+        "4 meals included"
+      ]
     ],
     "highlights": [
-      ["bullet-srisailam", "Srisailam", "The temple town in the Nallamala hills, our overnight halt."],
-      ["bullet-srisailam-dam", "Srisailam Dam", "Massive spillways across the Krishna gorge."],
-      ["bullet-krishna", "Krishna River", "Deep green water winding between the hills."],
-      ["bullet-forest-road", "Forest roads", "Long, shaded stretches through the Nallamala forest."],
-      ["bullet-ride-2", "Ghat routes", "Curves and climbs that make the ride worth it."],
-      ["bullet-nagarjunasagar", "Nagarjunasagar Dam", "One of India's great masonry dams."],
-      ["bullet-ride-1", "Reservoir views", "Wide open water and big skies on the way home."]
+      [
+        "bullet-ana-clouds",
+        "Ananthagiri Hills",
+        "Green hills and mist over Vikarabad's forest country."
+      ],
+      [
+        "bullet-ana-road",
+        "Misty roads",
+        "Cool morning air and wet tarmac on the way up."
+      ],
+      [
+        "bullet-ana-group",
+        "The convoy",
+        "Ride out from Hyderabad together, at a steady pace."
+      ],
+      [
+        "bullet-ana-forest",
+        "Forest trails",
+        "Red earth and tall trees around the hills."
+      ],
+      [
+        "bullet-ana-bonfire",
+        "Bonfire night",
+        "The evening around the fire with the group."
+      ],
+      [
+        "bullet-ana-camp",
+        "Night stay",
+        "One night in the hills before the ride home."
+      ],
+      [
+        "bullet-ana-meals",
+        "4 meals included",
+        "Food is sorted for the whole trip."
+      ]
     ],
-    "gallery": ["bullet-hero", "bullet-ride-1", "bullet-ride-2", "bullet-srisailam", "bullet-srisailam-dam", "bullet-forest-road", "bullet-krishna", "bullet-nagarjunasagar"],
-    "whatsapp": "Hello Roadies Travel Club! I am interested in the Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 February 2027). Please share the details."
+    "gallery": [
+      "ana-hero",
+      "bullet-ana-group",
+      "bullet-ana-road",
+      "bullet-ana-forest",
+      "bullet-ana-bonfire",
+      "bullet-ana-camp",
+      "bullet-ana-meals"
+    ],
+    "whatsapp": "Hello Roadies Travel Club! I am interested in the Ride Into The Clouds – Hyderabad to Ananthagiri Hills bike ride (9–10 January 2027). Please share the details.",
+    "h1a": "Ride Into The Clouds",
+    "h1b": "Hyderabad → Ananthagiri Hills",
+    "introH": "Hyderabad to Ananthagiri, <span class=\"bl-red\">the convoy way</span>",
+    "itinH": "One night in the hills",
+    "routeLabels": [
+      "Start · 9 Jan morning",
+      "Via Vikarabad",
+      "Night stay",
+      "Back by 10 Jan evening"
+    ],
+    "stays": [
+      "Overnight: Ananthagiri Hills",
+      "Back in Hyderabad by evening"
+    ],
+    "region": "Telangana",
+    "badge": "9–10 JAN 2027",
+    "priceNote": "Includes 1 night stay + 4 meals",
+    "includes": [
+      "1 night stay",
+      "4 meals"
+    ],
+    "reel": "ananthagiri-ride"
   },
   "rajasthan": {
     "id": "rajasthan-royal-explorer",
@@ -109,30 +216,116 @@
       "The Rajasthan Royal Explorer travels west in one clean line, from Jaipur to Jodhpur to Jaisalmer, and finishes where the Thar begins, with camels, folk music and a night under the desert stars."
     ],
     "attractions": [
-      ["fort", "Royal forts & palaces"],
-      ["camel", "Camel safari"],
-      ["dune", "Desert camp"],
-      ["music", "Folk music & dance"]
+      [
+        "fort",
+        "Royal forts & palaces"
+      ],
+      [
+        "camel",
+        "Camel safari"
+      ],
+      [
+        "dune",
+        "Desert camp"
+      ],
+      [
+        "music",
+        "Folk music & dance"
+      ]
     ],
     "experiences": [
-      ["fort", "Royal Forts and Palaces", "Amer, Mehrangarh and Jaisalmer's living golden fort.", "rj-amer"],
-      ["dune", "Desert Safari", "Golden dunes at Sam, best at sunset and sunrise.", "rj-dunes"],
-      ["camel", "Camel Experiences", "Ride out across the sand the traditional way.", "rj-camel"],
-      ["music", "Folk Music and Dance", "Desert evenings with Rajasthani music and Kalbeliya dance.", "rj-folk"],
-      ["bag", "Traditional Markets", "Block prints, bandhani, spices and silver in old-city bazaars.", "rj-market"],
-      ["food", "Rajasthani Cuisine", "Rich, royal and full of flavour, from thali to ghewar.", "rj-food-thali"]
+      [
+        "fort",
+        "Royal Forts and Palaces",
+        "Amer, Mehrangarh and Jaisalmer's living golden fort.",
+        "rj-amer"
+      ],
+      [
+        "dune",
+        "Desert Safari",
+        "Golden dunes at Sam, best at sunset and sunrise.",
+        "rj-dunes"
+      ],
+      [
+        "camel",
+        "Camel Experiences",
+        "Ride out across the sand the traditional way.",
+        "rj-camel"
+      ],
+      [
+        "music",
+        "Folk Music and Dance",
+        "Desert evenings with Rajasthani music and Kalbeliya dance.",
+        "rj-folk"
+      ],
+      [
+        "bag",
+        "Traditional Markets",
+        "Block prints, bandhani, spices and silver in old-city bazaars.",
+        "rj-market"
+      ],
+      [
+        "food",
+        "Rajasthani Cuisine",
+        "Rich, royal and full of flavour, from thali to ghewar.",
+        "rj-food-thali"
+      ]
     ],
     "foodTitle": "A ROYAL FEAST OF RAJASTHAN",
     "food": [
-      ["rj-food-dal-baati", "Dal Baati Churma", "Baked wheat dumplings with ghee, spiced dal and sweet crumbled churma."],
-      ["rj-food-laal-maas", "Laal Maas", "Fiery red mutton curry, slow-cooked with Mathania chillies."],
-      ["rj-food-gatte", "Gatte Ki Sabzi", "Gram-flour dumplings simmered in a tangy yoghurt curry."],
-      ["rj-food-ker-sangri", "Ker Sangri", "Desert berries and beans, tempered with spices: a true Thar classic."],
-      ["rj-food-ghewar", "Ghewar", "A lacy, honeycomb disc of sweetness soaked in syrup."],
-      ["rj-food-thali", "Rajasthani Thali", "A royal spread of curries, breads, sweets and sides on one plate."]
+      [
+        "rj-food-dal-baati",
+        "Dal Baati Churma",
+        "Baked wheat dumplings with ghee, spiced dal and sweet crumbled churma."
+      ],
+      [
+        "rj-food-laal-maas",
+        "Laal Maas",
+        "Fiery red mutton curry, slow-cooked with Mathania chillies."
+      ],
+      [
+        "rj-food-gatte",
+        "Gatte Ki Sabzi",
+        "Gram-flour dumplings simmered in a tangy yoghurt curry."
+      ],
+      [
+        "rj-food-ker-sangri",
+        "Ker Sangri",
+        "Desert berries and beans, tempered with spices: a true Thar classic."
+      ],
+      [
+        "rj-food-ghewar",
+        "Ghewar",
+        "A lacy, honeycomb disc of sweetness soaked in syrup."
+      ],
+      [
+        "rj-food-thali",
+        "Rajasthani Thali",
+        "A royal spread of curries, breads, sweets and sides on one plate."
+      ]
     ],
-    "dayImages": ["rj-hawa-mahal", "rj-amer", "rj-mehrangarh", "rj-blue-city", "rj-jaisalmer-fort", "rj-dunes"],
-    "gallery": ["rj-hero", "rj-amer", "rj-hawa-mahal", "rj-city-palace", "rj-mehrangarh", "rj-blue-city", "rj-jaisalmer-fort", "rj-patwon", "rj-dunes", "rj-camel", "rj-folk", "rj-market"],
+    "dayImages": [
+      "rj-hawa-mahal",
+      "rj-amer",
+      "rj-mehrangarh",
+      "rj-blue-city",
+      "rj-jaisalmer-fort",
+      "rj-dunes"
+    ],
+    "gallery": [
+      "rj-hero",
+      "rj-amer",
+      "rj-hawa-mahal",
+      "rj-city-palace",
+      "rj-mehrangarh",
+      "rj-blue-city",
+      "rj-jaisalmer-fort",
+      "rj-patwon",
+      "rj-dunes",
+      "rj-camel",
+      "rj-folk",
+      "rj-market"
+    ],
     "whatsapp": "Hello Roadies Travel Club! I am interested in the Rajasthan Royal Explorer – 6 Days (from 24 February 2027). Please share the details."
   },
   "comingSoon": [
@@ -145,7 +338,11 @@
       "theme": "him",
       "image": "him-hero",
       "image2": "him-2",
-      "tags": ["Snow peaks", "Mountain roads", "Valleys"]
+      "tags": [
+        "Snow peaks",
+        "Mountain roads",
+        "Valleys"
+      ]
     },
     {
       "id": "seven-sisters",
@@ -153,7 +350,15 @@
       "title": "EXPLORE THE SEVEN SISTERS",
       "subtitle": "SEVEN STATES. COUNTLESS STORIES. ONE EPIC JOURNEY.",
       "text": "Living root bridges, misty hills and cultures found nowhere else. Our Northeast India Seven Sisters tour is on the way.",
-      "states": ["Arunachal Pradesh", "Assam", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Tripura"],
+      "states": [
+        "Arunachal Pradesh",
+        "Assam",
+        "Manipur",
+        "Meghalaya",
+        "Mizoram",
+        "Nagaland",
+        "Tripura"
+      ],
       "enquiry": "Coming Soon – Seven Sisters",
       "theme": "ne",
       "image": "ne-hero",
@@ -168,7 +373,11 @@
       "theme": "np",
       "image": "nepal-hero",
       "image2": "nepal-2",
-      "tags": ["Himalayan views", "Adventure", "Culture"]
+      "tags": [
+        "Himalayan views",
+        "Adventure",
+        "Culture"
+      ]
     }
   ],
   "comingSeo": "Himachal group tour, Northeast India Seven Sisters tour and Nepal adventure tour: coming soon."

@@ -378,7 +378,7 @@ await test('Static build succeeds and emits booking pages', () => {
   execFileSync(process.execPath, ['build.mjs'], { cwd: ROOT, env: { ...process.env, MEDIA_LINK: '1' }, stdio: 'pipe' });
   for (const p of ['book-your-tour', 'cart', 'checkout', 'booking-confirmed']) ok(fs.existsSync(path.join(ROOT, 'public', p + '.html')), p);
   const html = fs.readFileSync(path.join(ROOT, 'public/book-your-tour.html'), 'utf8');
-  for (const s of ['₹25,000', '₹20,000', '₹35,000', '₹30,000', 'Kerala Strangers Trip – Car Convoy', 'Bullet Ride Convoy', 'Rajasthan Royal Explorer', 'booking opens soon']) ok(html.includes(s), 'page has ' + s);
+  for (const s of ['₹25,000', '₹20,000', '₹35,000', '₹30,000', 'Kerala Strangers Trip – Car Convoy', 'Ananthagiri Hills Ride', 'Rajasthan Royal Explorer', 'booking opens soon']) ok(html.includes(s), 'page has ' + s);
   ok(!html.includes('checkout.razorpay.com/v1/checkout.js"'), 'Razorpay script not preloaded');
   const m = /window\.RTC_BOOK=(\{.*?\});window\.RTC_BOOK\.classifyVehicle=(function classifyVehicle[\s\S]*?);<\/script>/.exec(html);
   ok(m, 'boot script'); const fn = new Function('return ' + m[2])(); const rules = JSON.parse(m[1]).rules;

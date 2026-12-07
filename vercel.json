@@ -121,6 +121,11 @@
       "source": "/contact",
       "destination": "/contact-us",
       "permanent": true
+    },
+    {
+      "source": "/tours/bullet-ride-convoy",
+      "destination": "/tours/ananthagiri-hills-ride",
+      "permanent": false
     }
   ],
   "rewrites": [

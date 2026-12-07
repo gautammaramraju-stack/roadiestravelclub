@@ -36,6 +36,9 @@ const ALT = {
   'bullet-hero': 'Motorcycle convoy riding out on an open highway', 'bullet-ride-1': 'Riders on premium motorcycles on a scenic road', 'bullet-ride-2': 'Motorcycles taking a ghat road curve',
   'bullet-srisailam': 'Srisailam in the Nallamala hills', 'bullet-srisailam-dam': 'Srisailam Dam across the Krishna river', 'bullet-forest-road': 'Forest road through the Nallamala hills',
   'bullet-krishna': 'The Krishna river winding between hills', 'bullet-nagarjunasagar': 'Nagarjunasagar Dam and reservoir',
+  'ana-hero': 'Green hills and mist at Ananthagiri Hills, Vikarabad', 'bullet-ana-clouds': 'Aerial view of the green Ananthagiri Hills', 'bullet-ana-road': 'Rider on a misty road with a motorcycle dashboard in view',
+  'bullet-ana-group': 'Motorcycle group riding out on a highway from Hyderabad', 'bullet-ana-forest': 'Adventure motorcycle parked on a red-earth forest trail', 'bullet-ana-bonfire': 'Bonfire burning at night',
+  'bullet-ana-camp': 'Tent pitched on grass for the night stay', 'bullet-ana-meals': 'Barbecue food on the grill',
   'rj-hero': 'Rajasthan fort at golden hour', 'rj-amer': 'Amer Fort, Jaipur', 'rj-hawa-mahal': 'Hawa Mahal facade, Jaipur', 'rj-city-palace': 'City Palace, Jaipur',
   'rj-mehrangarh': 'Mehrangarh Fort above Jodhpur', 'rj-blue-city': 'Blue houses of Jodhpur', 'rj-jaisalmer-fort': 'Jaisalmer Fort (Sonar Quila)', 'rj-patwon': 'Patwon Ki Haveli, Jaisalmer',
   'rj-dunes': 'Sam sand dunes at sunset', 'rj-camel': 'Camel safari in the Thar desert', 'rj-folk': 'Rajasthani folk musicians and dancers', 'rj-market': 'Colourful Rajasthani market stalls',
@@ -91,9 +94,9 @@ ${c.theme === 'np' ? '<span class="sn-flags" aria-hidden="true"><i></i><i></i><i
 ${c.states ? `<ul class="sn-states" aria-label="The seven states">${c.states.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<ul class="sn-tags">${(c.tags || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`}
 <a class="btn sn-btn" href="#enquire" data-tour="${c.id}">${IC.bell}Notify me</a></div></article>`;
 
-  P['/upcoming-tours'] = localEnquire(page({ title: `Upcoming Tours 2027: Bullet Ride, Rajasthan & More | ${C.brand}`, pathName: '/upcoming-tours',
+  P['/upcoming-tours'] = localEnquire(page({ title: `Upcoming Tours 2027: Ananthagiri Bike Ride, Rajasthan & More | ${C.brand}`, pathName: '/upcoming-tours',
     image: has('tours-hero') ? '/media/img/tours/tours-hero.webp' : undefined,
-    desc: `Upcoming group tours from ${C.brand}: a Hyderabad Bullet Ride to Srisailam & Nagarjunasagar (13–14 Feb 2027), a 6-day Rajasthan Royal Explorer (from 24 Feb 2027), plus Himachal, Seven Sisters and Nepal tours coming soon.`,
+    desc: `Upcoming group tours from ${C.brand}: a Hyderabad to Ananthagiri Hills bike ride (9–10 Jan 2027), a 6-day Rajasthan Royal Explorer (from 24 Feb 2027), plus Himachal, Seven Sisters and Nepal tours coming soon.`,
     schema: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Upcoming tours', itemListElement: [B, R].map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: URL0 + t.path, name: t.name })) }] }, '/upcoming-tours', `
 <div class="tp tp-hub">
 <section class="tx-hero tx-hub">${heroMedia(D.hub.video, D.hub.image)}<span class="tx-hub-glow" aria-hidden="true"></span>
@@ -101,13 +104,13 @@ ${c.states ? `<ul class="sn-states" aria-label="The seven states">${c.states.map
 <span class="kick light">${esc(D.hub.kick)}</span>
 <h1>Upcoming Tours <span class="amp">&amp;</span> <span class="tx-grad">Adventures</span></h1>
 <p class="tx-sub">${esc(D.hub.intro)}</p>
-<div class="tx-jump"><a href="#bullet"><b>${IC.bike}Bullet Ride Convoy</b><small>${esc(B.datesDisplay)}</small></a><a href="#rajasthan"><b>${IC.fort}Rajasthan Royal Explorer</b><small>${esc(R.datesDisplay)}</small></a><a href="#coming-soon"><b>${IC.peak}Himachal · Northeast · Nepal</b><small>Coming soon</small></a></div>
+<div class="tx-jump"><a href="#bullet"><b>${IC.bike}${esc(B.shortName)}</b><small>${esc(B.datesDisplay)}</small></a><a href="#rajasthan"><b>${IC.fort}Rajasthan Royal Explorer</b><small>${esc(R.datesDisplay)}</small></a><a href="#coming-soon"><b>${IC.peak}Himachal · Northeast · Nepal</b><small>Coming soon</small></a></div>
 </div></section>
 <div class="tx-now"><div class="container"><span class="tx-live"><i></i>Now boarding</span><span>Kerala Strangers Trip – Car Convoy · 25 Dec 2026 – 1 Jan 2027</span><a href="/kerala-christmas-new-year-special">See the Kerala trip <span aria-hidden="true">→</span></a></div></div>
 
 <section class="tx-sec tx-feat"><div class="container">
 <div class="tx-h center reveal"><span class="kick">February 2027</span><h2>Two new journeys. <span class="mark">Pick your ride.</span></h2><p>A weekend motorcycle convoy and a six-day royal road through the desert. Both start soon after the New Year.</p></div>
-${feature(B, 'bl', 'bullet', '13–14 FEB 2027', B.attractions)}
+${feature(B, 'bl', 'bullet', B.badge || B.datesDisplay, B.attractions)}
 ${feature(R, 'rj', 'rajasthan', 'FROM 24 FEB 2027', R.attractions)}
 </div></section>
 
@@ -115,20 +118,20 @@ ${feature(R, 'rj', 'rajasthan', 'FROM 24 FEB 2027', R.attractions)}
 <div class="tx-h center reveal"><span class="kick light">On the horizon</span><h2>More adventures are on the way!</h2><p>Dates and prices are not out yet. Tap <b>Notify me</b> and we'll tell you first when these open.</p></div>
 <div class="soon-grid">${D.comingSoon.map(soon).join('')}</div></div></section>
 
-${enquiryBlock('enquire', '', { h: 'Where do you want to <span class="hl">go next?</span>', p: 'Pick a tour, share your details and our team will get back to you with dates, plans and prices. For coming-soon tours, we\'ll notify you as soon as they open.', chips: ['Bullet Ride · 13–14 Feb 2027', 'Rajasthan · from 24 Feb 2027', 'Himachal · Seven Sisters · Nepal'] })}
+${enquiryBlock('enquire', '', { h: 'Where do you want to <span class="hl">go next?</span>', p: 'Pick a tour, share your details and our team will get back to you with dates, plans and prices. For coming-soon tours, we\'ll notify you as soon as they open.', chips: ['Ananthagiri Ride · 9–10 Jan 2027', 'Rajasthan · from 24 Feb 2027', 'Himachal · Seven Sisters · Nepal'] })}
 ${waBand('Questions about a tour?', 'Talk to the Roadies trip team on WhatsApp about dates, plans and prices.', 'Hello Roadies Travel Club! I would like to know about your upcoming tours.')}
 </div>`));
 
-  // ---------------- /tours/bullet-ride-convoy ----------------
-  const blStops = B.route.map((r, i) => `<li class="rt-stop${i === 0 || i === B.route.length - 1 ? ' rt-home' : ''}"><span class="rt-dot">${i === 0 || i === B.route.length - 1 ? IC.pin : i}</span><b>${esc(r)}</b><small>${['Start', 'Day 1 · overnight', 'Day 2', 'Finish by evening'][i] || ''}</small></li>`).join('');
+  // ---------------- bike ride tour page (B.path) ----------------
+  const blStops = B.route.map((r, i) => `<li class="rt-stop${i === 0 || i === B.route.length - 1 ? ' rt-home' : ''}"><span class="rt-dot">${i === 0 || i === B.route.length - 1 ? IC.pin : i}</span><b>${esc(r)}</b><small>${esc((B.routeLabels || [])[i] || '')}</small></li>`).join('');
   P[B.path] = localEnquire(page({ title: `${B.seo.title} | ${C.brand}`, desc: B.seo.desc, pathName: B.path,
     image: has(B.image) ? `/media/img/tours/${B.image}.webp` : undefined,
-    schema: [schema(B, `${B.support} ${B.duration}, ${B.datesDisplay}. Royal Enfield, BMW and other premium touring motorcycles.`, B.route, 'Telangana & Andhra Pradesh')] }, B.path, `
+    schema: [schema(B, `${B.support} ${B.duration}, ${B.datesDisplay}. Royal Enfield, BMW and other premium touring motorcycles.`, B.route, B.region || 'Telangana')] }, B.path, `
 <div class="tp tp-bl">
 <section class="tx-hero bl-hero">${heroMedia(B.video, B.image)}
 <div class="container tx-hero-in">${crumbs(B.shortName)}
 <span class="bl-tag">${IC.bike}${esc(B.type)}</span>
-<h1><span class="bl-h1a">Bullet Ride Convoy</span><span class="bl-h1b">Srisailam &amp; Nagarjunasagar</span></h1>
+<h1><span class="bl-h1a">${esc(B.h1a)}</span><span class="bl-h1b">${esc(B.h1b)}</span></h1>
 <p class="bl-head">${esc(B.headline)}</p>
 <p class="tx-sub">${esc(B.support)}</p>
 <div class="tx-facts"><span>${IC.cal}${esc(B.datesDisplay)}</span><span>${IC.clock}${esc(B.duration)}</span><span>${IC.pin}From Hyderabad</span></div>
@@ -136,18 +139,18 @@ ${waBand('Questions about a tour?', 'Talk to the Roadies trip team on WhatsApp a
 </div><span class="bl-road" aria-hidden="true"></span></section>
 
 <section class="tx-sec bl-intro"><div class="container bl-grid">
-<div class="reveal"><span class="kick">The ride</span><h2>Hyderabad to Srisailam, <span class="bl-red">the convoy way</span></h2>
+<div class="reveal"><span class="kick">The ride</span><h2>${B.introH}</h2>
 ${B.intro.map(p => `<p class="tx-p">${esc(p)}</p>`).join('')}
-<div class="bl-price"><small>Price</small><b>${esc(B.price)}</b>${waBtn(B.whatsapp, 'Ask on WhatsApp', 'btn bl-wa')}</div></div>
+<div class="bl-price"><small>Price</small><b>${esc(B.price)}</b>${B.priceNote ? `<small class="bl-pnote">${esc(B.priceNote)}</small>` : ''}${waBtn(B.whatsapp, 'Ask on WhatsApp', 'btn bl-wa')}</div></div>
 <aside class="bl-elig reveal" aria-labelledby="elig-h"><span class="bl-elig-ic">${IC.bike}</span><h3 id="elig-h">${esc(B.eligible.title)}</h3>
 <ul>${B.eligible.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p>${esc(B.eligible.note)}</p></aside>
 </div></section>
 
 <section class="tx-sec bl-route" id="itinerary"><div class="container">
-<div class="tx-h reveal"><span class="kick">Itinerary</span><h2>Two days on the road</h2><p>${esc(B.route.join(' → '))}</p></div>
+<div class="tx-h reveal"><span class="kick">Itinerary</span><h2>${esc(B.itinH || 'Two days on the road')}</h2><p>${esc(B.route.join(' → '))}</p></div>
 <ol class="rt reveal" aria-label="Route">${blStops}</ol>
 <div class="bl-days">${B.days.map((d, i) => `<article class="bl-day reveal"><header><span class="bl-dno">${esc(d.day)}</span><span class="bl-ddate">${esc(d.date)}</span></header>
-<h3>${esc(d.title)}</h3><ol>${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${i === 0 ? `<span class="bl-stay">${IC.moon}Overnight: Srisailam</span>` : `<span class="bl-stay">${IC.pin}Back in Hyderabad by evening</span>`}</article>`).join('')}</div>
+<h3>${esc(d.title)}</h3><ol>${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ol><span class="bl-stay">${i === 0 ? IC.moon : IC.pin}${esc((B.stays || [])[i] || '')}</span></article>`).join('')}</div>
 <p class="tx-note">Timings, stops and sightseeing are subject to the final schedule, road and weather conditions. Ride safely: helmets and valid documents are a must.</p>
 </div></section>
 
@@ -156,8 +159,9 @@ ${B.intro.map(p => `<p class="tx-p">${esc(p)}</p>`).join('')}
 <div class="hl-grid">${B.highlights.map(([im, h, p], i) => `<article class="hl-card${i === 0 ? ' big' : ''} reveal">${pic(im) || `<span class="hl-ph" aria-hidden="true">${[IC.fort, IC.dam, IC.water, IC.forest, IC.ghat, IC.dam, IC.water][i] || IC.road}</span>`}<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></article>`).join('')}</div>
 </div></section>
 
+${B.reel ? `<section class="tx-sec bl-reel" id="watch"><div class="container bl-reel-in"><div class="reveal"><span class="kick">Watch</span><h2>See the ride</h2><p class="tx-p">${esc(B.card)}</p><ul class="bl-inc">${(B.includes || []).map(x => `<li>${IC.tag}${esc(x)}</li>`).join('')}</ul></div><div class="bl-reel-v reveal"><video controls playsinline preload="none" poster="/media/img/thumb-${B.reel}.webp"><source src="/media/video/${B.reel}.mp4" type="video/mp4"></video></div></div></section>` : ''}
 ${gallery(B.gallery, 'On two wheels', 'bl-galsec')}
-${enquiryBlock('enquire', B.enquiry, { h: 'Ride with the <span class="hl">convoy</span>', p: 'Tell us about you and your motorcycle. Our team will call you with the plan, the convoy rules and the price.', chips: [B.datesDisplay, B.duration, 'From Hyderabad'] })}
+${enquiryBlock('enquire', B.enquiry, { h: 'Ride with the <span class="hl">convoy</span>', p: 'Tell us about you and your motorcycle. Our team will call you with the plan, the convoy rules and how to confirm your seat.', chips: [B.datesDisplay, B.duration, 'From Hyderabad'] })}
 ${waBand('Got a question about your bike?', 'Not sure your motorcycle qualifies, or want to ride with friends? Message us.', B.whatsapp, 'bl-waband')}
 </div>`));
 

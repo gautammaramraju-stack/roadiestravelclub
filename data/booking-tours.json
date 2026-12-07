@@ -71,11 +71,11 @@
       "id": "bullet-ride-convoy",
       "code": "BUL",
       "bookable": false,
-      "name": "Bullet Ride Convoy",
-      "dates": "13–14 February 2027",
-      "startDate": "2027-02-13",
-      "image": "tours/bullet-hero",
-      "detailsUrl": "/tours/bullet-ride-convoy"
+      "name": "Ananthagiri Hills Ride",
+      "dates": "9–10 January 2027",
+      "startDate": "2027-01-09",
+      "image": "tours/ana-hero",
+      "detailsUrl": "/tours/ananthagiri-hills-ride"
     },
     {
       "id": "rajasthan-royal-explorer",

@@ -128,11 +128,11 @@ export async function listBookings() {
 export const PAY_MODES = ['Cash', 'PhonePe', 'Google Pay', 'Paytm', 'Other UPI', 'Bank transfer', 'Cheque'];
 export const PAY_KINDS = ['Advance', 'Part payment', 'Balance payment', 'Full payment', 'Refund'];
 // registration choices (the dashboard reads these from GET /api/admin-bookings)
-export const TOURS = ['Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)', 'Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 Feb 2027)', 'Rajasthan Royal Explorer (from 24 Feb 2027)'];
+export const TOURS = ['Kerala Strangers Trip – Car Convoy (25 Dec 2026 – 1 Jan 2027)', 'Bullet Ride Convoy – Srisailam & Nagarjunasagar (13–14 Feb 2027)', 'Rajasthan Royal Explorer (from 24 Feb 2027)', 'Ananthagiri Hills Ride – Ride Into The Clouds (9–10 Jan 2027)'];
 export const CITIES = ['Hyderabad', 'Vijayawada', 'Visakhapatnam', 'Bangalore', 'Other'];
 export const FUELS = ['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Other'];
 // map free text (old tour names, enquiry text, Excel cells) to one of the tours above
-export const matchTour = v => { const t = String(v ?? '').toLowerCase(); return !t.trim() ? null : TOURS.find(x => x.toLowerCase() === t) || (/kerala|strangers/.test(t) ? TOURS[0] : /bullet|srisailam|nagarjuna/.test(t) ? TOURS[1] : /rajasthan/.test(t) ? TOURS[2] : null); };
+export const matchTour = v => { const t = String(v ?? '').toLowerCase(); return !t.trim() ? null : TOURS.find(x => x.toLowerCase() === t) || (/kerala|strangers/.test(t) ? TOURS[0] : /bullet|srisailam|nagarjuna/.test(t) ? TOURS[1] : /rajasthan/.test(t) ? TOURS[2] : /ananthagiri|vikarabad/.test(t) ? TOURS[3] : null); };
 export const matchCity = v => { const t = String(v ?? '').toLowerCase().replace(/[^a-z]/g, ''); if (!t) return null; return CITIES.find(c => c.toLowerCase() === t) || ({ vizag: 'Visakhapatnam', vishakapatnam: 'Visakhapatnam', visakhapatnamvizag: 'Visakhapatnam', bengaluru: 'Bangalore', hyd: 'Hyderabad', secunderabad: 'Hyderabad', vja: 'Vijayawada', bezawada: 'Vijayawada' })[t] || null; };
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const cleanText = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);

@@ -68,7 +68,7 @@ await test('Admin auth: wrong key → 401', async () => {
 });
 await test('Admin auth: right key → 200 + lists', async () => {
   const r = await call(adminBookings);
-  expect(r.status === 200 && Array.isArray(r.j.bookings) && r.j.statuses.length && r.j.tours.length === 3 && r.j.cities.includes('Bangalore'), JSON.stringify(r.j).slice(0, 200));
+  expect(r.status === 200 && Array.isArray(r.j.bookings) && r.j.statuses.length && r.j.tours.length === 4 && r.j.cities.includes('Bangalore'), JSON.stringify(r.j).slice(0, 200));
 });
 let pin1;
 await test('Register new customer (+91 format, all fields)', async () => {
