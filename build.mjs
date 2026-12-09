@@ -42,6 +42,8 @@ const NAV = [
   ['/about-us', 'About'], ['/contact-us', 'Contact'],
 ];
 const VIDEOS = [
+  { id: 'car-convoy-getting-ready', cat: 'Car Convoy', title: 'Getting Ready for the Car Convoy: Starts 25 Dec', tags: ['Car Convoy', 'Group Travel'] },
+  { id: 'alleppey-best-places', cat: 'Alleppey', title: 'Best Places in Alleppey', tags: ['Alleppey Houseboats', 'Kerala Road Trip', 'Kerala Food Special'] },
   { id: 'kerala-road-trip', cat: 'Kerala Road Trip', title: 'Kerala Christmas & New Year Road Trip', tags: ['Kerala Road Trip', 'Car Convoy', 'Alleppey Houseboats'] },
   { id: 'strangers-trip-announcement', cat: 'Group Travel', title: 'The Strangers Trip: Join the Journey', tags: ['Group Travel'] },
   { id: 'kerala-food-special', cat: 'Kerala Food Special', title: 'Kerala Food Special', tags: ['Kerala Food Special'] },
